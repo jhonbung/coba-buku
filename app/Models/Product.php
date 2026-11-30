@@ -9,6 +9,24 @@ class Product extends Model
 {
     use HasFactory;
 
+    protected static function booted()
+    {
+        static::saving(function ($product) {
+            if (empty($product->publisher)) {
+                $product->publisher = ($product->category === 'merchandise') ? 'Official Merchandise' : 'Bianca Veana Publishing';
+            }
+            if (empty($product->genre)) {
+                $product->genre = ($product->category === 'merchandise') ? 'Exclusive Merchandise' : 'Royal Romance, Drama';
+            }
+            if (empty($product->author)) {
+                $product->author = 'Bianca Veana';
+            }
+            if (empty($product->weight_grams)) {
+                $product->weight_grams = ($product->category === 'ebook') ? 0 : 250;
+            }
+        });
+    }
+
     protected $fillable = [
         'title',
         'slug',

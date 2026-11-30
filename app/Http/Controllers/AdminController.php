@@ -284,12 +284,16 @@ class AdminController extends Controller
 
         // Normalize Merchandise vs Novel/E-Book fields
         if ($request->input('category') === 'merchandise') {
+            $data['publisher'] = $request->input('publisher') ?: 'Official Merchandise';
+            $data['genre'] = $request->input('genre') ?: 'Exclusive Merchandise';
             $data['pages'] = null;
+            $data['isbn'] = $request->input('isbn') ?: null;
             $data['digital_file_type'] = null;
             $data['digital_file_url'] = null;
+            $data['weight_grams'] = (int) ($request->input('weight_grams') ?: 150);
         } else {
-            if ($request->filled('book_genre')) $data['genre'] = $request->input('book_genre');
-            if ($request->filled('book_publisher')) $data['publisher'] = $request->input('book_publisher');
+            $data['genre'] = $request->input('book_genre') ?: $request->input('genre') ?: 'Royal Romance, Drama';
+            $data['publisher'] = $request->input('book_publisher') ?: $request->input('publisher') ?: 'Bianca Veana Publishing';
             if ($request->filled('book_isbn')) $data['isbn'] = $request->input('book_isbn');
             if ($request->filled('book_dimensions')) $data['dimensions'] = $request->input('book_dimensions');
             if ($request->filled('book_weight_grams')) $data['weight_grams'] = (int) $request->input('book_weight_grams');
@@ -299,6 +303,12 @@ class AdminController extends Controller
                 $data['dimensions'] = null;
             }
         }
+
+        // Guarantee essential non-null defaults to prevent SQL constraint errors
+        $data['publisher'] = !empty($data['publisher']) ? $data['publisher'] : 'Bianca Veana Publishing';
+        $data['genre'] = !empty($data['genre']) ? $data['genre'] : 'Exclusive Merchandise';
+        $data['author'] = !empty($data['author']) ? $data['author'] : 'Bianca Veana';
+        $data['weight_grams'] = isset($data['weight_grams']) ? (int) $data['weight_grams'] : 150;
         unset(
             $data['book_genre'], $data['book_publisher'], $data['book_isbn'], 
             $data['book_dimensions'], $data['book_weight_grams'],
@@ -401,12 +411,16 @@ class AdminController extends Controller
 
         // Normalize Merchandise vs Novel/E-Book fields
         if ($request->input('category') === 'merchandise') {
+            $data['publisher'] = $request->input('publisher') ?: 'Official Merchandise';
+            $data['genre'] = $request->input('genre') ?: 'Exclusive Merchandise';
             $data['pages'] = null;
+            $data['isbn'] = $request->input('isbn') ?: null;
             $data['digital_file_type'] = null;
             $data['digital_file_url'] = null;
+            $data['weight_grams'] = (int) ($request->input('weight_grams') ?: 150);
         } else {
-            if ($request->filled('book_genre')) $data['genre'] = $request->input('book_genre');
-            if ($request->filled('book_publisher')) $data['publisher'] = $request->input('book_publisher');
+            $data['genre'] = $request->input('book_genre') ?: $request->input('genre') ?: 'Royal Romance, Drama';
+            $data['publisher'] = $request->input('book_publisher') ?: $request->input('publisher') ?: 'Bianca Veana Publishing';
             if ($request->filled('book_isbn')) $data['isbn'] = $request->input('book_isbn');
             if ($request->filled('book_dimensions')) $data['dimensions'] = $request->input('book_dimensions');
             if ($request->filled('book_weight_grams')) $data['weight_grams'] = (int) $request->input('book_weight_grams');
@@ -416,6 +430,12 @@ class AdminController extends Controller
                 $data['dimensions'] = null;
             }
         }
+
+        // Guarantee essential non-null defaults to prevent SQL constraint errors
+        $data['publisher'] = !empty($data['publisher']) ? $data['publisher'] : 'Bianca Veana Publishing';
+        $data['genre'] = !empty($data['genre']) ? $data['genre'] : 'Exclusive Merchandise';
+        $data['author'] = !empty($data['author']) ? $data['author'] : 'Bianca Veana';
+        $data['weight_grams'] = isset($data['weight_grams']) ? (int) $data['weight_grams'] : 150;
         unset(
             $data['book_genre'], $data['book_publisher'], $data['book_isbn'], 
             $data['book_dimensions'], $data['book_weight_grams'],
