@@ -49,15 +49,12 @@ Route::post('/cart/clear', [CartController::class, 'clear'])->name('cart.clear')
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 Route::get('/checkout/payment/{order_number}', [CheckoutController::class, 'payment'])->name('checkout.payment');
-Route::get('/checkout/payment/{order_number}/qr.png', [CheckoutController::class, 'getQrisImage'])->name('checkout.payment.qr');
 Route::post('/checkout/payment/{order_number}/cancel', [CheckoutController::class, 'cancelOrder'])->name('checkout.order.cancel');
 Route::post('/checkout/finish/{order_number}', [CheckoutController::class, 'finishPayment'])->name('checkout.finish');
-Route::get('/checkout/payment/{order_number}/status', [CheckoutController::class, 'checkPaymentStatus'])->name('checkout.payment.status');
 Route::get('/order/success/{order_number}', [CheckoutController::class, 'success'])->name('checkout.success');
 Route::get('/order/{order_number}/resi', [CheckoutController::class, 'resi'])->name('order.resi');
-Route::match(['get', 'post'], '/kipay/webhook', [CheckoutController::class, 'handleKiPayWebhook'])->name('kipay.webhook');
-Route::match(['get', 'post'], '/api/kipay/webhook', [CheckoutController::class, 'handleKiPayWebhook'])->name('kipay.webhook.api');
 Route::post('/midtrans/callback', [CheckoutController::class, 'handleNotification'])->name('midtrans.callback');
+Route::post('/api/midtrans/webhook', [CheckoutController::class, 'handleNotification'])->name('midtrans.webhook');
 Route::get('/shipping/destinations', [CheckoutController::class, 'searchDestinations'])->name('shipping.destinations');
 Route::post('/shipping/calculate', [CheckoutController::class, 'calculateShipping'])->name('shipping.calculate');
 

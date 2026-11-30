@@ -35,10 +35,10 @@ return [
         ],
     ],
 
-    'kipay' => [
-        'api_key' => env('KIPAY_API_KEY', 'qpg_pub_JFJG_U36mwZtUTuLosqnhl7PoBspzuIb'),
-        'webhook_secret' => env('KIPAY_WEBHOOK_SECRET', 'whsec_84faeca2959043702c2377fd988f47d7a8a7443782192ea1'),
-        'is_production' => env('KIPAY_IS_PRODUCTION', true),
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
     ],
 
 ];

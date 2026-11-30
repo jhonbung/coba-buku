@@ -16,10 +16,10 @@ class MidtransService
 
     public function __construct()
     {
-        $this->serverKey = env('MIDTRANS_SERVER_KEY', '');
-        $this->clientKey = env('MIDTRANS_CLIENT_KEY', '');
+        $this->serverKey = config('services.midtrans.server_key') ?: env('MIDTRANS_SERVER_KEY', '');
+        $this->clientKey = config('services.midtrans.client_key') ?: env('MIDTRANS_CLIENT_KEY', '');
         
-        $envProd = env('MIDTRANS_IS_PRODUCTION', false);
+        $envProd = config('services.midtrans.is_production', env('MIDTRANS_IS_PRODUCTION', false));
         $this->isProduction = filter_var($envProd, FILTER_VALIDATE_BOOLEAN);
 
         if ($this->isProduction) {

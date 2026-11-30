@@ -7,7 +7,6 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
-use App\Services\KiPayService;
 use App\Services\MidtransService;
 use App\Services\ShippingService;
 use Illuminate\Http\Request;
@@ -166,7 +165,7 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function store(Request $request, KiPayService $kipayService)
+    public function store(Request $request, MidtransService $midtransService)
     {
         if (!Auth::guard('web')->check()) {
             return redirect()->route('login')->with('warning', 'Sesi login telah berakhir. Silakan login kembali.');
@@ -280,7 +279,7 @@ class CheckoutController extends Controller
             'shipping_cost' => $shippingCost,
             'subtotal' => $subtotal,
             'total_amount' => $totalAmount,
-            'payment_method' => $request->input('payment_method', 'KiPay QRIS (Semua Bank & E-Wallet)'),
+            'payment_method' => $request->input('payment_method', 'Midtrans Snap (QRIS / VA / E-Wallet)'),
             'payment_status' => 'pending',
             'order_status' => 'pending',
             'tracking_number' => $hasPhysicalItems ? $orderNumber : 'DIGITAL-ACCESS',
@@ -308,9 +307,8 @@ class CheckoutController extends Controller
             }
         }
 
-        // Generate Transaction via KiPay QRIS
-        $trx = $kipayService->createTransaction($order);
-        $snapToken = $trx['trx_id'] ?? null;
+        // Generate Snap Token via Midtrans
+        $snapToken = $midtransService->createSnapToken($order);
         $order->update(['snap_token' => $snapToken]);
 
         CartItem::where('user_id', $userId)->delete();
@@ -321,9 +319,9 @@ class CheckoutController extends Controller
     }
 
     /**
-     * KiPay QRIS Payment Gateway Page
+     * Midtrans Snap Payment Gateway Page
      */
-    public function payment(string $order_number, KiPayService $kipayService)
+    public function payment(string $order_number, MidtransService $midtransService)
     {
         $order = Order::with('items.product')->where('order_number', $order_number)->firstOrFail();
 
@@ -337,56 +335,25 @@ class CheckoutController extends Controller
             $order->cancelOrder('expired');
         }
 
-        // Regenerate real KiPay production transaction if empty or if previously saved as sandbox/simulation token
-        if ((empty($order->snap_token) || str_starts_with($order->snap_token, 'SBX-')) && $order->order_status !== 'cancelled') {
-            $trx = $kipayService->createTransaction($order);
-            if (!empty($trx['trx_id'])) {
-                $order->update(['snap_token' => $trx['trx_id']]);
-            }
+        if (empty($order->snap_token) && $order->order_status !== 'cancelled') {
+            $snapToken = $midtransService->createSnapToken($order);
+            $order->update(['snap_token' => $snapToken]);
         }
 
-        $trxId = $order->snap_token;
-        $qrUrl = route('checkout.payment.qr', $order->order_number);
-        $isProduction = $kipayService->isProduction();
-        $isConfigured = $kipayService->isConfigured();
-
-        $qrPayload = null;
-        if (!empty($trxId) && !str_starts_with($trxId, 'SBX-SIM-')) {
-            $statusData = $kipayService->checkStatus($trxId);
-            $qrPayload = $statusData['qr_payload'] ?? null;
-        }
+        $snapToken = $order->snap_token;
+        $clientKey = $midtransService->getClientKey();
+        $snapJsUrl = $midtransService->getSnapJsUrl();
+        $isProduction = $midtransService->isProduction();
+        $isConfigured = $midtransService->isConfigured();
 
         return view('checkout.payment', compact(
             'order',
-            'trxId',
-            'qrUrl',
-            'qrPayload',
+            'snapToken',
+            'clientKey',
+            'snapJsUrl',
             'isProduction',
             'isConfigured'
         ));
-    }
-
-    /**
-     * Proxy KiPay QRIS PNG Image to avoid Browser CORP (Cross-Origin Resource Policy) restrictions
-     */
-    public function getQrisImage(string $order_number, KiPayService $kipayService)
-    {
-        $order = Order::where('order_number', $order_number)->firstOrFail();
-        if (empty($order->snap_token)) {
-            abort(404, 'Transaksi QRIS belum tersedia');
-        }
-
-        $imageBinary = $kipayService->getQrImageBinary($order->snap_token);
-        if (!$imageBinary) {
-            if (empty($kipayService->getApiKey()) || str_starts_with($order->snap_token, 'SBX-SIM-')) {
-                return redirect()->away("https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=" . urlencode($order->order_number));
-            }
-            return redirect()->away($kipayService->getQrUrl($order->snap_token));
-        }
-
-        return response($imageBinary)
-            ->header('Content-Type', 'image/png')
-            ->header('Cache-Control', 'public, max-age=600');
     }
 
     /**
@@ -410,133 +377,6 @@ class CheckoutController extends Controller
 
         return redirect()->route('checkout.success', ['order_number' => $order->order_number])
             ->with('success', 'Pembayaran berhasil dikonfirmasi!');
-    }
-
-    /**
-     * Real-time payment status polling endpoint for KiPay QRIS frontend
-     */
-    public function checkPaymentStatus(string $order_number, KiPayService $kipayService)
-    {
-        $order = Order::where('order_number', $order_number)->first();
-
-        if (!$order) {
-            return response()->json(['status' => 'not_found'], 404);
-        }
-
-        if ($order->payment_status === 'paid') {
-            return response()->json([
-                'status' => 'paid',
-                'redirect' => route('checkout.success', $order->order_number),
-            ]);
-        }
-
-        if ($order->order_status === 'cancelled' || in_array($order->payment_status, ['cancelled', 'expired'])) {
-            return response()->json([
-                'status' => $order->payment_status,
-                'message' => 'Pesanan dibatalkan atau kedaluwarsa.',
-            ]);
-        }
-
-        // Live check directly with KiPay API if trx_id is stored
-        if (!empty($order->snap_token)) {
-            $apiData = $kipayService->checkStatus($order->snap_token);
-            if ($apiData && isset($apiData['status'])) {
-                $apiStatus = strtolower($apiData['status']);
-                if (in_array($apiStatus, ['paid', 'success', 'completed'])) {
-                    $isDigital = str_contains($order->shipping_address, 'Digital') || $order->courier === 'Digital Delivery (Email Langsung)';
-                    $order->update([
-                        'payment_status' => 'paid',
-                        'order_status' => $isDigital ? 'completed' : 'processing',
-                        'digital_delivered' => true,
-                    ]);
-
-                    return response()->json([
-                        'status' => 'paid',
-                        'redirect' => route('checkout.success', $order->order_number),
-                    ]);
-                } elseif ($apiStatus === 'expired') {
-                    $order->cancelOrder('expired');
-                    return response()->json([
-                        'status' => 'expired',
-                        'message' => 'Waktu pembayaran QRIS telah kedaluwarsa.',
-                    ]);
-                }
-            }
-        }
-
-        return response()->json([
-            'status' => $order->payment_status,
-        ]);
-    }
-
-    /**
-     * KiPay Asynchronous Webhook Notification Handler
-     */
-    public function handleKiPayWebhook(Request $request, KiPayService $kipayService)
-    {
-        // Immediate response for health checks or GET pings from KiPay
-        if ($request->isMethod('get')) {
-            return response()->json([
-                'status' => 'ok',
-                'message' => 'KiPay webhook endpoint is ready and active.',
-            ]);
-        }
-
-        $rawBody = $request->getContent();
-        $signature = $request->header('X-Webhook-Signature', '');
-        $timestamp = $request->header('X-Webhook-Timestamp', '');
-        $deliveryId = $request->header('X-Webhook-Delivery') ?: $request->header('X-Webhook-Delivery-Id', '');
-        $event = $request->header('X-Webhook-Event', '');
-
-        // Respond OK to test pings from dashboard
-        if ($event === 'ping' || $event === 'test' || empty($rawBody) || $rawBody === '{}') {
-            return response()->json([
-                'status' => 'ok',
-                'message' => 'KiPay webhook test ping received successfully.',
-            ]);
-        }
-
-        if (!$kipayService->verifyWebhookSignature($rawBody, $timestamp, $deliveryId, $signature)) {
-            Log::warning('KiPay Webhook Invalid Signature', [
-                'sig' => $signature,
-                'time' => $timestamp,
-                'delivery' => $deliveryId,
-            ]);
-            return response()->json(['error' => 'Invalid signature'], 403);
-        }
-
-        $payload = json_decode($rawBody, true) ?: $request->all();
-        Log::info('KiPay Webhook Received', $payload);
-
-        $trxId = $payload['trx_id'] ?? $payload['id'] ?? null;
-        $orderNumber = $payload['note'] ?? $payload['order_number'] ?? null;
-        $status = strtolower($payload['status'] ?? $payload['event'] ?? '');
-
-        $order = null;
-        if ($orderNumber) {
-            $order = Order::where('order_number', $orderNumber)->first();
-        }
-        if (!$order && $trxId) {
-            $order = Order::where('snap_token', $trxId)->first();
-        }
-
-        if (!$order) {
-            return response()->json(['error' => 'Order not found'], 404);
-        }
-
-        $isDigital = str_contains($order->shipping_address, 'Digital') || $order->courier === 'Digital Delivery (Email Langsung)';
-
-        if (in_array($status, ['paid', 'success', 'completed', 'payment.paid'])) {
-            $order->update([
-                'payment_status' => 'paid',
-                'order_status' => $isDigital ? 'completed' : 'processing',
-                'digital_delivered' => true,
-            ]);
-        } elseif (in_array($status, ['expired', 'cancelled', 'payment.expired'])) {
-            $order->cancelOrder('expired');
-        }
-
-        return response()->json(['status' => 'ok']);
     }
 
     /**
