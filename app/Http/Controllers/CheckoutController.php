@@ -477,7 +477,7 @@ class CheckoutController extends Controller
         $rawBody = $request->getContent();
         $signature = $request->header('X-Webhook-Signature', '');
         $timestamp = $request->header('X-Webhook-Timestamp', '');
-        $deliveryId = $request->header('X-Webhook-Delivery-Id', '');
+        $deliveryId = $request->header('X-Webhook-Delivery') ?: $request->header('X-Webhook-Delivery-Id', '');
 
         if (!$kipayService->verifyWebhookSignature($rawBody, $timestamp, $deliveryId, $signature)) {
             Log::warning('KiPay Webhook Invalid Signature', [

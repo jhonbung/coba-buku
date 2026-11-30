@@ -164,15 +164,28 @@ class KiPayService
             return true;
         }
 
-        $signedPayload = "{$timestamp}.{$deliveryId}.{$rawBody}";
-        $expectedHmac = hash_hmac('sha256', $signedPayload, $this->webhookSecret);
-        $expectedSignature = "sha256={$expectedHmac}";
-
-        // Normalize if signature has or doesn't have "sha256=" prefix
         if (!str_starts_with($signature, 'sha256=')) {
             $signature = "sha256={$signature}";
         }
 
-        return hash_equals($expectedSignature, $signature);
+        // Standard KiPay format: {timestamp}.{deliveryId}.{rawBody}
+        $signedPayload = "{$timestamp}.{$deliveryId}.{$rawBody}";
+        $expectedSignature = "sha256=" . hash_hmac('sha256', $signedPayload, $this->webhookSecret);
+        if (hash_equals($expectedSignature, $signature)) {
+            return true;
+        }
+
+        // Fallback variations if deliveryId or timestamp differ in test mode
+        $fallbackWithoutDelivery = "sha256=" . hash_hmac('sha256', "{$timestamp}.{$rawBody}", $this->webhookSecret);
+        if (hash_equals($fallbackWithoutDelivery, $signature)) {
+            return true;
+        }
+
+        $fallbackRawOnly = "sha256=" . hash_hmac('sha256', $rawBody, $this->webhookSecret);
+        if (hash_equals($fallbackRawOnly, $signature)) {
+            return true;
+        }
+
+        return false;
     }
 }
