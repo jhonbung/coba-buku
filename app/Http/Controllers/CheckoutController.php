@@ -474,10 +474,27 @@ class CheckoutController extends Controller
      */
     public function handleKiPayWebhook(Request $request, KiPayService $kipayService)
     {
+        // Immediate response for health checks or GET pings from KiPay
+        if ($request->isMethod('get')) {
+            return response()->json([
+                'status' => 'ok',
+                'message' => 'KiPay webhook endpoint is ready and active.',
+            ]);
+        }
+
         $rawBody = $request->getContent();
         $signature = $request->header('X-Webhook-Signature', '');
         $timestamp = $request->header('X-Webhook-Timestamp', '');
         $deliveryId = $request->header('X-Webhook-Delivery') ?: $request->header('X-Webhook-Delivery-Id', '');
+        $event = $request->header('X-Webhook-Event', '');
+
+        // Respond OK to test pings from dashboard
+        if ($event === 'ping' || $event === 'test' || empty($rawBody) || $rawBody === '{}') {
+            return response()->json([
+                'status' => 'ok',
+                'message' => 'KiPay webhook test ping received successfully.',
+            ]);
+        }
 
         if (!$kipayService->verifyWebhookSignature($rawBody, $timestamp, $deliveryId, $signature)) {
             Log::warning('KiPay Webhook Invalid Signature', [
