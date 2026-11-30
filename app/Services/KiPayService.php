@@ -46,6 +46,28 @@ class KiPayService
     }
 
     /**
+     * Fetch QR image binary data from KiPay API for same-origin proxy
+     */
+    public function getQrImageBinary(string $trxId): ?string
+    {
+        if (!$this->isConfigured()) {
+            return null;
+        }
+
+        try {
+            $url = $this->getQrUrl($trxId);
+            $response = Http::timeout(10)->get($url);
+            if ($response->successful()) {
+                return $response->body();
+            }
+        } catch (\Throwable $e) {
+            Log::warning("Failed to fetch KiPay QR image for {$trxId}: " . $e->getMessage());
+        }
+
+        return null;
+    }
+
+    /**
      * Create KiPay QRIS Transaction for an Order
      */
     public function createTransaction(Order $order): ?array

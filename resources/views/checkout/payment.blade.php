@@ -102,14 +102,9 @@
 
           <!-- QR Code Image -->
           <div style="background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 12px; padding: 14px; display: inline-block; margin-bottom: 16px; position: relative;">
-            @if(!empty($qrUrl))
-              <img src="{{ $qrUrl }}" alt="QRIS KiPay - Scan untuk Membayar" style="width: 250px; height: 250px; max-width: 100%; object-fit: contain; display: block; border-radius: 6px;">
-            @else
-              <div style="width: 250px; height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94A3B8; font-size: 0.85rem;">
-                <i class="fa-solid fa-qrcode" style="font-size: 3rem; margin-bottom: 8px; color: #CBD5E1;"></i>
-                Memuat QRIS...
-              </div>
-            @endif
+            <div id="qris-container" style="width: 250px; height: 250px; display: flex; align-items: center; justify-content: center; margin: 0 auto; overflow: hidden; background: #FFFFFF; border-radius: 6px;">
+              <img id="qris-img" src="{{ route('checkout.payment.qr', $order->order_number) }}" alt="QRIS KiPay - Scan untuk Membayar" style="width: 250px; height: 250px; max-width: 100%; object-fit: contain; display: block; border-radius: 6px;">
+            </div>
           </div>
 
           <!-- Live Polling Indicator -->
@@ -260,6 +255,37 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  (function() {
+    const qrImg = document.getElementById('qris-img');
+    const qrContainer = document.getElementById('qris-container');
+    const qrPayload = {!! json_encode($qrPayload ?? null) !!};
+
+    function renderQrFallback() {
+      if (!qrPayload || !qrContainer) return;
+      console.log('Rendering QR Code via QRCode.js fallback');
+      qrContainer.innerHTML = '';
+      try {
+        new QRCode(qrContainer, {
+          text: qrPayload,
+          width: 250,
+          height: 250,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (e) {
+        console.error('QRCode fallback render error:', e);
+      }
+    }
+
+    if (qrImg) {
+      qrImg.addEventListener('error', renderQrFallback);
+    }
+  })();
+</script>
+
 @if($order->payment_status === 'pending' && $order->order_status !== 'cancelled')
 <script>
   (function() {

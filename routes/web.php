@@ -49,6 +49,7 @@ Route::post('/cart/clear', [CartController::class, 'clear'])->name('cart.clear')
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 Route::get('/checkout/payment/{order_number}', [CheckoutController::class, 'payment'])->name('checkout.payment');
+Route::get('/checkout/payment/{order_number}/qr.png', [CheckoutController::class, 'getQrisImage'])->name('checkout.payment.qr');
 Route::post('/checkout/payment/{order_number}/cancel', [CheckoutController::class, 'cancelOrder'])->name('checkout.order.cancel');
 Route::post('/checkout/finish/{order_number}', [CheckoutController::class, 'finishPayment'])->name('checkout.finish');
 Route::get('/checkout/payment/{order_number}/status', [CheckoutController::class, 'checkPaymentStatus'])->name('checkout.payment.status');

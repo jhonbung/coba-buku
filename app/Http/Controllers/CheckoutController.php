@@ -343,17 +343,44 @@ class CheckoutController extends Controller
         }
 
         $trxId = $order->snap_token;
-        $qrUrl = $trxId ? $kipayService->getQrUrl($trxId) : null;
+        $qrUrl = route('checkout.payment.qr', $order->order_number);
         $isProduction = $kipayService->isProduction();
         $isConfigured = $kipayService->isConfigured();
+
+        $qrPayload = null;
+        if (!empty($trxId) && !str_starts_with($trxId, 'SBX-SIM-')) {
+            $statusData = $kipayService->checkStatus($trxId);
+            $qrPayload = $statusData['qr_payload'] ?? null;
+        }
 
         return view('checkout.payment', compact(
             'order',
             'trxId',
             'qrUrl',
+            'qrPayload',
             'isProduction',
             'isConfigured'
         ));
+    }
+
+    /**
+     * Proxy KiPay QRIS PNG Image to avoid Browser CORP (Cross-Origin Resource Policy) restrictions
+     */
+    public function getQrisImage(string $order_number, KiPayService $kipayService)
+    {
+        $order = Order::where('order_number', $order_number)->firstOrFail();
+        if (empty($order->snap_token)) {
+            abort(404, 'Transaksi QRIS belum tersedia');
+        }
+
+        $imageBinary = $kipayService->getQrImageBinary($order->snap_token);
+        if (!$imageBinary) {
+            return redirect()->away($kipayService->getQrUrl($order->snap_token));
+        }
+
+        return response($imageBinary)
+            ->header('Content-Type', 'image/png')
+            ->header('Cache-Control', 'public, max-age=600');
     }
 
     /**
