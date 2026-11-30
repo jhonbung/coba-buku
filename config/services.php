@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'kipay' => [
+        'api_key' => env('KIPAY_API_KEY'),
+        'webhook_secret' => env('KIPAY_WEBHOOK_SECRET'),
+        'is_production' => env('KIPAY_IS_PRODUCTION', false),
+    ],
+
 ];

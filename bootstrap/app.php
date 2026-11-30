@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
         ]);
         $middleware->validateCsrfTokens(except: [
+            '/kipay/webhook',
+            '/api/kipay/webhook',
             '/midtrans/callback',
             '/api/midtrans/webhook',
         ]);
