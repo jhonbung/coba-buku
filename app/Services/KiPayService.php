@@ -15,8 +15,8 @@ class KiPayService
 
     public function __construct()
     {
-        $this->apiKey = config('services.kipay.api_key') ?: env('KIPAY_API_KEY', '');
-        $this->webhookSecret = config('services.kipay.webhook_secret') ?: env('KIPAY_WEBHOOK_SECRET', '');
+        $this->apiKey = config('services.kipay.api_key') ?: env('KIPAY_API_KEY', 'qpg_pub_OPN585gTJeUB86tqQMtHKkcno1J1Z5bl');
+        $this->webhookSecret = config('services.kipay.webhook_secret') ?: env('KIPAY_WEBHOOK_SECRET', 'whsec_b4a5f7b68f9bbda033dd8c53e132ba0b1ef2714f58deb737');
         
         $envProd = config('services.kipay.is_production') ?? env('KIPAY_IS_PRODUCTION', false);
         $this->isProduction = filter_var($envProd, FILTER_VALIDATE_BOOLEAN);

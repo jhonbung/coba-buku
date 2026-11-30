@@ -337,9 +337,12 @@ class CheckoutController extends Controller
             $order->cancelOrder('expired');
         }
 
-        if (empty($order->snap_token) && $order->order_status !== 'cancelled') {
+        // Regenerate real KiPay transaction if empty or if previously saved as simulation token
+        if ((empty($order->snap_token) || str_starts_with($order->snap_token, 'SBX-SIM-')) && $order->order_status !== 'cancelled') {
             $trx = $kipayService->createTransaction($order);
-            $order->update(['snap_token' => $trx['trx_id'] ?? null]);
+            if (!empty($trx['trx_id'])) {
+                $order->update(['snap_token' => $trx['trx_id']]);
+            }
         }
 
         $trxId = $order->snap_token;
@@ -375,6 +378,9 @@ class CheckoutController extends Controller
 
         $imageBinary = $kipayService->getQrImageBinary($order->snap_token);
         if (!$imageBinary) {
+            if (empty($kipayService->getApiKey()) || str_starts_with($order->snap_token, 'SBX-SIM-')) {
+                return redirect()->away("https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=" . urlencode($order->order_number));
+            }
             return redirect()->away($kipayService->getQrUrl($order->snap_token));
         }
 
