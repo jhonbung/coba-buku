@@ -337,8 +337,8 @@ class CheckoutController extends Controller
             $order->cancelOrder('expired');
         }
 
-        // Regenerate real KiPay transaction if empty or if previously saved as simulation token
-        if ((empty($order->snap_token) || str_starts_with($order->snap_token, 'SBX-SIM-')) && $order->order_status !== 'cancelled') {
+        // Regenerate real KiPay production transaction if empty or if previously saved as sandbox/simulation token
+        if ((empty($order->snap_token) || str_starts_with($order->snap_token, 'SBX-')) && $order->order_status !== 'cancelled') {
             $trx = $kipayService->createTransaction($order);
             if (!empty($trx['trx_id'])) {
                 $order->update(['snap_token' => $trx['trx_id']]);

@@ -36,8 +36,8 @@ return [
     ],
 
     'kipay' => [
-        'api_key' => env('KIPAY_API_KEY', 'qpg_pub_OPN585gTJeUB86tqQMtHKkcno1J1Z5bl'),
-        'webhook_secret' => env('KIPAY_WEBHOOK_SECRET', 'whsec_b4a5f7b68f9bbda033dd8c53e132ba0b1ef2714f58deb737'),
+        'api_key' => env('KIPAY_API_KEY', 'qpg_pub_JFJG_U36mwZtUTuLosqnhl7PoBspzuIb'),
+        'webhook_secret' => env('KIPAY_WEBHOOK_SECRET', 'whsec_84faeca2959043702c2377fd988f47d7a8a7443782192ea1'),
         'is_production' => env('KIPAY_IS_PRODUCTION', true),
     ],
 
