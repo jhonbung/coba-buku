@@ -242,31 +242,7 @@
           </div>
         @endif
 
-        <!-- Payment Method Section -->
-        <div class="checkout-form-card">
-          <h3 style="font-family: var(--font-serif); font-size: 1.3rem; color: var(--ocean-navy); margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
-            <i class="fa-solid fa-credit-card" style="color: var(--champagne-gold);"></i> 
-            {{ $hasPhysicalItems ? '4. Metode Pembayaran Resmi Indonesia' : '2. Metode Pembayaran Resmi Indonesia' }}
-          </h3>
-          <div style="display: flex; flex-direction: column; gap: 12px;">
-            <label style="display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border: 2px solid var(--champagne-gold); border-radius: 8px; cursor: pointer; background: var(--ivory);">
-              <div style="display: flex; align-items: center; gap: 14px;">
-                <input type="radio" name="payment_method" value="Duitku Payment Gateway (QRIS / VA / E-Wallet)" checked>
-                <div>
-                  <strong style="font-size: 0.98rem; color: var(--ocean-navy); display: flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-shield-halved" style="color: var(--champagne-gold);"></i> Duitku Payment Gateway
-                  </strong>
-                  <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 3px;">
-                    QRIS (Semua E-Wallet), BCA VA, Mandiri VA, BNI/BRI VA, OVO, DANA, ShopeePay. Terverifikasi otomatis 24/7.
-                  </div>
-                </div>
-              </div>
-              <span style="font-size: 0.72rem; background: var(--champagne-gold); color: var(--ocean-navy-deep); padding: 5px 10px; border-radius: 4px; font-weight: 700; white-space: nowrap;">
-                OTOMATIS & AMAN
-              </span>
-            </label>
-          </div>
-        </div>
+        <input type="hidden" name="payment_method" value="Duitku Payment Gateway (QRIS / VA / E-Wallet)">
       </div>
 
       <!-- Right Column: Sticky Order Summary -->
