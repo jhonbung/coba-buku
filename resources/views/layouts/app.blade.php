@@ -1112,8 +1112,8 @@
           <div class="social-links">
             <a href="https://instagram.com/Biancaveana" target="_blank" class="social-btn" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
             <a href="https://tiktok.com/@Biancaveana" target="_blank" class="social-btn" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-            <a href="https://wa.me/62817752901" target="_blank" class="social-btn" title="WhatsApp Admin"><i class="fa-brands fa-whatsapp"></i></a>
-            <a href="mailto:contact@biancaveana.com" class="social-btn" title="Email Kami"><i class="fa-regular fa-envelope"></i></a>
+            <a href="https://wa.me/62817752902" target="_blank" class="social-btn" title="WhatsApp Admin"><i class="fa-brands fa-whatsapp"></i></a>
+            <a href="mailto:biancanovelbook@gmail.com" class="social-btn" title="Email Kami"><i class="fa-regular fa-envelope"></i></a>
           </div>
         </div>
 
@@ -1138,7 +1138,8 @@
             <li><a href="javascript:void(0)" onclick="openModal('modal-terms')"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> Syarat & Ketentuan</a></li>
             <li><a href="javascript:void(0)" onclick="openModal('modal-privacy')"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> Kebijakan Privasi</a></li>
             <li><a href="javascript:void(0)" onclick="openModal('modal-copyright')"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> Hak Cipta & Karya</a></li>
-            <li><a href="https://wa.me/62817752901" target="_blank"><i class="fa-solid fa-headset" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> CS: 0817752901</a></li>
+            <li><a href="https://wa.me/62817752902" target="_blank"><i class="fa-solid fa-headset" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> CS: 0817752902</a></li>
+            <li><a href="mailto:biancanovelbook@gmail.com"><i class="fa-regular fa-envelope" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> biancanovelbook@gmail.com</a></li>
           </ul>
         </div>
 
@@ -1242,7 +1243,7 @@
         <ul>
           <li>Menyertakan video unboxing utuh tanpa terputus sejak paket tersegel.</li>
           <li>Mengajukan klaim maksimal 3 × 24 jam setelah paket diterima.</li>
-          <li>Menghubungi admin via WhatsApp di <strong>0817752901</strong>.</li>
+          <li>Menghubungi admin via WhatsApp di <strong>0817752902</strong>.</li>
         </ul>
       </div>
     </div>

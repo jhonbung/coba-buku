@@ -214,7 +214,7 @@
         <div class="party-title">PENGIRIM (SENDER):</div>
         <div class="party-name">BIANCA VEANA BOOKSTORE OFFICIAL</div>
         <div class="party-desc">
-          CS/Admin: 0817752901<br>
+          CS/Admin: 0817752902<br>
           Gudang Buku Utama Bianca Veana<br>
           Jakarta Selatan, DKI Jakarta 12190
         </div>
