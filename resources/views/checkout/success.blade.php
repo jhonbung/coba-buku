@@ -147,7 +147,7 @@
         <div>
           <span style="color: var(--text-muted); display: block;">Metode & Status Pembayaran:</span>
           @if($isCancelled)
-            <strong style="color: #DC2626;"><i class="fa-solid fa-ban"></i> {{ $order->payment_method ?? 'Midtrans' }} (DIBATALKAN / TIDAK DIBAYAR)</strong>
+            <strong style="color: #DC2626;"><i class="fa-solid fa-ban"></i> {{ $order->payment_method ?? 'Duitku' }} (DIBATALKAN / TIDAK DIBAYAR)</strong>
           @elseif($order->payment_status === 'paid')
             <strong style="color: #15803D;"><i class="fa-solid fa-circle-check"></i> {{ $order->payment_method }} (LUNAS)</strong>
           @else

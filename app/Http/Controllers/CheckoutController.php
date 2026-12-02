@@ -7,7 +7,7 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
-use App\Services\MidtransService;
+use App\Services\DuitkuService;
 use App\Services\ShippingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -165,7 +165,7 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function store(Request $request, MidtransService $midtransService)
+    public function store(Request $request, DuitkuService $duitkuService)
     {
         if (!Auth::guard('web')->check()) {
             return redirect()->route('login')->with('warning', 'Sesi login telah berakhir. Silakan login kembali.');
@@ -279,7 +279,7 @@ class CheckoutController extends Controller
             'shipping_cost' => $shippingCost,
             'subtotal' => $subtotal,
             'total_amount' => $totalAmount,
-            'payment_method' => $request->input('payment_method', 'Midtrans Snap (QRIS / VA / E-Wallet)'),
+            'payment_method' => $request->input('payment_method', 'Duitku Payment Gateway (QRIS / VA / E-Wallet)'),
             'payment_status' => 'pending',
             'order_status' => 'pending',
             'tracking_number' => $hasPhysicalItems ? $orderNumber : 'DIGITAL-ACCESS',
@@ -307,9 +307,9 @@ class CheckoutController extends Controller
             }
         }
 
-        // Generate Snap Token via Midtrans
-        $snapToken = $midtransService->createSnapToken($order);
-        $order->update(['snap_token' => $snapToken]);
+        // Generate Invoice Reference via Duitku POP
+        $invoice = $duitkuService->createInvoice($order);
+        $order->update(['snap_token' => $invoice['reference'] ?? null]);
 
         CartItem::where('user_id', $userId)->delete();
         session()->forget('cart');
@@ -319,9 +319,9 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Midtrans Snap Payment Gateway Page
+     * Duitku POP Payment Gateway Page
      */
-    public function payment(string $order_number, MidtransService $midtransService)
+    public function payment(string $order_number, DuitkuService $duitkuService)
     {
         $order = Order::with('items.product')->where('order_number', $order_number)->firstOrFail();
 
@@ -335,41 +335,96 @@ class CheckoutController extends Controller
             $order->cancelOrder('expired');
         }
 
-        if (empty($order->snap_token) && $order->order_status !== 'cancelled') {
-            $snapToken = $midtransService->createSnapToken($order);
-            $order->update(['snap_token' => $snapToken]);
+        $isConfigured = $duitkuService->isConfigured();
+
+        // Sync live transaction status from Duitku if still pending
+        if ($isConfigured && $order->payment_status === 'pending' && $order->order_status !== 'cancelled') {
+            $statusData = $duitkuService->checkTransactionStatus($order->order_number);
+            $statusCode = (string) ($statusData['statusCode'] ?? '');
+
+            if ($statusCode === '00') {
+                $this->markOrderPaid($order);
+                return redirect()->route('checkout.success', ['order_number' => $order->order_number]);
+            } elseif ($statusCode === '02') {
+                $order->cancelOrder('expired');
+                $order->refresh();
+            }
         }
 
-        $snapToken = $order->snap_token;
-        $clientKey = $midtransService->getClientKey();
-        $snapJsUrl = $midtransService->getSnapJsUrl();
-        $isProduction = $midtransService->isProduction();
-        $isConfigured = $midtransService->isConfigured();
+        if ((empty($order->snap_token) || ($isConfigured && str_starts_with($order->snap_token, 'demo-'))) && $order->order_status !== 'cancelled') {
+            $invoice = $duitkuService->createInvoice($order);
+            if (!empty($invoice['reference'])) {
+                $order->update(['snap_token' => $invoice['reference']]);
+            }
+        }
+
+        $duitkuReference = $order->snap_token;
+        $popJsUrl = $duitkuService->getPopJsUrl();
+        $isProduction = $duitkuService->isProduction();
 
         return view('checkout.payment', compact(
             'order',
-            'snapToken',
-            'clientKey',
-            'snapJsUrl',
+            'duitkuReference',
+            'popJsUrl',
             'isProduction',
             'isConfigured'
         ));
     }
 
     /**
-     * Finish / Confirm Payment (Called on Snap onSuccess or simulation test)
+     * Handle Redirect Return from Duitku Hosted Payment Page
      */
-    public function finishPayment(Request $request, string $order_number)
+    public function handleReturn(Request $request, string $order_number, DuitkuService $duitkuService)
     {
         $order = Order::where('order_number', $order_number)->firstOrFail();
 
-        $isDigital = str_contains($order->shipping_address, 'Digital') || $order->courier === 'Digital Delivery (Email Langsung)';
+        if ($order->payment_status === 'paid') {
+            return redirect()->route('checkout.success', ['order_number' => $order->order_number]);
+        }
 
-        $order->update([
-            'payment_status' => 'paid',
-            'order_status' => $isDigital ? 'completed' : 'processing',
-            'digital_delivered' => true,
-        ]);
+        if ($duitkuService->isConfigured()) {
+            $statusData = $duitkuService->checkTransactionStatus($order->order_number);
+            if (($statusData['statusCode'] ?? '') === '00') {
+                $this->markOrderPaid($order);
+                return redirect()->route('checkout.success', ['order_number' => $order->order_number])
+                    ->with('success', 'Pembayaran berhasil dikonfirmasi via Duitku!');
+            }
+        }
+
+        return redirect()->route('checkout.payment', ['order_number' => $order->order_number]);
+    }
+
+    /**
+     * Finish / Confirm Payment (Called on Duitku POP successEvent or simulation test)
+     */
+    public function finishPayment(Request $request, string $order_number, DuitkuService $duitkuService)
+    {
+        $order = Order::where('order_number', $order_number)->firstOrFail();
+
+        if ($order->payment_status === 'paid') {
+            if ($request->wantsJson() || $request->isJson()) {
+                return response()->json(['success' => true, 'redirect' => route('checkout.success', $order->order_number)]);
+            }
+            return redirect()->route('checkout.success', ['order_number' => $order->order_number]);
+        }
+
+        if ($duitkuService->isConfigured()) {
+            $statusData = $duitkuService->checkTransactionStatus($order->order_number);
+            if (($statusData['statusCode'] ?? '') === '00') {
+                $this->markOrderPaid($order);
+            } else {
+                if ($request->wantsJson() || $request->isJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'redirect' => route('checkout.payment', $order->order_number),
+                    ]);
+                }
+                return redirect()->route('checkout.payment', ['order_number' => $order->order_number])
+                    ->with('info', 'Pembayaran sedang diverifikasi oleh Duitku. Silakan tunggu beberapa detik.');
+            }
+        } else {
+            $this->markOrderPaid($order);
+        }
 
         if ($request->wantsJson() || $request->isJson()) {
             return response()->json(['success' => true, 'redirect' => route('checkout.success', $order->order_number)]);
@@ -380,56 +435,59 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Midtrans Asynchronous Webhook Notification Handler
+     * Duitku Asynchronous Callback / Webhook Notification Handler
      */
-    public function handleNotification(Request $request, MidtransService $midtransService)
+    public function handleNotification(Request $request, DuitkuService $duitkuService)
     {
         $payload = $request->all();
-        $orderNumber = $payload['order_id'] ?? null;
-        $statusCode = (string) ($payload['status_code'] ?? '');
-        $grossAmount = (string) ($payload['gross_amount'] ?? '');
-        $signatureKey = (string) ($payload['signature_key'] ?? '');
-        $transactionStatus = $payload['transaction_status'] ?? '';
-        $fraudStatus = $payload['fraud_status'] ?? 'accept';
+        $merchantCode = (string) ($payload['merchantCode'] ?? '');
+        $amount = (string) ($payload['amount'] ?? '');
+        $merchantOrderId = (string) ($payload['merchantOrderId'] ?? '');
+        $signature = (string) ($payload['signature'] ?? '');
+        $resultCode = (string) ($payload['resultCode'] ?? '');
 
-        if (!$orderNumber) {
-            return response()->json(['error' => 'Missing order_id'], 400);
+        if (!$merchantCode || !$amount || !$merchantOrderId || !$signature) {
+            return response('Bad Parameter', 400);
         }
 
-        $order = Order::where('order_number', $orderNumber)->first();
+        if (!$duitkuService->verifyCallbackSignature($merchantCode, $amount, $merchantOrderId, $signature)) {
+            Log::warning("Duitku Invalid Signature for Order {$merchantOrderId}", [
+                'merchantCode' => $merchantCode,
+                'amount' => $amount,
+            ]);
+            return response('Bad Signature', 403);
+        }
+
+        $order = Order::where('order_number', $merchantOrderId)->first();
         if (!$order) {
-            return response()->json(['error' => 'Order not found'], 404);
+            return response('Order not found', 404);
         }
 
-        if (!$midtransService->verifySignature($orderNumber, $statusCode, $grossAmount, $signatureKey)) {
-            Log::warning("Midtrans Invalid Signature for Order {$orderNumber}");
-            return response()->json(['error' => 'Invalid signature'], 403);
+        if ($order->payment_status === 'paid') {
+            return response('OK', 200);
         }
 
+        if ($resultCode === '00') {
+            $this->markOrderPaid($order);
+        } elseif (in_array($resultCode, ['01', '02'], true)) {
+            $order->cancelOrder('expired');
+        }
+
+        return response('OK', 200);
+    }
+
+    /**
+     * Helper to update order status to paid consistently
+     */
+    protected function markOrderPaid(Order $order): void
+    {
         $isDigital = str_contains($order->shipping_address, 'Digital') || $order->courier === 'Digital Delivery (Email Langsung)';
 
-        if ($transactionStatus === 'capture') {
-            if ($fraudStatus === 'accept') {
-                $order->update([
-                    'payment_status' => 'paid',
-                    'order_status' => $isDigital ? 'completed' : 'processing',
-                    'digital_delivered' => true,
-                ]);
-            }
-        } elseif ($transactionStatus === 'settlement') {
-            $order->update([
-                'payment_status' => 'paid',
-                'order_status' => $isDigital ? 'completed' : 'processing',
-                'digital_delivered' => true,
-            ]);
-        } elseif (in_array($transactionStatus, ['cancel', 'deny', 'expire'])) {
-            $reason = ($transactionStatus === 'expire') ? 'expired' : 'cancelled';
-            $order->cancelOrder($reason);
-        } elseif ($transactionStatus === 'pending') {
-            $order->update(['payment_status' => 'pending']);
-        }
-
-        return response()->json(['status' => 'ok']);
+        $order->update([
+            'payment_status' => 'paid',
+            'order_status' => $isDigital ? 'completed' : 'processing',
+            'digital_delivered' => true,
+        ]);
     }
 
     public function success(string $order_number)

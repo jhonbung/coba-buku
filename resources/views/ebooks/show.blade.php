@@ -280,7 +280,7 @@
         </h4>
         <div class="faq-2col-grid">
           <div>
-            <strong style="color: var(--ocean-navy); display: block; margin-bottom: 4px;">1. Pembayaran Otomatis Midtrans</strong>
+            <strong style="color: var(--ocean-navy); display: block; margin-bottom: 4px;">1. Pembayaran Otomatis Duitku</strong>
             Bayar dengan mudah via QRIS (Gopay/OVO/ShopeePay/Dana) atau Virtual Account BCA, Mandiri, BNI, BRI. Verifikasi berjalan real-time detik itu juga.
           </div>
           <div>

@@ -269,13 +269,13 @@
           <div style="display: flex; flex-direction: column; gap: 12px;">
             <label style="display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border: 2px solid var(--champagne-gold); border-radius: 8px; cursor: pointer; background: var(--ivory);">
               <div style="display: flex; align-items: center; gap: 14px;">
-                <input type="radio" name="payment_method" value="Midtrans Snap (QRIS / VA / E-Wallet)" checked>
+                <input type="radio" name="payment_method" value="Duitku Payment Gateway (QRIS / VA / E-Wallet)" checked>
                 <div>
                   <strong style="font-size: 0.98rem; color: var(--ocean-navy); display: flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-shield-halved" style="color: var(--champagne-gold);"></i> Midtrans Snap Payment Gateway
+                    <i class="fa-solid fa-shield-halved" style="color: var(--champagne-gold);"></i> Duitku Payment Gateway
                   </strong>
                   <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 3px;">
-                    QRIS (Semua E-Wallet), BCA VA, Mandiri VA, BNI/BRI VA, GoPay, ShopeePay. Terverifikasi otomatis 24/7.
+                    QRIS (Semua E-Wallet), BCA VA, Mandiri VA, BNI/BRI VA, OVO, DANA, ShopeePay. Terverifikasi otomatis 24/7.
                   </div>
                 </div>
               </div>

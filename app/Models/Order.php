@@ -153,19 +153,7 @@ class Order extends Model
             }
         }
 
-        // 3. Batalkan di Midtrans jika ada token transaksi aktif
-        try {
-            $serverKey = config('services.midtrans.server_key') ?: env('MIDTRANS_SERVER_KEY');
-            if ($serverKey) {
-                \Midtrans\Config::$serverKey = $serverKey;
-                \Midtrans\Config::$isProduction = (bool) (config('services.midtrans.is_production') ?? env('MIDTRANS_IS_PRODUCTION', false));
-                \Midtrans\Transaction::cancel($this->order_number);
-            }
-        } catch (\Throwable $e) {
-            // Midtrans cancel bisa gagal jika belum ada transaksi di Midtrans; abaikan
-        }
-
-        // 4. Update status pesanan
+        // 3. Update status pesanan (pembatalan dilakukan secara lokal di database)
         $statusLabels = [
             'customer' => 'Dibatalkan oleh customer',
             'admin' => 'Dibatalkan oleh admin',

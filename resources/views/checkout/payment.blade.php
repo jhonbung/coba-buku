@@ -11,7 +11,7 @@
       Selesaikan Pembayaran Anda
     </h1>
     <p style="color: var(--text-muted); font-size: 0.95rem;">
-      Pesanan <strong style="color: var(--ocean-navy);">#{{ $order->order_number }}</strong> siap diproses secara otomatis melalui Midtrans Payment Gateway.
+      Pesanan <strong style="color: var(--ocean-navy);">#{{ $order->order_number }}</strong> siap diproses secara otomatis melalui Duitku Payment Gateway.
     </p>
   </div>
 
@@ -96,7 +96,7 @@
     <!-- Supported Payment Badges -->
     <div style="text-align: center; margin-bottom: 30px;">
       <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 12px;">
-        METODE PEMBAYARAN TERSEDIA DI MIDTRANS SNAP:
+        METODE PEMBAYARAN TERSEDIA DI DUITKU:
       </span>
       <div style="display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap;">
         <span style="background: #FFFFFF; border: 1px solid #CBD5E1; padding: 6px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; color: #0F172A; display: inline-flex; align-items: center; gap: 6px;">
@@ -106,13 +106,13 @@
           <i class="fa-solid fa-building-columns" style="color: #2563EB;"></i> BCA Virtual Account
         </span>
         <span style="background: #FFFFFF; border: 1px solid #CBD5E1; padding: 6px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; color: #0F172A; display: inline-flex; align-items: center; gap: 6px;">
-          <i class="fa-solid fa-building-columns" style="color: #D97706;"></i> Mandiri Livin' VA
+          <i class="fa-solid fa-building-columns" style="color: #D97706;"></i> Mandiri Virtual Account
         </span>
         <span style="background: #FFFFFF; border: 1px solid #CBD5E1; padding: 6px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; color: #0F172A; display: inline-flex; align-items: center; gap: 6px;">
           <i class="fa-solid fa-building-columns" style="color: #059669;"></i> BNI / BRI VA
         </span>
         <span style="background: #FFFFFF; border: 1px solid #CBD5E1; padding: 6px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; color: #0F172A; display: inline-flex; align-items: center; gap: 6px;">
-          <i class="fa-solid fa-wallet" style="color: #0284C7;"></i> GoPay / ShopeePay
+          <i class="fa-solid fa-wallet" style="color: #0284C7;"></i> OVO / DANA / ShopeePay
         </span>
       </div>
     </div>
@@ -143,17 +143,17 @@
     @else
       <div style="display: flex; flex-direction: column; gap: 14px; align-items: center;">
         <button id="pay-button" type="button" class="btn btn-gold" style="width: 100%; max-width: 440px; padding: 18px 24px; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(198, 161, 107, 0.4);">
-          <i class="fa-solid fa-lock"></i> BAYAR SEKARANG VIA MIDTRANS
+          <i class="fa-solid fa-lock"></i> BAYAR SEKARANG VIA DUITKU
         </button>
 
-        <!-- Testing Simulator (Only when Midtrans key is not set or in Sandbox) -->
+        <!-- Testing Simulator (Only when Duitku key is not set) -->
         @if(!$isConfigured)
           <div style="margin-top: 16px; background: #FEF3C7; border: 1px dashed #F59E0B; border-radius: 8px; padding: 18px 24px; max-width: 540px; text-align: center; width: 100%;">
             <div style="font-size: 0.85rem; font-weight: 700; color: #92400E; margin-bottom: 6px;">
-              <i class="fa-solid fa-circle-info"></i> Mode Pengujian Midtrans (Demo Simulation)
+              <i class="fa-solid fa-circle-info"></i> Mode Pengujian Duitku (Demo Simulation)
             </div>
             <p style="font-size: 0.78rem; color: #78350F; margin: 0 0 12px; line-height: 1.5;">
-              API Key Midtrans belum diisi di file <code>.env</code>. Anda dapat menguji seluruh alur hingga halaman pesanan sukses dengan tombol simulasi di bawah:
+              <code>DUITKU_MERCHANT_CODE</code> dan <code>DUITKU_API_KEY</code> belum diisi di file <code>.env</code>. Anda dapat menguji seluruh alur hingga halaman pesanan sukses dengan tombol simulasi di bawah:
             </p>
             <form action="{{ route('checkout.finish', $order->order_number) }}" method="POST" style="margin: 0;">
               @csrf
@@ -183,7 +183,7 @@
 
   <div style="text-align: center; font-size: 0.78rem; color: var(--text-muted); line-height: 1.6;">
     <i class="fa-solid fa-shield-halved" style="color: var(--champagne-gold);"></i> 
-    Transaksi dilindungi enkripsi 256-bit SSL resmi Midtrans (Bank Indonesia Licensed Payment Gateway).
+    Transaksi dilindungi enkripsi 256-bit SSL resmi Duitku Payment Gateway (Berlisensi Bank Indonesia).
   </div>
 
 </div>
@@ -191,57 +191,73 @@
 
 @push('scripts')
 @if($isConfigured)
-  <script src="{{ $snapJsUrl }}" data-client-key="{{ $clientKey }}"></script>
+  <script src="{{ $popJsUrl }}"></script>
   <script>
     const payButton = document.getElementById('pay-button');
-    const snapToken = "{{ $snapToken }}";
+    const duitkuReference = "{{ $duitkuReference }}";
 
-    function triggerSnap() {
-      if (!snapToken || snapToken.startsWith('demo-')) {
-        alert('Midtrans Client Key belum aktif. Mengalihkan ke halaman simulasi.');
+    function triggerDuitkuPop() {
+      if (!duitkuReference || duitkuReference.startsWith('demo-')) {
+        alert('Referensi pembayaran Duitku belum tersedia. Silakan muat ulang halaman atau cek konfigurasi Merchant Code & API Key.');
         return;
       }
 
-      window.snap.pay(snapToken, {
-        onSuccess: function(result) {
-          console.log('Payment success:', result);
+      if (typeof checkout === 'undefined' || typeof checkout.process !== 'function') {
+        alert('Script Duitku POP gagal dimuat. Pastikan koneksi internet aktif dan coba lagi.');
+        return;
+      }
+
+      checkout.process(duitkuReference, {
+        defaultLanguage: "id",
+        successEvent: function(result) {
+          console.log('Duitku payment success:', result);
           fetch("{{ route('checkout.finish', $order->order_number, false) }}", {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'X-CSRF-TOKEN': '{{ csrf_token() }}'
             },
-            body: JSON.stringify(result)
-          }).then(() => {
-            window.location.href = "{{ route('checkout.success', $order->order_number, false) }}";
+            body: JSON.stringify(result || {})
+          })
+          .then(res => res.json())
+          .then(data => {
+            window.location.href = (data && data.redirect) ? data.redirect : "{{ route('checkout.success', $order->order_number, false) }}";
+          })
+          .catch(() => {
+            window.location.href = "{{ route('checkout.return', $order->order_number, false) }}";
           });
         },
-        onPending: function(result) {
-          console.log('Payment pending:', result);
+        pendingEvent: function(result) {
+          console.log('Duitku payment pending:', result);
           alert('Menunggu pembayaran Anda. Silakan selesaikan pembayaran sesuai petunjuk pada layar.');
         },
-        onError: function(result) {
-          console.log('Payment error:', result);
+        errorEvent: function(result) {
+          console.log('Duitku payment error:', result);
           alert('Pembayaran gagal atau dibatalkan.');
         },
-        onClose: function() {
-          console.log('Customer closed popup without finishing payment.');
+        closeEvent: function() {
+          console.log('Customer closed Duitku popup without finishing payment.');
         }
       });
     }
 
-    payButton.addEventListener('click', triggerSnap);
+    if (payButton) {
+      payButton.addEventListener('click', triggerDuitkuPop);
 
-    // Automatically open snap popup on page load for immediate payment
-    window.addEventListener('load', function() {
-      setTimeout(triggerSnap, 600);
-    });
+      // Automatically open Duitku POP modal on page load for immediate payment
+      window.addEventListener('load', function() {
+        setTimeout(triggerDuitkuPop, 600);
+      });
+    }
   </script>
 @else
   <script>
-    document.getElementById('pay-button').addEventListener('click', function() {
-      alert('Mode Simulasi: Klik tombol hijau "Simulasi Bayar Berhasil" di bawah untuk mencoba alur pembayaran selesai.');
-    });
+    const payButton = document.getElementById('pay-button');
+    if (payButton) {
+      payButton.addEventListener('click', function() {
+        alert('Mode Simulasi: Klik tombol hijau "Simulasi Bayar Berhasil" di bawah untuk mencoba alur pembayaran selesai.');
+      });
+    }
   </script>
 @endif
 @endpush

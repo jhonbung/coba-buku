@@ -396,7 +396,7 @@ class BookstoreSeeder extends Seeder
             'shipping_cost' => 18000,
             'subtotal' => 264000,
             'total_amount' => 282000,
-            'payment_method' => 'Midtrans QRIS / Instant Pay',
+            'payment_method' => 'Duitku Payment Gateway (QRIS / VA / E-Wallet)',
             'payment_status' => 'paid',
             'order_status' => 'processing',
             'tracking_number' => 'JNE-BV98177529',
