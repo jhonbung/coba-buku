@@ -132,6 +132,18 @@
                 <div>
                   <strong style="color: #0F172A; font-size: 0.95rem; display: block; line-height: 1.3; margin-bottom: 2px;">{{ $prod->title }}</strong>
                   <div style="font-size: 0.75rem; color: #64748B;">{{ $prod->author }}</div>
+                  @if($prod->category === 'novel' && $prod->novelSeries->count() > 0)
+                    <div style="font-size: 0.72rem; color: #1D4ED8; margin-top: 5px; line-height: 1.45; background: #EFF6FF; border: 1px solid #BFDBFE; padding: 5px 8px; border-radius: 5px;">
+                      <strong style="display: block; margin-bottom: 2px;">
+                        <i class="fa-solid fa-layer-group"></i> {{ $prod->novelSeries->count() }} Pilihan Seri di Dalam Novel:
+                      </strong>
+                      @foreach($prod->novelSeries as $sOpt)
+                        <span style="display: inline-block; background: #FFFFFF; border: 1px solid #DBEAFE; color: #1E3A8A; padding: 1px 6px; border-radius: 4px; margin: 2px 3px 0 0; font-weight: 600;">
+                          {{ $sOpt->subtitle ?: $sOpt->title }} ({{ $sOpt->formatted_price }} · Stok {{ $sOpt->stock }})
+                        </span>
+                      @endforeach
+                    </div>
+                  @endif
                   @if($prod->category === 'bundle' && $prod->safeBundleItems()->count() > 0)
                     <div style="font-size: 0.72rem; color: #92400E; margin-top: 4px; line-height: 1.4;">
                       <strong>Isi ({{ $prod->safeBundleItems()->count() }} produk):</strong>
@@ -196,6 +208,11 @@
                 <button type="submit" form="form-{{ $prod->id }}" class="btn-tool-save" title="Simpan Cepat Stok & Harga">
                   <i class="fa-solid fa-floppy-disk"></i>
                 </button>
+                @if($prod->category === 'novel')
+                  <a href="{{ route('admin.products.edit', $prod->id) }}#section-novel-series" class="btn-tool-edit" style="border-color: #BFDBFE; background: #EFF6FF; color: #1D4ED8;" title="Tambah/Atur Pilihan Seri di Dalam Novel">
+                    <i class="fa-solid fa-layer-group"></i> Seri{{ $prod->novelSeries->count() > 0 ? ' (' . $prod->novelSeries->count() . ')' : '' }}
+                  </a>
+                @endif
                 <a href="{{ route('admin.products.edit', $prod->id) }}" class="btn-tool-edit" title="Edit Lengkap">
                   <i class="fa-solid fa-pen-to-square"></i> Edit
                 </a>

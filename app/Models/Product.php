@@ -109,6 +109,59 @@ class Product extends Model
             ->orderBy('order_index');
     }
 
+    public function novelSeries()
+    {
+        return $this->hasMany(Product::class, 'parent_id')
+            ->where('category', 'novel')
+            ->orderBy('order_index')
+            ->orderByRaw('CASE WHEN part_number IS NULL THEN 999 ELSE part_number END ASC')
+            ->orderBy('id');
+    }
+
+    public function hasNovelSeries(): bool
+    {
+        if ($this->category !== 'novel' || !empty($this->parent_id)) {
+            return false;
+        }
+
+        $series = $this->relationLoaded('novelSeries') ? $this->novelSeries : $this->novelSeries()->get();
+        return $series->isNotEmpty();
+    }
+
+    public function getSeriesMinPriceAttribute(): int
+    {
+        $series = $this->relationLoaded('novelSeries') ? $this->novelSeries : $this->novelSeries()->get();
+        if ($series->isEmpty()) {
+            return (int) $this->price;
+        }
+
+        return (int) $series->min('price');
+    }
+
+    public function getSeriesMaxPriceAttribute(): int
+    {
+        $series = $this->relationLoaded('novelSeries') ? $this->novelSeries : $this->novelSeries()->get();
+        if ($series->isEmpty()) {
+            return (int) $this->price;
+        }
+
+        return (int) $series->max('price');
+    }
+
+    public function getDisplayPriceLabelAttribute(): string
+    {
+        if ($this->hasNovelSeries()) {
+            $min = $this->series_min_price;
+            $max = $this->series_max_price;
+            if ($min === $max) {
+                return 'Rp ' . number_format($min, 0, ',', '.');
+            }
+            return 'Mulai Rp ' . number_format($min, 0, ',', '.');
+        }
+
+        return $this->formatted_price;
+    }
+
     public function bundleItems()
     {
         return $this->hasMany(BundleItem::class, 'bundle_id')->with('product');
@@ -289,6 +342,7 @@ class Product extends Model
     {
         $base = $this->base_title;
         return Product::where('id', '!=', $this->id)
+            ->whereNull('parent_id')
             ->where(function ($q) use ($base) {
                 $q->where('title', 'like', "%{$base}%")
                   ->orWhere('series_name', 'like', "%{$base}%");
@@ -309,7 +363,9 @@ class Product extends Model
     {
         if ($this->series_group === 'The Seven Notonegoro Series') {
             return Product::where('category', 'novel')
+                ->whereNull('parent_id')
                 ->where('subcategory', 'notonegoro')
+                ->with('novelSeries')
                 ->orderBy('order_index')
                 ->get();
         }

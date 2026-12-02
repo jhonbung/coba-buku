@@ -294,7 +294,9 @@ class AdminController extends Controller
 
     protected function renderCatalogScope(string $scope)
     {
-        $with = Schema::hasTable('bundle_items') ? ['ebookParts', 'bundleItems.product'] : ['ebookParts'];
+        $with = Schema::hasTable('bundle_items')
+            ? ['ebookParts', 'novelSeries', 'bundleItems.product']
+            : ['ebookParts', 'novelSeries'];
         $query = Product::whereNull('parent_id')->with($with);
 
         if (in_array($scope, ['novel', 'merchandise'], true)) {
@@ -340,13 +342,31 @@ class AdminController extends Controller
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'cover_image_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
+            'series_options' => 'nullable|array',
+            'series_options.*.name' => 'nullable|string|max:255',
+            'series_options.*.price' => 'nullable|numeric|min:0',
+            'series_options.*.original_price' => 'nullable|numeric|min:0',
+            'series_options.*.stock' => 'nullable|integer|min:0',
+            'series_options.*.weight_grams' => 'nullable|integer|min:0',
+            'series_options.*.pages' => 'nullable|integer|min:1',
+            'series_cover_files.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
         ]);
 
         if ($request->input('category') === 'bundle' && empty($request->input('bundle_selected', []))) {
             return back()->withInput()->withErrors(['bundle_selected' => 'Pilih minimal 1 produk untuk dimasukkan ke dalam paket bundle.']);
         }
 
-        $data = $request->except(['_token', 'cover_image_file', 'cover_image_url', 'collectors_items_text', 'bundle_selected', 'bundle_quantities']);
+        $data = $request->except([
+            '_token',
+            'cover_image_file',
+            'cover_image_url',
+            'collectors_items_text',
+            'bundle_selected',
+            'bundle_quantities',
+            'series_options',
+            'series_cover_files',
+            'has_novel_series_builder',
+        ]);
         $data['author'] = $request->input('author', 'Bianca Veana') ?: 'Bianca Veana';
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_preorder'] = $request->boolean('is_preorder');
@@ -461,13 +481,14 @@ class AdminController extends Controller
 
         $created = Product::create($data);
         $this->syncBundleItems($created, $request);
+        $this->syncNovelSeries($created, $request);
 
         return $this->redirectToCategoryList($created->category, 'Produk baru "' . $request->title . '" berhasil ditambahkan ke katalog!');
     }
 
     public function editProduct(int $id)
     {
-        $query = Product::query();
+        $query = Product::with('novelSeries');
         if (Schema::hasTable('bundle_items')) {
             $query->with('bundleItems.product');
         }
@@ -486,13 +507,32 @@ class AdminController extends Controller
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'cover_image_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
+            'series_options' => 'nullable|array',
+            'series_options.*.name' => 'nullable|string|max:255',
+            'series_options.*.price' => 'nullable|numeric|min:0',
+            'series_options.*.original_price' => 'nullable|numeric|min:0',
+            'series_options.*.stock' => 'nullable|integer|min:0',
+            'series_options.*.weight_grams' => 'nullable|integer|min:0',
+            'series_options.*.pages' => 'nullable|integer|min:1',
+            'series_cover_files.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
         ]);
 
         if ($request->input('category') === 'bundle' && empty($request->input('bundle_selected', []))) {
             return back()->withInput()->withErrors(['bundle_selected' => 'Pilih minimal 1 produk untuk dimasukkan ke dalam paket bundle.']);
         }
 
-        $data = $request->except(['_token', '_method', 'cover_image_file', 'cover_image_url', 'collectors_items_text', 'bundle_selected', 'bundle_quantities']);
+        $data = $request->except([
+            '_token',
+            '_method',
+            'cover_image_file',
+            'cover_image_url',
+            'collectors_items_text',
+            'bundle_selected',
+            'bundle_quantities',
+            'series_options',
+            'series_cover_files',
+            'has_novel_series_builder',
+        ]);
         $data['author'] = $request->input('author', 'Bianca Veana') ?: 'Bianca Veana';
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_preorder'] = $request->boolean('is_preorder');
@@ -615,6 +655,7 @@ class AdminController extends Controller
 
         $product->update($data);
         $this->syncBundleItems($product, $request);
+        $this->syncNovelSeries($product, $request);
 
         return $this->redirectToCategoryList($product->category, 'Produk "' . $product->title . '" berhasil diperbarui!');
     }
@@ -671,11 +712,124 @@ class AdminController extends Controller
         }
     }
 
+    protected function syncNovelSeries(Product $novel, Request $request): void
+    {
+        if ($novel->category !== 'novel' || !empty($novel->parent_id)) {
+            return;
+        }
+
+        if (!$request->boolean('has_novel_series_builder')) {
+            return;
+        }
+
+        $rows = (array) $request->input('series_options', []);
+        $coverFiles = (array) $request->file('series_cover_files', []);
+        $existingCols = Schema::getColumnListing('products');
+        $keptIds = [];
+        $orderPos = 0;
+
+        foreach ($rows as $rowKey => $row) {
+            $optionName = trim((string) ($row['name'] ?? ''));
+            if ($optionName === '') {
+                continue;
+            }
+
+            $orderPos++;
+            $existingId = !empty($row['id']) ? (int) $row['id'] : null;
+            $existingChild = $existingId
+                ? Product::where('id', $existingId)->where('parent_id', $novel->id)->where('category', 'novel')->first()
+                : null;
+
+            $fullTitle = Str::startsWith(mb_strtolower($optionName), mb_strtolower($novel->title))
+                ? $optionName
+                : ($novel->title . ' — ' . $optionName);
+
+            $coverImage = $existingChild ? $existingChild->cover_image : $novel->cover_image;
+            if (isset($coverFiles[$rowKey]) && $coverFiles[$rowKey]->isValid()) {
+                $file = $coverFiles[$rowKey];
+                $fileName = time() . '_seri_' . $orderPos . '_' . Str::slug($optionName) . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('images'), $fileName);
+                $coverImage = '/images/' . $fileName;
+            } elseif (!empty(trim((string) ($row['cover_url'] ?? '')))) {
+                $coverImage = trim((string) $row['cover_url']);
+            }
+
+            $slug = Str::slug($fullTitle);
+            if (empty($slug)) {
+                $slug = 'seri-' . $novel->id . '-' . $orderPos;
+            }
+            $slugQuery = Product::where('slug', $slug);
+            if ($existingChild) {
+                $slugQuery->where('id', '!=', $existingChild->id);
+            }
+            if ($slugQuery->exists()) {
+                $slug .= '-' . $novel->id . '-' . $orderPos . '-' . substr((string) time(), -4);
+            }
+
+            $price = max(0, (int) ($row['price'] ?? $novel->price));
+            $origRaw = $row['original_price'] ?? null;
+            $origPrice = ($origRaw !== null && $origRaw !== '' && (int) $origRaw > 0) ? (int) $origRaw : null;
+            $stock = max(0, (int) ($row['stock'] ?? $novel->stock));
+            $weightRaw = $row['weight_grams'] ?? null;
+            $weight = ($weightRaw !== null && $weightRaw !== '' && (int) $weightRaw > 0)
+                ? (int) $weightRaw
+                : (int) ($novel->weight_grams ?: 350);
+            $pagesRaw = $row['pages'] ?? null;
+            $pages = ($pagesRaw !== null && $pagesRaw !== '' && (int) $pagesRaw > 0)
+                ? (int) $pagesRaw
+                : $novel->pages;
+            $synopsis = trim((string) ($row['synopsis'] ?? ''));
+
+            $childData = [
+                'parent_id' => $novel->id,
+                'part_number' => $orderPos,
+                'title' => $fullTitle,
+                'slug' => $slug,
+                'subtitle' => $optionName,
+                'series_name' => $novel->series_name ?: $novel->title,
+                'category' => 'novel',
+                'subcategory' => $novel->subcategory ?: 'notonegoro',
+                'author' => $novel->author ?: 'Bianca Veana',
+                'price' => $price,
+                'original_price' => $origPrice,
+                'stock' => $stock,
+                'cover_image' => $coverImage ?: '/images/mantra.svg',
+                'synopsis' => $synopsis !== '' ? $synopsis : $novel->synopsis,
+                'genre' => $novel->genre ?: 'Royal Romance, Drama',
+                'pages' => $pages,
+                'weight_grams' => $weight,
+                'dimensions' => $novel->dimensions,
+                'publisher' => $novel->publisher ?: 'Bianca Veana Publishing',
+                'isbn' => $novel->isbn,
+                'is_featured' => false,
+                'is_preorder' => !empty($row['is_preorder']),
+                'order_index' => $orderPos,
+            ];
+
+            $childData = array_intersect_key($childData, array_flip($existingCols));
+
+            if ($existingChild) {
+                $existingChild->update($childData);
+                $keptIds[] = $existingChild->id;
+            } else {
+                $createdChild = Product::create($childData);
+                $keptIds[] = $createdChild->id;
+            }
+        }
+
+        $deleteQuery = Product::where('parent_id', $novel->id)->where('category', 'novel');
+        if (!empty($keptIds)) {
+            $deleteQuery->whereNotIn('id', $keptIds);
+        }
+        $deleteQuery->delete();
+    }
+
     public function destroyProduct(int $id)
     {
         $product = Product::findOrFail($id);
         $title = $product->title;
         $category = $product->category;
+        Product::where('parent_id', $product->id)->delete();
         $product->delete();
 
         return $this->redirectToCategoryList($category, 'Produk "' . $title . '" berhasil dihapus dari sistem.');
@@ -1002,7 +1156,7 @@ class AdminController extends Controller
             ->orderBy('order_index')
             ->get();
 
-        $totalParts = Product::whereNotNull('parent_id')->count();
+        $totalParts = Product::whereNotNull('parent_id')->where('category', 'ebook')->count();
 
         return view('admin.ebook_parts_hub', compact('notonegoroTitles', 'standaloneTitles', 'allParentTitles', 'totalParts'));
     }

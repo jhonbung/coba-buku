@@ -46,10 +46,13 @@ class ReviewController extends Controller
                       ->orWhere('id', $product->id);
                 })->pluck('id')->toArray();
         } elseif ($product->category === 'novel') {
-            // Novel Fisik: hanya berlaku untuk edisi cetak fisik (bukan e-book digital)
+            // Novel Fisik: berlaku untuk buku induk maupun pilihan sub-seri fisik di dalamnya
+            $parentId = $product->parent_id ?: $product->id;
             $targetIds = Product::where('category', 'novel')
-                ->where(function ($q) use ($product) {
+                ->where(function ($q) use ($product, $parentId) {
                     $q->where('id', $product->id)
+                      ->orWhere('id', $parentId)
+                      ->orWhere('parent_id', $parentId)
                       ->orWhere('title', 'like', "%{$product->title}%");
                 })->pluck('id')->toArray();
         } else {

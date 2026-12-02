@@ -9,8 +9,10 @@ class NovelController extends Controller
 {
     public function index(Request $request)
     {
-        // STRICTLY PHYSICAL NOVELS ONLY (No e-books or merchandise mixed in)
-        $query = Product::where('category', 'novel');
+        // STRICTLY PHYSICAL NOVELS ONLY (Top-level titles; inner sub-series live inside each novel)
+        $query = Product::where('category', 'novel')
+            ->whereNull('parent_id')
+            ->with('novelSeries');
 
         if ($request->filled('category')) {
             $cat = $request->input('category');
@@ -38,7 +40,11 @@ class NovelController extends Controller
                 $q->where('title', 'like', "%{$search}%")
                   ->orWhere('synopsis', 'like', "%{$search}%")
                   ->orWhere('genre', 'like', "%{$search}%")
-                  ->orWhere('series_name', 'like', "%{$search}%");
+                  ->orWhere('series_name', 'like', "%{$search}%")
+                  ->orWhereHas('novelSeries', function ($sq) use ($search) {
+                      $sq->where('title', 'like', "%{$search}%")
+                         ->orWhere('subtitle', 'like', "%{$search}%");
+                  });
             });
         }
 
@@ -54,6 +60,8 @@ class NovelController extends Controller
 
         // Preload grouped physical series for seamless browsing
         $notonegoroNovels = Product::where('category', 'novel')
+            ->whereNull('parent_id')
+            ->with('novelSeries')
             ->where(function ($q) {
                 $q->where('subcategory', 'notonegoro')
                   ->orWhere('series_name', 'like', '%Notonegoro%');
@@ -62,6 +70,8 @@ class NovelController extends Controller
             ->get();
 
         $standaloneNovels = Product::where('category', 'novel')
+            ->whereNull('parent_id')
+            ->with('novelSeries')
             ->where(function ($q) {
                 $q->where('subcategory', 'standalone')
                   ->orWhere('series_name', 'like', '%Standalone%');
@@ -70,6 +80,8 @@ class NovelController extends Controller
             ->get();
 
         $limitedNovels = Product::where('category', 'novel')
+            ->whereNull('parent_id')
+            ->with('novelSeries')
             ->where(function ($q) {
                 $q->where('subcategory', 'limited')
                   ->orWhere('series_name', 'like', '%Limited%');
@@ -85,10 +97,38 @@ class NovelController extends Controller
         ));
     }
 
-    public function show(string $slug)
+    public function show(Request $request, string $slug)
     {
-        $novel = Product::where('slug', $slug)->firstOrFail();
-        
+        $requestedProduct = Product::where('slug', $slug)->firstOrFail();
+
+        // Jika slug yang diakses adalah sub-seri dari sebuah novel, tampilkan halaman novel induk dengan sub-seri tersebut terpilih
+        if ($requestedProduct->parent_id && $requestedProduct->category === 'novel') {
+            $novel = Product::with('novelSeries')->findOrFail($requestedProduct->parent_id);
+            $preselectedId = $requestedProduct->id;
+        } else {
+            $novel = $requestedProduct->load('novelSeries');
+            $preselectedId = null;
+        }
+
+        $novelSeries = $novel->novelSeries;
+        $selectedSeries = null;
+
+        if ($novelSeries->isNotEmpty()) {
+            if ($preselectedId) {
+                $selectedSeries = $novelSeries->firstWhere('id', $preselectedId);
+            } elseif ($request->filled('seri')) {
+                $seriParam = $request->query('seri');
+                $selectedSeries = $novelSeries->first(function ($opt) use ($seriParam) {
+                    return $opt->slug === $seriParam || (string) $opt->id === (string) $seriParam;
+                });
+            }
+
+            if (!$selectedSeries) {
+                $selectedSeries = $novelSeries->first(fn ($opt) => (int) $opt->stock > 0 || $opt->is_preorder)
+                    ?? $novelSeries->first();
+            }
+        }
+
         // Other formats/editions of this title (Novel, E-Book, Chapter, Boxset, Merch)
         $otherEditions = $novel->other_editions;
 
@@ -96,13 +136,15 @@ class NovelController extends Controller
         $seriesSiblings = $novel->series_siblings;
 
         $relatedNovels = Product::where('category', 'novel')
+            ->whereNull('parent_id')
+            ->with('novelSeries')
             ->where('id', '!=', $novel->id)
             ->inRandomOrder()
             ->take(3)
             ->get();
 
         // 1. Ambil ulasan KHUSUS buku novel cetak fisik (eksklusif category = novel, bukan e-book)
-        $physicalIds = [$novel->id];
+        $physicalIds = array_merge([$novel->id], $novelSeries->pluck('id')->toArray());
         $relatedPhysicalIds = Product::where('category', 'novel')
             ->where('id', '!=', $novel->id)
             ->where('title', 'like', "%{$novel->title}%")
@@ -131,7 +173,7 @@ class NovelController extends Controller
         if (auth()->guard('web')->check()) {
             $userId = auth()->guard('web')->id();
 
-            $userExistingReview = \App\Models\Review::where('product_id', $novel->id)
+            $userExistingReview = \App\Models\Review::whereIn('product_id', $targetIds)
                 ->where('user_id', $userId)
                 ->first();
 
@@ -144,7 +186,7 @@ class NovelController extends Controller
         }
 
         return view('novels.show', compact(
-            'novel', 'otherEditions', 'seriesSiblings', 'relatedNovels',
+            'novel', 'novelSeries', 'selectedSeries', 'otherEditions', 'seriesSiblings', 'relatedNovels',
             'reviews', 'avgRating', 'totalReviews', 'starBreakdown', 'userCanReview', 'userExistingReview'
         ));
     }

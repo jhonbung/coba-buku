@@ -263,24 +263,33 @@
                 </div>
               @endif
               <span class="product-author">Author {{ $book->author }}</span>
+              @if($book->hasNovelSeries())
+                <div style="margin-top: 4px;">
+                  <span style="font-size: 0.68rem; background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; padding: 2px 7px; border-radius: 4px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                    <i class="fa-solid fa-layer-group"></i> {{ $book->novelSeries->count() }} Pilihan Seri
+                  </span>
+                </div>
+              @endif
               <div class="product-price-row">
-                <span class="price-current">{{ $book->formatted_price }}</span>
-                @if($book->original_price)
+                <span class="price-current">{{ $book->display_price_label }}</span>
+                @if(!$book->hasNovelSeries() && $book->original_price)
                   <span class="price-original">{{ $book->formatted_original_price }}</span>
                 @endif
               </div>
               <div class="card-actions">
                 <a href="{{ route('novels.show', $book->slug) }}" class="btn-card btn-card-primary">
-                  View Book
+                  {{ $book->hasNovelSeries() ? 'Pilih Seri' : 'View Book' }}
                 </a>
-                <form action="{{ route('cart.add') }}" method="POST" style="display: inline;">
-                  @csrf
-                  <input type="hidden" name="product_id" value="{{ $book->id }}">
-                  <input type="hidden" name="quantity" value="1">
-                  <button type="submit" class="btn-wishlist" title="Tambah ke Keranjang">
-                    <i class="fa-solid fa-cart-plus"></i>
-                  </button>
-                </form>
+                @if(!$book->hasNovelSeries())
+                  <form action="{{ route('cart.add') }}" method="POST" style="display: inline;">
+                    @csrf
+                    <input type="hidden" name="product_id" value="{{ $book->id }}">
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="btn-wishlist" title="Tambah ke Keranjang">
+                      <i class="fa-solid fa-cart-plus"></i>
+                    </button>
+                  </form>
+                @endif
               </div>
             </div>
           </div>
@@ -386,9 +395,9 @@
       </p>
       <div style="display: flex; align-items: baseline; gap: 16px; margin-bottom: 30px;">
         <span style="font-size: 1.8rem; font-weight: 700; color: var(--champagne-gold);">
-          {{ $standaloneNovel->formatted_price }}
+          {{ $standaloneNovel->display_price_label }}
         </span>
-        @if($standaloneNovel->original_price)
+        @if(!$standaloneNovel->hasNovelSeries() && $standaloneNovel->original_price)
           <span style="font-size: 1.1rem; color: #9AA5B8; text-decoration: line-through;">
             {{ $standaloneNovel->formatted_original_price }}
           </span>
@@ -396,16 +405,18 @@
       </div>
       <div style="display: flex; gap: 16px;">
         <a href="{{ route('novels.show', $standaloneNovel->slug) }}" class="btn btn-gold">
-          <i class="fa-solid fa-eye"></i> DETAIL NOVEL
+          <i class="fa-solid fa-{{ $standaloneNovel->hasNovelSeries() ? 'layer-group' : 'eye' }}"></i> {{ $standaloneNovel->hasNovelSeries() ? 'PILIH SERI NOVEL' : 'DETAIL NOVEL' }}
         </a>
-        <form action="{{ route('cart.add') }}" method="POST">
-          @csrf
-          <input type="hidden" name="product_id" value="{{ $standaloneNovel->id }}">
-          <input type="hidden" name="quantity" value="1">
-          <button type="submit" class="btn btn-outline-gold">
-            <i class="fa-solid fa-bag-shopping"></i> BELI SEKARANG
-          </button>
-        </form>
+        @if(!$standaloneNovel->hasNovelSeries())
+          <form action="{{ route('cart.add') }}" method="POST">
+            @csrf
+            <input type="hidden" name="product_id" value="{{ $standaloneNovel->id }}">
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="btn btn-outline-gold">
+              <i class="fa-solid fa-bag-shopping"></i> BELI SEKARANG
+            </button>
+          </form>
+        @endif
       </div>
     </div>
   </div>
@@ -527,23 +538,25 @@
             @endif
             <span class="product-author">Author {{ $item->author }}</span>
             <div class="product-price-row">
-              <span class="price-current">{{ $item->formatted_price }}</span>
-              @if($item->original_price)
+              <span class="price-current">{{ $item->display_price_label }}</span>
+              @if(!$item->hasNovelSeries() && $item->original_price)
                 <span class="price-original">{{ $item->formatted_original_price }}</span>
               @endif
             </div>
             <div class="card-actions">
               <a href="{{ $item->category === 'novel' ? route('novels.show', $item->slug) : ($item->category === 'ebook' ? route('ebooks.index') : route('merchandise.show', $item->slug)) }}" class="btn-card btn-card-primary">
-                Lihat Detail
+                {{ $item->hasNovelSeries() ? 'Pilih Seri' : 'Lihat Detail' }}
               </a>
-              <form action="{{ route('cart.add') }}" method="POST" style="display: inline;">
-                @csrf
-                <input type="hidden" name="product_id" value="{{ $item->id }}">
-                <input type="hidden" name="quantity" value="1">
-                <button type="submit" class="btn-wishlist" title="Tambah ke Keranjang">
-                  <i class="fa-solid fa-cart-plus"></i>
-                </button>
-              </form>
+              @if(!$item->hasNovelSeries())
+                <form action="{{ route('cart.add') }}" method="POST" style="display: inline;">
+                  @csrf
+                  <input type="hidden" name="product_id" value="{{ $item->id }}">
+                  <input type="hidden" name="quantity" value="1">
+                  <button type="submit" class="btn-wishlist" title="Tambah ke Keranjang">
+                    <i class="fa-solid fa-cart-plus"></i>
+                  </button>
+                </form>
+              @endif
             </div>
           </div>
         </div>

@@ -10,6 +10,7 @@ class AuthorController extends Controller
     public function index()
     {
         $books = Product::where('category', 'novel')
+            ->whereNull('parent_id')
             ->orderBy('order_index')
             ->get();
 

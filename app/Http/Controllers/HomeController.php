@@ -13,14 +13,24 @@ class HomeController extends Controller
     public function index()
     {
         $notonegoroSeries = Product::where('category', 'novel')
+            ->whereNull('parent_id')
             ->where('subcategory', 'notonegoro')
+            ->with('novelSeries')
             ->orderBy('order_index')
             ->get();
 
-        $standaloneNovel = Product::where('subcategory', 'standalone')->first();
+        $standaloneNovel = Product::where('category', 'novel')
+            ->whereNull('parent_id')
+            ->where('subcategory', 'standalone')
+            ->with('novelSeries')
+            ->first();
 
-        $newArrivals = Product::where('is_preorder', true)
-            ->orWhere('is_featured', true)
+        $newArrivals = Product::whereNull('parent_id')
+            ->with('novelSeries')
+            ->where(function ($q) {
+                $q->where('is_preorder', true)
+                  ->orWhere('is_featured', true);
+            })
             ->take(4)
             ->get();
 

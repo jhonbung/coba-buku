@@ -142,24 +142,33 @@
                   </div>
 
                   <div style="margin-top: 14px;">
+                    @if($book->hasNovelSeries())
+                      <div style="margin-bottom: 6px;">
+                        <span style="font-size: 0.68rem; background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; padding: 2px 7px; border-radius: 4px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                          <i class="fa-solid fa-layer-group"></i> {{ $book->novelSeries->count() }} Pilihan Seri Tersedia
+                        </span>
+                      </div>
+                    @endif
                     <div class="product-price-row">
-                      <span class="price-current" style="font-size: 1.15rem;">{{ $book->formatted_price }}</span>
-                      @if($book->original_price)
+                      <span class="price-current" style="font-size: 1.15rem;">{{ $book->display_price_label }}</span>
+                      @if(!$book->hasNovelSeries() && $book->original_price)
                         <span class="price-original" style="font-size: 0.85rem;">{{ $book->formatted_original_price }}</span>
                       @endif
                     </div>
                     <div class="card-actions" style="margin-top: 10px;">
                       <a href="{{ route('novels.show', $book->slug) }}" class="btn-card btn-card-primary" style="flex: 1; text-align: center; padding: 10px 8px; font-size: 0.78rem;">
-                        <i class="fa-solid fa-eye"></i> Detail Novel
+                        <i class="fa-solid fa-{{ $book->hasNovelSeries() ? 'layer-group' : 'eye' }}"></i> {{ $book->hasNovelSeries() ? 'Pilih Seri Novel' : 'Detail Novel' }}
                       </a>
-                      <form action="{{ route('cart.add') }}" method="POST" style="display: inline;">
-                        @csrf
-                        <input type="hidden" name="product_id" value="{{ $book->id }}">
-                        <input type="hidden" name="quantity" value="1">
-                        <button type="submit" class="btn-wishlist" title="Beli Buku Ini">
-                          <i class="fa-solid fa-cart-plus"></i>
-                        </button>
-                      </form>
+                      @if(!$book->hasNovelSeries())
+                        <form action="{{ route('cart.add') }}" method="POST" style="display: inline;">
+                          @csrf
+                          <input type="hidden" name="product_id" value="{{ $book->id }}">
+                          <input type="hidden" name="quantity" value="1">
+                          <button type="submit" class="btn-wishlist" title="Beli Buku Ini">
+                            <i class="fa-solid fa-cart-plus"></i>
+                          </button>
+                        </form>
+                      @endif
                     </div>
                   </div>
                 </div>
@@ -216,24 +225,33 @@
                   </div>
 
                   <div style="margin-top: 14px;">
+                    @if($book->hasNovelSeries())
+                      <div style="margin-bottom: 6px;">
+                        <span style="font-size: 0.68rem; background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; padding: 2px 7px; border-radius: 4px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                          <i class="fa-solid fa-layer-group"></i> {{ $book->novelSeries->count() }} Pilihan Seri Tersedia
+                        </span>
+                      </div>
+                    @endif
                     <div class="product-price-row">
-                      <span class="price-current" style="font-size: 1.15rem;">{{ $book->formatted_price }}</span>
-                      @if($book->original_price)
+                      <span class="price-current" style="font-size: 1.15rem;">{{ $book->display_price_label }}</span>
+                      @if(!$book->hasNovelSeries() && $book->original_price)
                         <span class="price-original" style="font-size: 0.85rem;">{{ $book->formatted_original_price }}</span>
                       @endif
                     </div>
                     <div class="card-actions" style="margin-top: 10px;">
                       <a href="{{ route('novels.show', $book->slug) }}" class="btn-card btn-card-primary" style="flex: 1; text-align: center; padding: 10px 8px; font-size: 0.78rem;">
-                        <i class="fa-solid fa-eye"></i> Detail Novel
+                        <i class="fa-solid fa-{{ $book->hasNovelSeries() ? 'layer-group' : 'eye' }}"></i> {{ $book->hasNovelSeries() ? 'Pilih Seri Novel' : 'Detail Novel' }}
                       </a>
-                      <form action="{{ route('cart.add') }}" method="POST" style="display: inline;">
-                        @csrf
-                        <input type="hidden" name="product_id" value="{{ $book->id }}">
-                        <input type="hidden" name="quantity" value="1">
-                        <button type="submit" class="btn-wishlist" title="Beli Buku Ini">
-                          <i class="fa-solid fa-cart-plus"></i>
-                        </button>
-                      </form>
+                      @if(!$book->hasNovelSeries())
+                        <form action="{{ route('cart.add') }}" method="POST" style="display: inline;">
+                          @csrf
+                          <input type="hidden" name="product_id" value="{{ $book->id }}">
+                          <input type="hidden" name="quantity" value="1">
+                          <button type="submit" class="btn-wishlist" title="Beli Buku Ini">
+                            <i class="fa-solid fa-cart-plus"></i>
+                          </button>
+                        </form>
+                      @endif
                     </div>
                   </div>
                 </div>
@@ -290,24 +308,33 @@
                   </div>
 
                   <div style="margin-top: 14px;">
+                    @if($book->hasNovelSeries())
+                      <div style="margin-bottom: 6px;">
+                        <span style="font-size: 0.68rem; background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; padding: 2px 7px; border-radius: 4px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                          <i class="fa-solid fa-layer-group"></i> {{ $book->novelSeries->count() }} Pilihan Seri
+                        </span>
+                      </div>
+                    @endif
                     <div class="product-price-row">
-                      <span class="price-current" style="font-size: 1.25rem;">{{ $book->formatted_price }}</span>
-                      @if($book->original_price)
+                      <span class="price-current" style="font-size: 1.25rem;">{{ $book->display_price_label }}</span>
+                      @if(!$book->hasNovelSeries() && $book->original_price)
                         <span class="price-original" style="font-size: 0.85rem;">{{ $book->formatted_original_price }}</span>
                       @endif
                     </div>
                     <div class="card-actions" style="margin-top: 10px;">
                       <a href="{{ route('novels.show', $book->slug) }}" class="btn-card btn-card-primary" style="flex: 1; text-align: center; padding: 10px 8px; font-size: 0.78rem;">
-                        <i class="fa-solid fa-eye"></i> Detail Edisi Boxset
+                        <i class="fa-solid fa-{{ $book->hasNovelSeries() ? 'layer-group' : 'eye' }}"></i> {{ $book->hasNovelSeries() ? 'Pilih Seri Edisi' : 'Detail Edisi Boxset' }}
                       </a>
-                      <form action="{{ route('cart.add') }}" method="POST" style="display: inline;">
-                        @csrf
-                        <input type="hidden" name="product_id" value="{{ $book->id }}">
-                        <input type="hidden" name="quantity" value="1">
-                        <button type="submit" class="btn-wishlist" title="Beli Boxset Ini">
-                          <i class="fa-solid fa-cart-plus"></i>
-                        </button>
-                      </form>
+                      @if(!$book->hasNovelSeries())
+                        <form action="{{ route('cart.add') }}" method="POST" style="display: inline;">
+                          @csrf
+                          <input type="hidden" name="product_id" value="{{ $book->id }}">
+                          <input type="hidden" name="quantity" value="1">
+                          <button type="submit" class="btn-wishlist" title="Beli Boxset Ini">
+                            <i class="fa-solid fa-cart-plus"></i>
+                          </button>
+                        </form>
+                      @endif
                     </div>
                   </div>
                 </div>
@@ -370,24 +397,33 @@
               </div>
 
               <div style="margin-top: 14px;">
+                @if($novel->hasNovelSeries())
+                  <div style="margin-bottom: 6px;">
+                    <span style="font-size: 0.68rem; background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; padding: 2px 7px; border-radius: 4px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                      <i class="fa-solid fa-layer-group"></i> {{ $novel->novelSeries->count() }} Pilihan Seri
+                    </span>
+                  </div>
+                @endif
                 <div class="product-price-row">
-                  <span class="price-current">{{ $novel->formatted_price }}</span>
-                  @if($novel->original_price)
+                  <span class="price-current">{{ $novel->display_price_label }}</span>
+                  @if(!$novel->hasNovelSeries() && $novel->original_price)
                     <span class="price-original">{{ $novel->formatted_original_price }}</span>
                   @endif
                 </div>
                 <div class="card-actions" style="margin-top: 10px;">
                   <a href="{{ route('novels.show', $novel->slug) }}" class="btn-card btn-card-primary" style="flex: 1; text-align: center; font-size: 0.78rem;">
-                    <i class="fa-solid fa-eye"></i> Detail Novel
+                    <i class="fa-solid fa-{{ $novel->hasNovelSeries() ? 'layer-group' : 'eye' }}"></i> {{ $novel->hasNovelSeries() ? 'Pilih Seri Novel' : 'Detail Novel' }}
                   </a>
-                  <form action="{{ route('cart.add') }}" method="POST" style="display: inline;">
-                    @csrf
-                    <input type="hidden" name="product_id" value="{{ $novel->id }}">
-                    <input type="hidden" name="quantity" value="1">
-                    <button type="submit" class="btn-wishlist" title="Tambah ke Keranjang">
-                      <i class="fa-solid fa-cart-plus"></i>
-                    </button>
-                  </form>
+                  @if(!$novel->hasNovelSeries())
+                    <form action="{{ route('cart.add') }}" method="POST" style="display: inline;">
+                      @csrf
+                      <input type="hidden" name="product_id" value="{{ $novel->id }}">
+                      <input type="hidden" name="quantity" value="1">
+                      <button type="submit" class="btn-wishlist" title="Tambah ke Keranjang">
+                        <i class="fa-solid fa-cart-plus"></i>
+                      </button>
+                    </form>
+                  @endif
                 </div>
               </div>
             </div>

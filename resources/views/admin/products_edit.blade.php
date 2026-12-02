@@ -47,7 +47,7 @@
     </div>
   @endif
 
-  <form action="{{ route('admin.products.update', $product->id) }}" method="POST" enctype="multipart/form-data">
+  <form id="product-main-form" action="{{ route('admin.products.update', $product->id) }}" method="POST" enctype="multipart/form-data">
     @csrf
     @method('PUT')
 
@@ -123,6 +123,9 @@
 
     <!-- SECTION 1B: PILIH ISI PAKET BUNDLE (Shown only for Bundle) -->
     @include('admin.partials.bundle_items_picker')
+
+    <!-- SECTION 1C: PILIHAN SERI DI DALAM NOVEL (Shown only for Top-Level Novel) -->
+    @include('admin.partials.novel_series_builder', ['product' => $product])
 
     <!-- SECTION 2: FOTO & GALERI PRODUK (MULTI-ANGLE) -->
     <div class="admin-card" style="margin-bottom: 24px;">
@@ -399,6 +402,8 @@
     const secMerch = document.getElementById('section-specs-merch');
     const secBook = document.getElementById('section-specs-book');
     const secBundle = document.getElementById('section-bundle-items');
+    const secNovelSeries = document.getElementById('section-novel-series');
+    const hasNovelSeriesFlag = document.getElementById('has_novel_series_builder');
     const boxEbook = document.getElementById('box-ebook-digital');
     const boxCollectors = document.getElementById('box-collectors-items');
     const boxSlot2 = document.getElementById('box-slot-2');
@@ -406,6 +411,12 @@
 
     if (secBundle) {
       secBundle.style.display = (cat === 'bundle') ? 'block' : 'none';
+    }
+    if (secNovelSeries) {
+      secNovelSeries.style.display = (cat === 'novel') ? 'block' : 'none';
+    }
+    if (hasNovelSeriesFlag) {
+      hasNovelSeriesFlag.value = (cat === 'novel') ? '1' : '0';
     }
 
     if (cat === 'bundle') {
@@ -546,7 +557,7 @@
   }
 
   // Synchronize inputs before submit so data saves to correct columns
-  document.querySelector('form').addEventListener('submit', function() {
+  document.getElementById('product-main-form').addEventListener('submit', function() {
     const cat = document.getElementById('product_category').value;
     if (cat === 'novel' || cat === 'ebook') {
       const bookGenre = document.getElementById('input_book_genre');

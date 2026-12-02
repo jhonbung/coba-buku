@@ -41,6 +41,53 @@
     font-size: 0.78rem;
     white-space: nowrap;
   }
+  .novel-series-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .novel-series-opt-btn {
+    text-align: left;
+    background: #FFFFFF;
+    border: 1.5px solid var(--soft-beige);
+    border-radius: 8px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .novel-series-opt-btn:hover {
+    border-color: var(--champagne-gold);
+    background: #FFFDF8;
+    transform: translateY(-1px);
+  }
+  .novel-series-opt-btn.active {
+    border: 2px solid var(--champagne-gold);
+    background: linear-gradient(135deg, #FFFDF7 0%, #FAF3E3 100%);
+    box-shadow: 0 4px 14px rgba(198, 161, 107, 0.25);
+  }
+  .novel-series-opt-check {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--champagne-gold);
+    color: #FFFFFF;
+    font-size: 0.65rem;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .novel-series-opt-btn.active .novel-series-opt-check {
+    display: inline-flex;
+  }
 
   @media (max-width: 768px) {
     .novel-detail-container {
@@ -89,6 +136,15 @@
 @endpush
 
 @section('content')
+@php
+  $hasSubSeries = isset($novelSeries) && $novelSeries->count() > 0;
+  $activeProduct = ($hasSubSeries && !empty($selectedSeries)) ? $selectedSeries : $novel;
+  $activeDiscountPct = ($activeProduct->original_price && $activeProduct->original_price > $activeProduct->price)
+    ? round((($activeProduct->original_price - $activeProduct->price) / $activeProduct->original_price) * 100)
+    : 0;
+  $activeIsOutOfStock = !$activeProduct->is_preorder && (int) $activeProduct->stock <= 0;
+  $activeCoverImage = $activeProduct->cover_image ?: $novel->cover_image;
+@endphp
 <!-- Breadcrumbs -->
 <div style="background: var(--ivory); padding: 14px 0; border-bottom: 1px solid var(--soft-beige); font-size: 0.82rem;">
   <div class="container">
@@ -105,7 +161,7 @@
     <!-- Left: Book Cover & Badges -->
     <div class="product-detail-sticky">
       <div style="background: var(--ocean-navy-deep); padding: 24px; border-radius: var(--radius-md); border: 2px solid var(--champagne-gold); box-shadow: var(--shadow-lg); text-align: center; position: relative;">
-        <img id="mainBookImage" src="{{ asset($novel->cover_image) }}" alt="Cover {{ $novel->title }}" style="max-height: 520px; max-width: 100%; margin: 0 auto; border-radius: var(--radius-sm); box-shadow: 0 10px 25px rgba(0,0,0,0.5); display: block; transition: opacity 0.25s ease;">
+        <img id="mainBookImage" src="{{ asset($activeCoverImage) }}" alt="Cover {{ $activeProduct->title }}" style="max-height: 520px; max-width: 100%; margin: 0 auto; border-radius: var(--radius-sm); box-shadow: 0 10px 25px rgba(0,0,0,0.5); display: block; transition: opacity 0.25s ease;">
       </div>
 
       <!-- Multiple Image Thumbnails (if 2 or 3 images available) -->
@@ -161,39 +217,39 @@
 
       <!-- Price Box -->
       <div style="background: var(--white); padding: 22px 28px; border-radius: var(--radius-md); border: 1.5px solid var(--champagne-gold); margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
-        <div style="display: flex; align-items: baseline; gap: 14px;">
-          <span class="product-price-amount">
-            {{ $novel->formatted_price }}
+        <div style="display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;">
+          <span class="product-price-amount" id="novel-price-display">
+            {{ $activeProduct->formatted_price }}
           </span>
-          @if($novel->original_price)
-            <span style="font-size: 1.15rem; color: #9AA5B8; text-decoration: line-through;">
-              {{ $novel->formatted_original_price }}
-            </span>
-            <span style="background: #FFE4E6; color: #E11D48; padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">
-              HEMAT {{ round((($novel->original_price - $novel->price) / $novel->original_price) * 100) }}%
-            </span>
-          @endif
+          <span id="novel-original-price-display" style="font-size: 1.15rem; color: #9AA5B8; text-decoration: line-through; {{ $activeProduct->original_price ? '' : 'display: none;' }}">
+            {{ $activeProduct->formatted_original_price ?? '' }}
+          </span>
+          <span id="novel-discount-badge" style="background: #FFE4E6; color: #E11D48; padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; {{ $activeDiscountPct > 0 ? '' : 'display: none;' }}">
+            HEMAT {{ $activeDiscountPct }}%
+          </span>
         </div>
-        <span style="background: #ECFDF5; color: #065F46; padding: 6px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; border: 1px solid #A7F3D0;">
-          <i class="fa-solid fa-book-open"></i> Edisi Buku Cetak Fisik
+        <span id="novel-edition-label" style="background: #ECFDF5; color: #065F46; padding: 6px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; border: 1px solid #A7F3D0;">
+          <i class="fa-solid fa-book-open"></i> {{ $hasSubSeries ? ($activeProduct->subtitle ?: $activeProduct->title) : 'Edisi Buku Cetak Fisik' }}
         </span>
       </div>
 
       <!-- Stock & Delivery Status -->
       <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 24px; flex-wrap: wrap;">
-        @if($novel->is_preorder)
-          <span style="color: #92400E; background: #FEF3C7; padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid #FDE68A; box-shadow: 0 1px 3px rgba(217, 119, 6, 0.1);">
-            <i class="fa-solid fa-clock-rotate-left" style="color: #D97706;"></i> SISTEM PRE-ORDER (Estimasi Pengiriman 45 - 60 Hari)
-          </span>
-        @elseif($novel->stock > 0)
-          <span style="color: #15803D; background: #DCFCE7; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #86EFAC;">
-            <i class="fa-solid fa-circle-check"></i> Stok Tersedia ({{ $novel->stock }} eksemplar fisik siap kirim)
-          </span>
-        @else
-          <span style="color: #B91C1C; background: #FEE2E2; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 0.82rem;">
-            <i class="fa-solid fa-circle-xmark"></i> Stok Habis
-          </span>
-        @endif
+        <div id="novel-stock-status-wrap" style="display: inline-flex;">
+          @if($activeProduct->is_preorder)
+            <span style="color: #92400E; background: #FEF3C7; padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid #FDE68A; box-shadow: 0 1px 3px rgba(217, 119, 6, 0.1);">
+              <i class="fa-solid fa-clock-rotate-left" style="color: #D97706;"></i> SISTEM PRE-ORDER (Estimasi Pengiriman 45 - 60 Hari)
+            </span>
+          @elseif($activeProduct->stock > 0)
+            <span style="color: #15803D; background: #DCFCE7; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #86EFAC;">
+              <i class="fa-solid fa-circle-check"></i> Stok Tersedia ({{ $activeProduct->stock }} eksemplar fisik siap kirim)
+            </span>
+          @else
+            <span style="color: #B91C1C; background: #FEE2E2; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #FCA5A5;">
+              <i class="fa-solid fa-circle-xmark"></i> Stok Habis
+            </span>
+          @endif
+        </div>
 
         <span style="color: #4338CA; background: #EEF2FF; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #C7D2FE;">
           <i class="fa-solid fa-truck-fast"></i> Pengiriman Langsung dari Cinere, Kota Depok
@@ -203,31 +259,87 @@
       <!-- Add to Cart & Buy Physical Novel Form -->
       <form action="{{ route('cart.add') }}" method="POST" style="background: var(--white); padding: 24px 28px; border-radius: var(--radius-md); border: 1.5px solid var(--champagne-gold); margin-bottom: 30px; box-shadow: var(--shadow-sm);">
         @csrf
-        <input type="hidden" name="product_id" value="{{ $novel->id }}">
-        
-        <label style="display: block; font-size: 0.88rem; font-weight: 700; color: var(--ocean-navy); margin-bottom: 12px;">
-          <i class="fa-solid fa-box"></i> Pesan Buku Cetak Fisik "{{ $novel->title }}":
-        </label>
+        <input type="hidden" name="product_id" id="selected-product-id" value="{{ $activeProduct->id }}">
 
-        @if($novel->is_preorder)
-          <div style="background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 12px;">
-            <i class="fa-solid fa-calendar-days" style="color: #D97706; font-size: 1.25rem; margin-top: 2px;"></i>
-            <div style="font-size: 0.84rem; color: #92400E; line-height: 1.5;">
-              <strong style="color: #78350F; font-size: 0.9rem; display: block; margin-bottom: 2px;">Keterangan Status Pre-Order (PO)</strong>
-              Buku ini sedang dalam tahap proses produksi percetakan eksklusif. Estimasi waktu proses produksi dan pengiriman pesanan Anda adalah sekitar <strong>45 - 60 hari kerja</strong> setelah pembayaran terkonfirmasi.
+        @if($hasSubSeries)
+          <div style="margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px dashed var(--soft-beige);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+              <label style="display: block; font-size: 0.9rem; font-weight: 700; color: var(--ocean-navy); margin: 0;">
+                <i class="fa-solid fa-layer-group" style="color: var(--champagne-gold);"></i> Pilih Seri di Dalam "{{ $novel->title }}" ({{ $novelSeries->count() }} Pilihan):
+              </label>
+              <span id="selected-series-label-pill" style="font-size: 0.74rem; background: #FAF3E3; color: #92400E; border: 1px solid var(--champagne-gold); padding: 3px 10px; border-radius: 999px; font-weight: 700;">
+                Terpilih: {{ $activeProduct->subtitle ?: $activeProduct->title }}
+              </span>
+            </div>
+
+            <div class="novel-series-picker-grid">
+              @foreach($novelSeries as $opt)
+                @php
+                  $isOptActive = $opt->id === $activeProduct->id;
+                  $isOptSoldOut = !$opt->is_preorder && (int) $opt->stock <= 0;
+                @endphp
+                <button type="button"
+                        class="novel-series-opt-btn {{ $isOptActive ? 'active' : '' }}"
+                        data-series-id="{{ $opt->id }}"
+                        onclick="selectNovelSeries({{ $opt->id }})">
+                  <span class="novel-series-opt-check"><i class="fa-solid fa-check"></i></span>
+                  <div>
+                    <div style="font-size: 0.85rem; font-weight: 700; color: var(--ocean-navy); padding-right: 20px; line-height: 1.3;">
+                      {{ $opt->subtitle ?: $opt->title }}
+                    </div>
+                  </div>
+                  <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-top: 2px;">
+                    <div>
+                      <span style="font-size: 0.95rem; font-weight: 800; color: #15803D;">{{ $opt->formatted_price }}</span>
+                      @if($opt->original_price)
+                        <span style="font-size: 0.72rem; color: #94A3B8; text-decoration: line-through; margin-left: 4px;">{{ $opt->formatted_original_price }}</span>
+                      @endif
+                    </div>
+                    @if($opt->is_preorder)
+                      <span style="font-size: 0.65rem; background: #FEF3C7; color: #92400E; padding: 2px 6px; border-radius: 4px; font-weight: 700;">PO</span>
+                    @elseif($isOptSoldOut)
+                      <span style="font-size: 0.65rem; background: #FEE2E2; color: #B91C1C; padding: 2px 6px; border-radius: 4px; font-weight: 700;">Habis</span>
+                    @else
+                      <span style="font-size: 0.65rem; color: #64748B; font-weight: 600;">Stok: {{ $opt->stock }}</span>
+                    @endif
+                  </div>
+                </button>
+              @endforeach
+            </div>
+
+            <div id="selected-series-note" style="{{ ($activeProduct->synopsis && $activeProduct->synopsis !== $novel->synopsis) ? '' : 'display: none;' }} background: #FAF7F2; border-left: 3px solid var(--champagne-gold); padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 0.82rem; color: var(--text-dark); line-height: 1.55;">
+              {{ ($activeProduct->synopsis && $activeProduct->synopsis !== $novel->synopsis) ? $activeProduct->synopsis : '' }}
             </div>
           </div>
         @endif
 
+        <label style="display: block; font-size: 0.88rem; font-weight: 700; color: var(--ocean-navy); margin-bottom: 12px;">
+          <i class="fa-solid fa-box"></i> Pesan Buku Cetak Fisik "<span id="order-form-product-title">{{ $activeProduct->title }}</span>":
+        </label>
+
+        <div id="novel-preorder-notice" style="{{ $activeProduct->is_preorder ? 'display: flex;' : 'display: none;' }} background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; align-items: flex-start; gap: 12px;">
+          <i class="fa-solid fa-calendar-days" style="color: #D97706; font-size: 1.25rem; margin-top: 2px;"></i>
+          <div style="font-size: 0.84rem; color: #92400E; line-height: 1.5;">
+            <strong style="color: #78350F; font-size: 0.9rem; display: block; margin-bottom: 2px;">Keterangan Status Pre-Order (PO)</strong>
+            Buku ini sedang dalam tahap proses produksi percetakan eksklusif. Estimasi waktu proses produksi dan pengiriman pesanan Anda adalah sekitar <strong>45 - 60 hari kerja</strong> setelah pembayaran terkonfirmasi.
+          </div>
+        </div>
+
         <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
           <div style="display: flex; align-items: center; border: 1.5px solid var(--soft-beige); border-radius: 6px; overflow: hidden; background: #FFFFFF;">
             <button type="button" onclick="decrementQty()" style="background: var(--ivory); border: none; padding: 12px 18px; cursor: pointer; font-size: 1.1rem; color: var(--ocean-navy); font-weight: 700; transition: background 0.2s;">-</button>
-            <input type="number" id="qty-input" name="quantity" value="1" min="1" max="{{ $novel->stock }}" style="width: 55px; text-align: center; border: none; font-size: 1.05rem; font-weight: 700; padding: 10px 0; color: var(--ocean-navy);">
+            <input type="number" id="qty-input" name="quantity" value="1" min="1" max="{{ max(1, (int) $activeProduct->stock) }}" style="width: 55px; text-align: center; border: none; font-size: 1.05rem; font-weight: 700; padding: 10px 0; color: var(--ocean-navy);">
             <button type="button" onclick="incrementQty()" style="background: var(--ivory); border: none; padding: 12px 18px; cursor: pointer; font-size: 1.1rem; color: var(--ocean-navy); font-weight: 700; transition: background 0.2s;">+</button>
           </div>
 
-          <button type="submit" class="btn btn-gold" style="flex: 1; padding: 16px 28px; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(198, 161, 107, 0.4);">
-            <i class="fa-solid fa-cart-shopping"></i> {{ $novel->is_preorder ? 'PRE-ORDER SEKARANG (ESTIMASI 45 - 60 HARI)' : 'TAMBAH NOVEL FISIK KE KERANJANG' }}
+          <button type="submit" id="add-to-cart-btn" class="btn btn-gold" {{ $activeIsOutOfStock ? 'disabled' : '' }} style="flex: 1; padding: 16px 28px; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(198, 161, 107, 0.4); {{ $activeIsOutOfStock ? 'opacity: 0.55; cursor: not-allowed;' : '' }}">
+            @if($activeIsOutOfStock)
+              <i class="fa-solid fa-circle-xmark"></i> STOK HABIS
+            @elseif($activeProduct->is_preorder)
+              <i class="fa-solid fa-cart-shopping"></i> PRE-ORDER SEKARANG (ESTIMASI 45 - 60 HARI)
+            @else
+              <i class="fa-solid fa-cart-shopping"></i> TAMBAH NOVEL FISIK KE KERANJANG
+            @endif
           </button>
         </div>
         <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 10px;">
@@ -269,11 +381,11 @@
           <tbody>
             <tr style="border-bottom: 1px solid #F0EAE1;">
               <td style="padding: 12px 20px; color: var(--text-muted); width: 35%;">Jumlah Halaman</td>
-              <td style="padding: 12px 20px; font-weight: 600; color: var(--text-dark);">{{ $novel->pages ?? 450 }} Halaman (Bookpaper Premium)</td>
+              <td id="spec-pages-value" style="padding: 12px 20px; font-weight: 600; color: var(--text-dark);">{{ $activeProduct->pages ?? $novel->pages ?? 450 }} Halaman (Bookpaper Premium)</td>
             </tr>
             <tr style="border-bottom: 1px solid #F0EAE1;">
               <td style="padding: 12px 20px; color: var(--text-muted);">Berat Buku</td>
-              <td style="padding: 12px 20px; font-weight: 600; color: var(--text-dark);">{{ $novel->weight_grams ?? 400 }} gram</td>
+              <td id="spec-weight-value" style="padding: 12px 20px; font-weight: 600; color: var(--text-dark);">{{ $activeProduct->weight_grams ?? $novel->weight_grams ?? 400 }} gram</td>
             </tr>
             <tr style="border-bottom: 1px solid #F0EAE1;">
               <td style="padding: 12px 20px; color: var(--text-muted);">Dimensi</td>
@@ -360,12 +472,16 @@
 
               <div style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--soft-beige);">
                 <div style="font-size: 1rem; font-weight: 700; color: var(--ocean-navy); margin-bottom: 10px;">
-                  {{ $sib->formatted_price }}
+                  {{ $sib->display_price_label }}
                 </div>
                 @if($isCurrent)
                   <div style="width: 100%; padding: 9px; border-radius: 4px; background: #E2E8F0; color: #475569; font-size: 0.78rem; font-weight: 700; text-align: center;">
                     <i class="fa-solid fa-book-open"></i> Sedang Dibuka
                   </div>
+                @elseif($sib->hasNovelSeries())
+                  <a href="{{ route('novels.show', $sib->slug) }}" class="btn btn-gold" style="width: 100%; padding: 9px 10px; font-size: 0.75rem; text-align: center; text-decoration: none; border-radius: 4px; font-weight: 700; display: block;">
+                    <i class="fa-solid fa-layer-group"></i> Pilih Seri ({{ $sib->novelSeries->count() }})
+                  </a>
                 @else
                   <div style="display: flex; gap: 8px;">
                     <a href="{{ route('novels.show', $sib->slug) }}" class="btn btn-outline-gold" style="flex: 1; padding: 9px 8px; font-size: 0.75rem; text-align: center; text-decoration: none; border-radius: 4px; font-weight: 600;">
@@ -418,7 +534,7 @@
                   <span class="product-series" style="font-size: 0.72rem; color: var(--champagne-gold); font-weight: 700; display: block; margin-bottom: 2px;">{{ $rel->series_name }}</span>
                   <h3 class="product-title" style="font-family: var(--font-serif); font-size: 1.15rem; color: var(--ocean-navy); margin: 0 0 6px;">{{ $rel->title }}</h3>
                   <div class="product-price-row" style="margin-bottom: 12px;">
-                    <span class="price-current" style="font-size: 1rem; font-weight: 700; color: var(--ocean-navy);">{{ $rel->formatted_price }}</span>
+                    <span class="price-current" style="font-size: 1rem; font-weight: 700; color: var(--ocean-navy);">{{ $rel->display_price_label }}</span>
                   </div>
                 </div>
                 <a href="{{ route('novels.show', $rel->slug) }}" class="btn-card btn-card-primary" style="text-align: center; display: block; text-decoration: none; padding: 9px; font-size: 0.82rem; font-weight: 700;">Lihat Buku</a>
@@ -437,7 +553,160 @@
 @endsection
 
 @push('scripts')
+@php
+  $seriesJsMap = [];
+  if ($hasSubSeries) {
+    foreach ($novelSeries as $sOpt) {
+      $seriesJsMap[$sOpt->id] = [
+        'id' => $sOpt->id,
+        'slug' => $sOpt->slug,
+        'label' => $sOpt->subtitle ?: $sOpt->title,
+        'title' => $sOpt->title,
+        'price' => (int) $sOpt->price,
+        'formatted_price' => $sOpt->formatted_price,
+        'original_price' => $sOpt->original_price ? (int) $sOpt->original_price : null,
+        'formatted_original_price' => $sOpt->formatted_original_price,
+        'discount_pct' => ($sOpt->original_price && $sOpt->original_price > $sOpt->price)
+          ? (int) round((($sOpt->original_price - $sOpt->price) / $sOpt->original_price) * 100)
+          : 0,
+        'stock' => (int) $sOpt->stock,
+        'is_preorder' => (bool) $sOpt->is_preorder,
+        'weight_grams' => (int) ($sOpt->weight_grams ?: $novel->weight_grams ?: 400),
+        'pages' => (int) ($sOpt->pages ?: $novel->pages ?: 450),
+        'cover_url' => asset($sOpt->cover_image ?: $novel->cover_image),
+        'note' => ($sOpt->synopsis && $sOpt->synopsis !== $novel->synopsis) ? $sOpt->synopsis : '',
+      ];
+    }
+  }
+@endphp
 <script>
+  const NOVEL_SERIES_MAP = @json($seriesJsMap);
+
+  function selectNovelSeries(seriesId) {
+    const opt = NOVEL_SERIES_MAP[seriesId];
+    if (!opt) return;
+
+    document.querySelectorAll('.novel-series-opt-btn').forEach(btn => {
+      const btnId = parseInt(btn.getAttribute('data-series-id'), 10);
+      btn.classList.toggle('active', btnId === seriesId);
+    });
+
+    const priceEl = document.getElementById('novel-price-display');
+    const origEl = document.getElementById('novel-original-price-display');
+    const discEl = document.getElementById('novel-discount-badge');
+    const editionEl = document.getElementById('novel-edition-label');
+    const stockWrap = document.getElementById('novel-stock-status-wrap');
+    const poNotice = document.getElementById('novel-preorder-notice');
+    const prodIdInput = document.getElementById('selected-product-id');
+    const qtyInput = document.getElementById('qty-input');
+    const submitBtn = document.getElementById('add-to-cart-btn');
+    const formTitleEl = document.getElementById('order-form-product-title');
+    const selectedPill = document.getElementById('selected-series-label-pill');
+    const noteEl = document.getElementById('selected-series-note');
+    const weightEl = document.getElementById('spec-weight-value');
+    const pagesEl = document.getElementById('spec-pages-value');
+    const mainImg = document.getElementById('mainBookImage');
+
+    if (priceEl) priceEl.textContent = opt.formatted_price;
+
+    if (origEl) {
+      if (opt.original_price && opt.formatted_original_price) {
+        origEl.textContent = opt.formatted_original_price;
+        origEl.style.display = 'inline';
+      } else {
+        origEl.textContent = '';
+        origEl.style.display = 'none';
+      }
+    }
+
+    if (discEl) {
+      if (opt.discount_pct > 0) {
+        discEl.textContent = 'HEMAT ' + opt.discount_pct + '%';
+        discEl.style.display = 'inline-block';
+      } else {
+        discEl.style.display = 'none';
+      }
+    }
+
+    if (editionEl) editionEl.innerHTML = '<i class="fa-solid fa-book-open"></i> ' + escapeNovelHtml(opt.label);
+    if (selectedPill) selectedPill.textContent = 'Terpilih: ' + opt.label;
+    if (formTitleEl) formTitleEl.textContent = opt.title;
+    if (prodIdInput) prodIdInput.value = opt.id;
+
+    if (stockWrap) {
+      if (opt.is_preorder) {
+        stockWrap.innerHTML = '<span style="color: #92400E; background: #FEF3C7; padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid #FDE68A; box-shadow: 0 1px 3px rgba(217, 119, 6, 0.1);"><i class="fa-solid fa-clock-rotate-left" style="color: #D97706;"></i> SISTEM PRE-ORDER (Estimasi Pengiriman 45 - 60 Hari)</span>';
+      } else if (opt.stock > 0) {
+        stockWrap.innerHTML = '<span style="color: #15803D; background: #DCFCE7; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #86EFAC;"><i class="fa-solid fa-circle-check"></i> Stok Tersedia (' + opt.stock + ' eksemplar fisik siap kirim)</span>';
+      } else {
+        stockWrap.innerHTML = '<span style="color: #B91C1C; background: #FEE2E2; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #FCA5A5;"><i class="fa-solid fa-circle-xmark"></i> Stok Habis</span>';
+      }
+    }
+
+    if (poNotice) {
+      poNotice.style.display = opt.is_preorder ? 'flex' : 'none';
+    }
+
+    const isOutOfStock = !opt.is_preorder && opt.stock <= 0;
+    if (qtyInput) {
+      const maxQty = Math.max(1, opt.stock);
+      qtyInput.setAttribute('max', maxQty);
+      if (parseInt(qtyInput.value, 10) > maxQty) {
+        qtyInput.value = maxQty;
+      }
+      if (parseInt(qtyInput.value, 10) < 1 || isNaN(parseInt(qtyInput.value, 10))) {
+        qtyInput.value = 1;
+      }
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = isOutOfStock;
+      submitBtn.style.opacity = isOutOfStock ? '0.55' : '1';
+      submitBtn.style.cursor = isOutOfStock ? 'not-allowed' : 'pointer';
+      if (isOutOfStock) {
+        submitBtn.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> STOK HABIS';
+      } else if (opt.is_preorder) {
+        submitBtn.innerHTML = '<i class="fa-solid fa-cart-shopping"></i> PRE-ORDER SEKARANG (ESTIMASI 45 - 60 HARI)';
+      } else {
+        submitBtn.innerHTML = '<i class="fa-solid fa-cart-shopping"></i> TAMBAH NOVEL FISIK KE KERANJANG';
+      }
+    }
+
+    if (noteEl) {
+      if (opt.note) {
+        noteEl.textContent = opt.note;
+        noteEl.style.display = 'block';
+      } else {
+        noteEl.textContent = '';
+        noteEl.style.display = 'none';
+      }
+    }
+
+    if (weightEl) weightEl.textContent = opt.weight_grams + ' gram';
+    if (pagesEl) pagesEl.textContent = opt.pages + ' Halaman (Bookpaper Premium)';
+
+    if (mainImg && opt.cover_url && mainImg.src !== opt.cover_url) {
+      mainImg.style.opacity = '0.3';
+      setTimeout(() => {
+        mainImg.src = opt.cover_url;
+        mainImg.style.opacity = '1';
+      }, 150);
+    }
+
+    if (window.history && window.history.replaceState) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('seri', opt.slug);
+      window.history.replaceState({}, '', url.toString());
+    }
+  }
+
+  function escapeNovelHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
   function incrementQty() {
     const input = document.getElementById('qty-input');
     const max = parseInt(input.getAttribute('max')) || 99;
