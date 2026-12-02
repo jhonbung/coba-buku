@@ -464,6 +464,10 @@ class AdminController extends Controller
 
         $data['gallery_images'] = !empty($gallery) ? $gallery : null;
 
+        if (array_key_exists('content', $data)) {
+            $data['content'] = Product::sanitizeManuscriptContent($data['content']);
+        }
+
         // Auto-check and create 'content' column if missing on server
         if (array_key_exists('content', $data) && !Schema::hasColumn('products', 'content')) {
             try {
@@ -637,6 +641,10 @@ class AdminController extends Controller
 
         $newGallery = array_values(array_filter([$img2, $img3]));
         $data['gallery_images'] = !empty($newGallery) ? $newGallery : null;
+
+        if (array_key_exists('content', $data)) {
+            $data['content'] = Product::sanitizeManuscriptContent($data['content']);
+        }
 
         // Auto-check and create 'content' column if missing on server
         if (array_key_exists('content', $data) && !Schema::hasColumn('products', 'content')) {
@@ -1215,7 +1223,7 @@ class AdminController extends Controller
             'stock' => 9999,
             'cover_image' => $parent->cover_image,
             'synopsis' => $request->filled('synopsis') ? trim($request->input('synopsis')) : "Part serial digital untuk judul {$parent->title}",
-            'content' => $request->input('content'),
+            'content' => Product::sanitizeManuscriptContent($request->input('content')),
             'genre' => $parent->genre,
             'digital_file_type' => $fileType,
             'digital_file_url' => $fileUrl,

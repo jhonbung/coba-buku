@@ -392,4 +392,143 @@ class Product extends Model
     {
         return $this->reviews()->count();
     }
+
+    public static function hasManuscriptHtml(?string $raw): bool
+    {
+        if ($raw === null || trim($raw) === '') {
+            return false;
+        }
+
+        return (bool) preg_match('/<(p|div|br|strong|b|em|i|u|span|blockquote|h[1-4]|hr)\b/i', $raw);
+    }
+
+    public static function plainTextFromManuscript(?string $raw): string
+    {
+        if ($raw === null || trim($raw) === '') {
+            return '';
+        }
+
+        if (!self::hasManuscriptHtml($raw)) {
+            return trim($raw);
+        }
+
+        $withBreaks = preg_replace('/<\/(p|div|h[1-6]|blockquote)>/i', "\n\n", $raw);
+        $withBreaks = preg_replace('/<br\s*\/?>/i', "\n", $withBreaks);
+        $plain = html_entity_decode(strip_tags($withBreaks), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $plain = preg_replace("/\n{3,}/", "\n\n", $plain);
+
+        return trim($plain);
+    }
+
+    public static function sanitizeManuscriptContent(?string $raw): ?string
+    {
+        if ($raw === null || trim($raw) === '') {
+            return $raw;
+        }
+
+        if (!self::hasManuscriptHtml($raw)) {
+            return trim($raw);
+        }
+
+        $allowedTags = ['p', 'div', 'br', 'b', 'strong', 'i', 'em', 'u', 'span', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'hr'];
+        $dropEntirely = ['script', 'style', 'iframe', 'object', 'embed', 'form'];
+        $allowedAligns = ['left', 'center', 'right', 'justify'];
+
+        $doc = new \DOMDocument();
+        $prevErrorState = libxml_use_internal_errors(true);
+        $doc->loadHTML('<?xml encoding="utf-8" ?><div id="bv-root">' . $raw . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        libxml_clear_errors();
+        libxml_use_internal_errors($prevErrorState);
+
+        $root = $doc->getElementById('bv-root');
+        if (!$root) {
+            return trim(strip_tags($raw));
+        }
+
+        $cleanNode = function (\DOMNode $node) use (&$cleanNode, $doc, $allowedTags, $dropEntirely, $allowedAligns) {
+            if ($node->nodeType !== XML_ELEMENT_NODE) {
+                return;
+            }
+
+            /** @var \DOMElement $node */
+            $children = [];
+            foreach ($node->childNodes as $child) {
+                $children[] = $child;
+            }
+            foreach ($children as $child) {
+                $cleanNode($child);
+            }
+
+            if ($node->getAttribute('id') === 'bv-root') {
+                return;
+            }
+
+            $tag = strtolower($node->tagName);
+
+            if (in_array($tag, $dropEntirely, true)) {
+                $node->parentNode?->removeChild($node);
+                return;
+            }
+
+            if (!in_array($tag, $allowedTags, true)) {
+                $parent = $node->parentNode;
+                if ($parent) {
+                    while ($node->firstChild) {
+                        $parent->insertBefore($node->firstChild, $node);
+                    }
+                    $parent->removeChild($node);
+                }
+                return;
+            }
+
+            $safeStyles = [];
+            $alignAttr = strtolower(trim($node->getAttribute('align')));
+            if (in_array($alignAttr, $allowedAligns, true)) {
+                $safeStyles['text-align'] = $alignAttr;
+            }
+
+            $rawStyle = $node->getAttribute('style');
+            if ($rawStyle !== '') {
+                foreach (explode(';', $rawStyle) as $decl) {
+                    if (!str_contains($decl, ':')) {
+                        continue;
+                    }
+                    [$prop, $val] = array_map('trim', explode(':', $decl, 2));
+                    $prop = strtolower($prop);
+                    $valLower = strtolower($val);
+                    if ($prop === 'text-align' && in_array($valLower, $allowedAligns, true)) {
+                        $safeStyles['text-align'] = $valLower;
+                    } elseif ($prop === 'font-weight' && in_array($valLower, ['bold', '700', '800', 'normal', '400'], true)) {
+                        $safeStyles['font-weight'] = $valLower;
+                    } elseif ($prop === 'font-style' && in_array($valLower, ['italic', 'normal'], true)) {
+                        $safeStyles['font-style'] = $valLower;
+                    }
+                }
+            }
+
+            while ($node->attributes->length > 0) {
+                $node->removeAttributeNode($node->attributes->item(0));
+            }
+
+            if (!empty($safeStyles)) {
+                $styleStr = '';
+                foreach ($safeStyles as $k => $v) {
+                    $styleStr .= $k . ': ' . $v . ';';
+                }
+                $node->setAttribute('style', $styleStr);
+            }
+        };
+
+        $cleanNode($root);
+
+        $html = '';
+        foreach ($root->childNodes as $child) {
+            $html .= $doc->saveHTML($child);
+        }
+
+        // Convert scene-break markers inside standalone blocks to ornamental breaks
+        $html = preg_replace('/<(p|div)([^>]*)>\s*(\*\*\*|\*\s\*\s\*|---|•••|•\s•\s•)\s*<\/\1>/i', '<div class="scene-break">❖ ❖ ❖</div>', $html);
+
+        return trim($html);
+    }
 }

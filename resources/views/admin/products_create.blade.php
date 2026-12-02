@@ -303,7 +303,13 @@
           <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--ocean-navy); margin-bottom: 6px;">
             <i class="fa-solid fa-book-open-reader" style="color: var(--champagne-gold);"></i> Isi Naskah Cerita Bab (Web Novel Reader)
           </label>
-          <textarea name="content" rows="8" placeholder="Tempel atau ketik teks naskah cerita bab ini di sini untuk dibaca langsung di browser web oleh pembeli..." style="width: 100%; padding: 12px 14px; border: 1px solid var(--soft-beige); border-radius: 6px; font-size: 0.9rem; line-height: 1.6; font-family: inherit;">{{ old('content') }}</textarea>
+          @include('admin.partials.manuscript_editor', [
+            'editorId' => 'createProductManuscript',
+            'fieldName' => 'content',
+            'value' => '',
+            'minHeight' => '260px',
+            'placeholder' => 'Tempel atau ketik teks naskah cerita bab ini di sini untuk dibaca langsung di browser web oleh pembeli...',
+          ])
         </div>
       </div>
     </div>

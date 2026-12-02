@@ -364,7 +364,13 @@
           <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px;">
             Teks naskah yang dimasukkan di sini dapat langsung dibaca oleh pembeli di web setelah pesanan mereka lunas (lengkap dengan mode malam, ubah ukuran huruf, dan proteksi salin teks).
           </p>
-          <textarea name="content" rows="12" placeholder="Tempel atau ketik naskah cerita bab ini di sini..." style="width: 100%; padding: 14px 16px; border: 1px solid var(--soft-beige); border-radius: 6px; font-size: 0.92rem; line-height: 1.7; font-family: inherit; resize: vertical;">{{ old('content', $product->content) }}</textarea>
+          @include('admin.partials.manuscript_editor', [
+            'editorId' => 'editProductManuscript',
+            'fieldName' => 'content',
+            'value' => $product->content,
+            'minHeight' => '340px',
+            'placeholder' => 'Tempel atau ketik naskah cerita bab ini di sini...',
+          ])
         </div>
       </div>
     </div>

@@ -397,10 +397,27 @@
       letter-spacing: 0.2px;
     }
 
-    .reader-body p {
-      margin-bottom: 1.6em;
+    .reader-body p,
+    .reader-body div:not(.scene-break) {
+      margin-bottom: 1.5em;
       text-align: justify;
       text-justify: inter-word;
+    }
+
+    .reader-body strong,
+    .reader-body b {
+      font-weight: 700;
+    }
+
+    .reader-body em,
+    .reader-body i {
+      font-style: italic;
+    }
+
+    .reader-body [style*="text-align: center"],
+    .reader-body [style*="text-align: right"],
+    .reader-body [style*="text-align: left"] {
+      text-justify: auto;
     }
 
     /* Novel Indent Mode */
@@ -408,7 +425,9 @@
       text-indent: 1.8em;
       margin-bottom: 0.8em;
     }
-    .reader-body.indent-paragraphs p:first-of-type {
+    .reader-body.indent-paragraphs p:first-of-type,
+    .reader-body.indent-paragraphs [style*="text-align: center"],
+    .reader-body.indent-paragraphs [style*="text-align: right"] {
       text-indent: 0;
     }
 
@@ -755,7 +774,10 @@
         <span><i class="fa-solid fa-feather" style="color: var(--champagne-gold);"></i> Bianca Veana</span>
         <span>•</span>
         @php
-          $wordCount = str_word_count(strip_tags($part->content ?? $part->synopsis ?? ''));
+          $plainForCount = $part->content
+            ? \App\Models\Product::plainTextFromManuscript($part->content)
+            : strip_tags($part->synopsis ?? '');
+          $wordCount = str_word_count($plainForCount);
           $readingMinutes = max(2, ceil($wordCount / 180));
         @endphp
         <span><i class="fa-regular fa-clock" style="color: var(--champagne-gold);"></i> ~{{ $readingMinutes }} menit membaca</span>
@@ -791,21 +813,25 @@
 
       <article class="reader-body" id="readerBodyText">
         @if($part->content)
-          @php
-            // Format naskah ke paragraf HTML rapi
-            $paragraphs = preg_split('/\r\n\r\n|\n\n/', trim($part->content));
-          @endphp
+          @if(\App\Models\Product::hasManuscriptHtml($part->content))
+            {!! \App\Models\Product::sanitizeManuscriptContent($part->content) !!}
+          @else
+            @php
+              // Format naskah teks polos ke paragraf HTML rapi
+              $paragraphs = preg_split('/\r\n\r\n|\n\n/', trim($part->content));
+            @endphp
 
-          @foreach($paragraphs as $p)
-            @php $p = trim($p); @endphp
-            @if(!empty($p))
-              @if(in_array($p, ['***', '* * *', '---', '•••', '• • •']))
-                <div class="scene-break">❖ ❖ ❖</div>
-              @else
-                <p>{!! nl2br(e($p)) !!}</p>
+            @foreach($paragraphs as $p)
+              @php $p = trim($p); @endphp
+              @if(!empty($p))
+                @if(in_array($p, ['***', '* * *', '---', '•••', '• • •']))
+                  <div class="scene-break">❖ ❖ ❖</div>
+                @else
+                  <p>{!! nl2br(e($p)) !!}</p>
+                @endif
               @endif
-            @endif
-          @endforeach
+            @endforeach
+          @endif
 
         @elseif($part->synopsis)
           <!-- Fallback jika content naskah bab belum diinput admin -->
@@ -854,7 +880,8 @@
 
         @if($part->content)
           @php
-            $previewText = Str::limit(trim($part->content), 750, '...');
+            $plainExcerpt = \App\Models\Product::plainTextFromManuscript($part->content);
+            $previewText = Str::limit($plainExcerpt, 750, '...');
             $paragraphs = preg_split('/\r\n\r\n|\n\n/', $previewText);
           @endphp
           @foreach($paragraphs as $p)

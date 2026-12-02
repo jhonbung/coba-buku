@@ -298,7 +298,13 @@
             ✨ Pembeli Dapat Membaca Langsung di Web
           </span>
         </label>
-        <textarea name="content" id="modal_part_content" rows="6" placeholder="Ketik atau tempel teks naskah cerita bab ini di sini... Pembeli yang telah terkonfirmasi pembayarannya akan dapat langsung membaca bab ini di halaman Web Reader yang nyaman layaknya membaca novel sungguhan." style="width: 100%; padding: 12px 14px; border: 1.5px solid #CBD5E1; border-radius: 8px; font-size: 0.88rem; box-sizing: border-box; font-family: inherit; resize: vertical; line-height: 1.6; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--champagne-gold)'" onblur="this.style.borderColor='#CBD5E1'"></textarea>
+        @include('admin.partials.manuscript_editor', [
+          'editorId' => 'hubModalManuscriptEditor',
+          'fieldName' => 'content',
+          'value' => '',
+          'minHeight' => '210px',
+          'placeholder' => 'Ketik atau tempel teks naskah cerita bab ini di sini...',
+        ])
         <span style="font-size: 0.72rem; color: #64748B; margin-top: 4px; display: block;">
           *Mendukung paragraf dan dialog. Format teks akan ditata rapi secara otomatis di Web Novel Reader dengan proteksi anti copy-paste.
         </span>

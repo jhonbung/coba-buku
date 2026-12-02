@@ -162,7 +162,13 @@
               <span><i class="fa-solid fa-book-open-reader" style="color: var(--champagne-gold);"></i> Isi Naskah Bab (Web Reader)</span>
               <span style="font-size: 0.72rem; color: #2563EB; font-weight: normal;">Bisa Dibaca Langsung di Web</span>
             </label>
-            <textarea name="content" rows="6" placeholder="Ketik atau tempel teks cerita bab ini di sini. Pembeli yang sudah bayar akan dapat membacanya langsung di web..." style="width: 100%; padding: 10px 14px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.88rem; box-sizing: border-box; font-family: inherit; resize: vertical; line-height: 1.6;"></textarea>
+            @include('admin.partials.manuscript_editor', [
+              'editorId' => 'partsManuscriptEditor',
+              'fieldName' => 'content',
+              'value' => '',
+              'minHeight' => '210px',
+              'placeholder' => 'Ketik atau tempel teks cerita bab ini di sini. Pembeli yang sudah bayar akan dapat membacanya langsung di web...',
+            ])
             <span style="font-size: 0.72rem; color: #64748B;">*Mendukung pemisahan paragraf & dialog otomatis untuk pengalaman membaca yang nyaman.</span>
           </div>
 
