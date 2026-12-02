@@ -116,6 +116,11 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::delete('/products/{id}', [AdminController::class, 'destroyProduct'])->name('products.destroy');
     Route::post('/products/{id}/stock', [AdminController::class, 'updateStock'])->name('products.stock');
 
+    // Paket Bundle Control & Monitoring
+    Route::get('/bundles', [AdminController::class, 'bundles'])->name('bundles.index');
+    Route::post('/bundles/{id}/quick-update', [AdminController::class, 'quickUpdateBundle'])->name('bundles.quick_update');
+    Route::post('/bundles/{id}/items', [AdminController::class, 'updateBundleItemsQuick'])->name('bundles.update_items');
+
     // Video Teaser Management
     Route::get('/videos', [AdminController::class, 'videos'])->name('videos');
     Route::get('/videos/create', [AdminController::class, 'createVideo'])->name('videos.create');

@@ -103,7 +103,7 @@
     </div>
 
     <div class="admin-category-grid">
-      @foreach(['novel', 'ebook', 'merchandise'] as $catKey)
+      @foreach(['novel', 'ebook', 'merchandise', 'bundle'] as $catKey)
         @php $cat = $categorySales[$catKey]; @endphp
         <div class="admin-card" style="padding: 24px; position: relative; border-top: 4px solid {{ $cat['bar_color'] }}; display: flex; flex-direction: column; justify-content: space-between;">
           <div>

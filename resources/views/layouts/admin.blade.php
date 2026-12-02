@@ -406,7 +406,7 @@
 
     .admin-category-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 20px;
     }
 
@@ -639,6 +639,11 @@
         <a href="{{ route('admin.products') }}" class="admin-nav-link {{ (request()->routeIs('admin.products') || request()->routeIs('admin.products.edit') || request()->routeIs('admin.products.create')) ? 'active' : '' }}">
           <i class="fa-solid fa-boxes-stacked"></i>
           <span>Stok & Produk</span>
+        </a>
+
+        <a href="{{ route('admin.bundles.index') }}" class="admin-nav-link {{ request()->routeIs('admin.bundles*') ? 'active' : '' }}">
+          <i class="fa-solid fa-boxes-packing"></i>
+          <span>Paket Bundle</span>
         </a>
 
         <a href="{{ route('admin.ebook_parts.hub') }}" class="admin-nav-link {{ request()->routeIs('admin.ebook_parts*') || request()->routeIs('admin.products.parts*') ? 'active' : '' }}">

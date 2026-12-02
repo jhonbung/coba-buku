@@ -65,6 +65,18 @@ class AdminController extends Controller
                 'qty' => 0,
                 'items_count' => 0,
             ],
+            'bundle' => [
+                'name' => 'Paket Bundle Hemat',
+                'badge' => 'Kombinasi Multi-Produk',
+                'icon' => 'fa-boxes-packing',
+                'color' => '#B45309',
+                'bg' => '#FFFBEB',
+                'border' => '#FDE68A',
+                'bar_color' => '#F59E0B',
+                'total' => 0,
+                'qty' => 0,
+                'items_count' => 0,
+            ],
         ];
 
         foreach ($paidItems as $item) {
@@ -188,6 +200,18 @@ class AdminController extends Controller
                 'bg' => '#FAF5FF',
                 'border' => '#E9D5FF',
                 'bar_color' => '#A855F7',
+                'revenue' => 0,
+                'items_sold' => 0,
+                'orders_count' => 0,
+            ],
+            'bundle' => [
+                'name' => 'Paket Bundle Hemat',
+                'badge' => 'Kombinasi Multi-Produk',
+                'icon' => 'fa-boxes-packing',
+                'color' => '#B45309',
+                'bg' => '#FFFBEB',
+                'border' => '#FDE68A',
+                'bar_color' => '#F59E0B',
                 'revenue' => 0,
                 'items_sold' => 0,
                 'orders_count' => 0,
@@ -635,6 +659,117 @@ class AdminController extends Controller
         ]);
 
         return back()->with('success', "Stok & harga {$product->title} berhasil diperbarui.");
+    }
+
+    // ==========================================
+    // 10B. BUNDLE MONITORING & CONTROL CENTER
+    // ==========================================
+
+    public function bundles()
+    {
+        $hasBundleTable = Schema::hasTable('bundle_items');
+        $query = Product::where('category', 'bundle')->orderBy('order_index')->latest();
+        if ($hasBundleTable) {
+            $query->with('bundleItems.product');
+        }
+        $bundles = $query->get();
+
+        $bundleIds = $bundles->pluck('id')->toArray();
+
+        $paidSales = OrderItem::whereIn('product_id', $bundleIds)
+            ->whereHas('order', fn ($q) => $q->where('payment_status', 'paid'))
+            ->get()
+            ->groupBy('product_id');
+
+        $pendingSales = OrderItem::whereIn('product_id', $bundleIds)
+            ->whereHas('order', fn ($q) => $q->where('payment_status', 'pending')->where('order_status', '!=', 'cancelled'))
+            ->get()
+            ->groupBy('product_id');
+
+        $bundleStats = [];
+        $totalUnitsSold = 0;
+        $totalBundleRevenue = 0;
+        $lowStockCount = 0;
+
+        foreach ($bundles as $bundle) {
+            $paidGroup = $paidSales->get($bundle->id, collect());
+            $pendingGroup = $pendingSales->get($bundle->id, collect());
+
+            $unitsSold = (int) $paidGroup->sum('quantity');
+            $revenue = (int) $paidGroup->sum('subtotal');
+            $pendingQty = (int) $pendingGroup->sum('quantity');
+
+            $totalUnitsSold += $unitsSold;
+            $totalBundleRevenue += $revenue;
+
+            $items = $bundle->safeBundleItems();
+            $hasLowComponent = $items->contains(function ($bi) {
+                return $bi->product && $bi->product->category !== 'ebook' && (int) $bi->product->stock < 5;
+            });
+
+            if ((int) $bundle->stock < 10 || $hasLowComponent) {
+                $lowStockCount++;
+            }
+
+            $bundleStats[$bundle->id] = [
+                'units_sold' => $unitsSold,
+                'revenue' => $revenue,
+                'pending_qty' => $pendingQty,
+                'has_low_component' => $hasLowComponent,
+            ];
+        }
+
+        $bundleCatalog = $this->getBundleSelectableProducts();
+
+        return view('admin.bundles', compact(
+            'bundles',
+            'bundleStats',
+            'totalUnitsSold',
+            'totalBundleRevenue',
+            'lowStockCount',
+            'bundleCatalog'
+        ));
+    }
+
+    public function quickUpdateBundle(Request $request, int $id)
+    {
+        $bundle = Product::where('category', 'bundle')->findOrFail($id);
+
+        $request->validate([
+            'price' => 'required|numeric|min:0',
+            'original_price' => 'nullable|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'weight_grams' => 'required|integer|min:0',
+        ]);
+
+        $bundle->update([
+            'price' => (int) $request->input('price'),
+            'original_price' => $request->filled('original_price') ? (int) $request->input('original_price') : null,
+            'stock' => (int) $request->input('stock'),
+            'weight_grams' => (int) $request->input('weight_grams'),
+            'is_featured' => $request->boolean('is_featured'),
+            'is_preorder' => $request->boolean('is_preorder'),
+        ]);
+
+        return back()->with('success', "Kontrol & stok paket bundle \"{$bundle->title}\" berhasil diperbarui.");
+    }
+
+    public function updateBundleItemsQuick(Request $request, int $id)
+    {
+        $bundle = Product::where('category', 'bundle')->findOrFail($id);
+
+        if (empty($request->input('bundle_selected', []))) {
+            return back()->with('error', 'Pilih minimal 1 produk untuk disimpan dalam paket bundle.');
+        }
+
+        $this->syncBundleItems($bundle, $request);
+
+        if ($request->boolean('auto_sync_weight')) {
+            $request->merge(['weight_grams' => null]);
+            $bundle->update(['weight_grams' => $this->resolveBundleWeight($request)]);
+        }
+
+        return back()->with('success', "Komposisi produk dalam bundle \"{$bundle->title}\" berhasil diperbarui.");
     }
 
     // ==========================================

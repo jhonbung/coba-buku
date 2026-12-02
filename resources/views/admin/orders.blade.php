@@ -43,6 +43,7 @@
     $novelPct = round(($categoryBreakdown['novel']['revenue'] / $totalRev) * 100, 1);
     $ebookPct = round(($categoryBreakdown['ebook']['revenue'] / $totalRev) * 100, 1);
     $merchPct = round(($categoryBreakdown['merchandise']['revenue'] / $totalRev) * 100, 1);
+    $bundlePct = round((($categoryBreakdown['bundle']['revenue'] ?? 0) / $totalRev) * 100, 1);
   @endphp
 
   <!-- BAR FILTER TANGGAL & QUICK PRESETS -->
@@ -220,6 +221,28 @@
       </div>
     </div>
 
+    <!-- KARTU 5: PAKET BUNDLE HEMAT -->
+    <div style="background: #FFFFFF; border: 1px solid #FDE68A; border-top: 4px solid #F59E0B; border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span style="font-size: 0.7rem; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 700; color: #B45309;">PAKET BUNDLE</span>
+            <span style="font-size: 0.68rem; background: #FEF3C7; color: #B45309; padding: 1px 6px; border-radius: 4px; font-weight: 700;">{{ $bundlePct }}%</span>
+          </div>
+          <div style="font-size: 1.45rem; font-weight: 800; color: #0F172A; margin-top: 4px;">
+            Rp {{ number_format($categoryBreakdown['bundle']['revenue'] ?? 0, 0, ',', '.') }}
+          </div>
+        </div>
+        <div style="width: 38px; height: 38px; border-radius: 8px; background: #FFFBEB; border: 1px solid #FDE68A; display: flex; align-items: center; justify-content: center; color: #B45309; font-size: 1rem;">
+          <i class="fa-solid fa-boxes-packing"></i>
+        </div>
+      </div>
+      <div style="font-size: 0.78rem; color: #64748B; border-top: 1px solid #F1F5F9; padding-top: 8px; display: flex; justify-content: space-between;">
+        <span><strong style="color: #0F172A;">{{ $categoryBreakdown['bundle']['items_sold'] ?? 0 }}</strong> Paket Terjual</span>
+        <span><strong style="color: #0F172A;">{{ $categoryBreakdown['bundle']['orders_count'] ?? 0 }}</strong> Pesanan</span>
+      </div>
+    </div>
+
   </div>
 
   <!-- KONTROL TAB KATEGORI & PENCARIAN PESANAN -->
@@ -242,6 +265,10 @@
       <a href="{{ route('admin.orders', array_merge(request()->query(), ['category' => 'merchandise', 'page' => 1])) }}"
          style="padding: 8px 16px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; {{ $selectedCategory === 'merchandise' ? 'background: #7E22CE; color: #FFF; box-shadow: 0 2px 4px rgba(126,34,206,0.25);' : 'background: #FFF; color: #7E22CE; border: 1px solid #E9D5FF;' }}">
         <img src="{{ asset('images/logo.png') }}" alt="BV" style="height: 14px; width: auto; object-fit: contain; vertical-align: middle;"> Merchandise
+      </a>
+      <a href="{{ route('admin.orders', array_merge(request()->query(), ['category' => 'bundle', 'page' => 1])) }}"
+         style="padding: 8px 16px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; {{ $selectedCategory === 'bundle' ? 'background: #B45309; color: #FFF; box-shadow: 0 2px 4px rgba(180,83,9,0.25);' : 'background: #FFF; color: #B45309; border: 1px solid #FDE68A;' }}">
+        <i class="fa-solid fa-boxes-packing"></i> Paket Bundle
       </a>
     </div>
 
