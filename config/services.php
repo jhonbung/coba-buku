@@ -42,4 +42,10 @@ return [
         'callback_url' => env('DUITKU_CALLBACK_URL'),
     ],
 
+    'rajaongkir' => [
+        'api_key' => env('RAJAONGKIR_API_KEY', 'iPZByBqe215b40d47369e8e3kFYL2eaG'),
+        'origin_id' => env('RAJAONGKIR_ORIGIN_ID', 26022),
+        'origin_name' => env('RAJAONGKIR_ORIGIN_NAME', 'Jl. Lawu No. 284, Mega Metropolitan Cinere, Kota Depok 16514'),
+    ],
+
 ];

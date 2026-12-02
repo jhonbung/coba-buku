@@ -75,7 +75,7 @@ class CheckoutController extends Controller
 
         // Provinces and Cities dictionary
         $provincesAndCities = $hasPhysicalItems ? $shippingService->getProvincesAndCities() : [];
-        $defaultDestinationId = 17589; // Jakarta Selatan
+        $defaultDestinationId = 26022; // Cinere, Kota Depok
         $initialCourierRates = $hasPhysicalItems ? $shippingService->calculateCost($defaultDestinationId, $billingWeight) : [];
 
         // Coupon Handling

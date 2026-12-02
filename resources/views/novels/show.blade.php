@@ -196,7 +196,7 @@
         @endif
 
         <span style="color: #4338CA; background: #EEF2FF; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #C7D2FE;">
-          <i class="fa-solid fa-truck-fast"></i> Pengiriman Langsung dari Tebet, Jakarta Selatan
+          <i class="fa-solid fa-truck-fast"></i> Pengiriman Langsung dari Cinere, Kota Depok
         </span>
       </div>
 

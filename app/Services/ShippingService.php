@@ -15,12 +15,17 @@ class ShippingService
 
     public function __construct()
     {
-        $this->apiKey = env('RAJAONGKIR_API_KEY', 'iPZByBqe215b40d47369e8e3kFYL2eaG');
+        $this->apiKey = (string) (config('services.rajaongkir.api_key') ?: env('RAJAONGKIR_API_KEY', 'iPZByBqe215b40d47369e8e3kFYL2eaG'));
         $this->baseUrl = 'https://rajaongkir.komerce.id/api/v1';
 
-        // Origin: Tebet Timur, Tebet, Jakarta Selatan (ID 17589)
-        $this->originId = (int) env('RAJAONGKIR_ORIGIN_ID', 17589);
-        $this->originDescription = 'Jl. Tebet Timur Raya No. 19 D, Kec. Tebet, Tebet Timur, Jakarta Selatan 12820';
+        // Origin: Jl. Lawu No. 284, Mega Metropolitan Cinere, Kota Depok 16514 (Komerce ID 26022)
+        $configuredOrigin = (int) (config('services.rajaongkir.origin_id') ?: env('RAJAONGKIR_ORIGIN_ID', 26022));
+        $this->originId = ($configuredOrigin <= 0 || $configuredOrigin === 17589) ? 26022 : $configuredOrigin;
+
+        $configuredName = (string) (config('services.rajaongkir.origin_name') ?: env('RAJAONGKIR_ORIGIN_NAME', ''));
+        $this->originDescription = ($configuredName === '' || stripos($configuredName, 'Tebet') !== false)
+            ? 'Jl. Lawu No. 284, Mega Metropolitan Cinere, Kota Depok 16514'
+            : $configuredName;
     }
 
     public function getOriginDescription(): string
@@ -103,7 +108,7 @@ class ShippingService
                 Log::warning("resolveDestinationId failed for {$city}, {$province}: " . $e->getMessage());
             }
 
-            return 17589; // fallback Tebet, Jakarta Selatan
+            return 26022; // fallback Cinere, Kota Depok
         });
     }
 
@@ -120,7 +125,7 @@ class ShippingService
                 }
             }
         }
-        return 'DKI Jakarta';
+        return 'Jawa Barat';
     }
 
     /**
@@ -191,6 +196,7 @@ class ShippingService
                             $service === 'BIGPACK' ||
                             $service === 'MIC' ||
                             $service === 'SPS' || 
+                            str_ends_with($service, 'SPS') ||
                             $service === 'SDS'
                         ) {
                             continue;
@@ -295,29 +301,29 @@ class ShippingService
             $province = $this->getProvinceByDestinationId($destinationId);
         }
 
-        // Realistic official shipping rates from Tebet, Jakarta Selatan (per 1 kg)
+        // Realistic official shipping rates from Cinere, Kota Depok (per 1 kg)
         // Filtered specifically for the 3 most trusted couriers: SiCepat, J&T, JNE
         $regionalRates = [
             'DKI Jakarta' => [
-                ['code' => 'sicepat', 'service' => 'HALU', 'name' => 'SiCepat Express (HALU) — Ekonomis', 'cost' => 7500,  'etd' => '2-3 hari', 'desc' => 'Ekonomis Hemat'],
-                ['code' => 'sicepat', 'service' => 'REG',  'name' => 'SiCepat Express (REG) — Reguler',  'cost' => 8000,  'etd' => '1-2 hari', 'desc' => 'Layanan Reguler'],
-                ['code' => 'jnt',     'service' => 'EZ',   'name' => 'J&T Express (EZ) — Reguler',        'cost' => 10000, 'etd' => '1-2 hari', 'desc' => 'Layanan Reguler Cepat'],
+                ['code' => 'sicepat', 'service' => 'HALU', 'name' => 'SiCepat Express (HALU) — Ekonomis', 'cost' => 8500,  'etd' => '2-3 hari', 'desc' => 'Ekonomis Hemat'],
+                ['code' => 'sicepat', 'service' => 'REG',  'name' => 'SiCepat Express (REG) — Reguler',  'cost' => 9000,  'etd' => '1-2 hari', 'desc' => 'Layanan Reguler'],
+                ['code' => 'jnt',     'service' => 'EZ',   'name' => 'J&T Express (EZ) — Reguler',        'cost' => 9000,  'etd' => '1-2 hari', 'desc' => 'Layanan Reguler Cepat'],
                 ['code' => 'jne',     'service' => 'REG',  'name' => 'JNE Express (REG) — Reguler',       'cost' => 10000, 'etd' => '1-2 hari', 'desc' => 'Jalur Nugraha Ekakurir Reguler'],
                 ['code' => 'jne',     'service' => 'YES',  'name' => 'JNE Express (YES) — Yakin Esok Tiba','cost' => 18000, 'etd' => '1 hari',   'desc' => 'Layanan Kilat 1 Hari'],
             ],
             'Banten' => [
-                ['code' => 'sicepat', 'service' => 'HALU', 'name' => 'SiCepat Express (HALU) — Ekonomis', 'cost' => 8000,  'etd' => '2-3 hari', 'desc' => 'Ekonomis Hemat'],
-                ['code' => 'sicepat', 'service' => 'REG',  'name' => 'SiCepat Express (REG) — Reguler',  'cost' => 10000, 'etd' => '1-2 hari', 'desc' => 'Layanan Reguler'],
-                ['code' => 'jnt',     'service' => 'EZ',   'name' => 'J&T Express (EZ) — Reguler',        'cost' => 10000, 'etd' => '1-2 hari', 'desc' => 'Layanan Reguler Cepat'],
-                ['code' => 'jne',     'service' => 'REG',  'name' => 'JNE Express (REG) — Reguler',       'cost' => 11000, 'etd' => '1-2 hari', 'desc' => 'Jalur Nugraha Ekakurir Reguler'],
-                ['code' => 'jne',     'service' => 'YES',  'name' => 'JNE Express (YES) — Yakin Esok Tiba','cost' => 20000, 'etd' => '1 hari',   'desc' => 'Layanan Kilat 1 Hari'],
+                ['code' => 'sicepat', 'service' => 'HALU', 'name' => 'SiCepat Express (HALU) — Ekonomis', 'cost' => 8500,  'etd' => '2-3 hari', 'desc' => 'Ekonomis Hemat'],
+                ['code' => 'sicepat', 'service' => 'REG',  'name' => 'SiCepat Express (REG) — Reguler',  'cost' => 9500,  'etd' => '1-2 hari', 'desc' => 'Layanan Reguler'],
+                ['code' => 'jnt',     'service' => 'EZ',   'name' => 'J&T Express (EZ) — Reguler',        'cost' => 9500,  'etd' => '1-2 hari', 'desc' => 'Layanan Reguler Cepat'],
+                ['code' => 'jne',     'service' => 'REG',  'name' => 'JNE Express (REG) — Reguler',       'cost' => 10000, 'etd' => '1-2 hari', 'desc' => 'Jalur Nugraha Ekakurir Reguler'],
+                ['code' => 'jne',     'service' => 'YES',  'name' => 'JNE Express (YES) — Yakin Esok Tiba','cost' => 19000, 'etd' => '1 hari',   'desc' => 'Layanan Kilat 1 Hari'],
             ],
             'Jawa Barat' => [
-                ['code' => 'sicepat', 'service' => 'HALU', 'name' => 'SiCepat Express (HALU) — Ekonomis', 'cost' => 9000,  'etd' => '2-3 hari', 'desc' => 'Ekonomis Hemat'],
-                ['code' => 'sicepat', 'service' => 'REG',  'name' => 'SiCepat Express (REG) — Reguler',  'cost' => 11000, 'etd' => '1-2 hari', 'desc' => 'Layanan Reguler'],
-                ['code' => 'jnt',     'service' => 'EZ',   'name' => 'J&T Express (EZ) — Reguler',        'cost' => 11000, 'etd' => '1-2 hari', 'desc' => 'Layanan Reguler Cepat'],
-                ['code' => 'jne',     'service' => 'REG',  'name' => 'JNE Express (REG) — Reguler',       'cost' => 11000, 'etd' => '1-2 hari', 'desc' => 'Jalur Nugraha Ekakurir Reguler'],
-                ['code' => 'jne',     'service' => 'YES',  'name' => 'JNE Express (YES) — Yakin Esok Tiba','cost' => 22000, 'etd' => '1 hari',   'desc' => 'Layanan Kilat 1 Hari'],
+                ['code' => 'sicepat', 'service' => 'HALU', 'name' => 'SiCepat Express (HALU) — Ekonomis', 'cost' => 8000,  'etd' => '2-3 hari', 'desc' => 'Ekonomis Hemat'],
+                ['code' => 'sicepat', 'service' => 'REG',  'name' => 'SiCepat Express (REG) — Reguler',  'cost' => 9000,  'etd' => '1-2 hari', 'desc' => 'Layanan Reguler'],
+                ['code' => 'jnt',     'service' => 'EZ',   'name' => 'J&T Express (EZ) — Reguler',        'cost' => 9000,  'etd' => '1-2 hari', 'desc' => 'Layanan Reguler Cepat'],
+                ['code' => 'jne',     'service' => 'REG',  'name' => 'JNE Express (REG) — Reguler',       'cost' => 10000, 'etd' => '1-2 hari', 'desc' => 'Jalur Nugraha Ekakurir Reguler'],
+                ['code' => 'jne',     'service' => 'YES',  'name' => 'JNE Express (YES) — Yakin Esok Tiba','cost' => 18000, 'etd' => '1 hari',   'desc' => 'Layanan Kilat 1 Hari'],
             ],
             'Jawa Tengah' => [
                 ['code' => 'sicepat', 'service' => 'HALU', 'name' => 'SiCepat Express (HALU) — Ekonomis', 'cost' => 13000, 'etd' => '2-3 hari', 'desc' => 'Ekonomis Hemat'],
@@ -426,7 +432,7 @@ class ShippingService
             ],
         ];
 
-        $template = $regionalRates[$province] ?? $regionalRates['DKI Jakarta'];
+        $template = $regionalRates[$province] ?? $regionalRates['Jawa Barat'];
         $results = [];
 
         foreach ($template as $item) {
@@ -463,7 +469,7 @@ class ShippingService
     {
         return [
             'DKI Jakarta' => [
-                ['id' => 17589, 'name' => 'Kota Jakarta Selatan (Toko Asal)', 'postal' => '12820'],
+                ['id' => 17589, 'name' => 'Kota Jakarta Selatan', 'postal' => '12820'],
                 ['id' => 17601, 'name' => 'Kota Jakarta Pusat', 'postal' => '10110'],
                 ['id' => 17473, 'name' => 'Kota Jakarta Barat', 'postal' => '11450'],
                 ['id' => 17540, 'name' => 'Kota Jakarta Timur', 'postal' => '13330'],
@@ -471,6 +477,7 @@ class ShippingService
                 ['id' => 17500, 'name' => 'Kabupaten Kepulauan Seribu', 'postal' => '14550'],
             ],
             'Jawa Barat' => [
+                ['id' => 26022, 'name' => 'Kota Depok (Cinere — Toko Asal)', 'postal' => '16514'],
                 ['id' => 4816,  'name' => 'Kota Bandung', 'postal' => '40614'],
                 ['id' => 4866,  'name' => 'Kabupaten Bandung', 'postal' => '40266'],
                 ['id' => 4816,  'name' => 'Kabupaten Bandung Barat', 'postal' => '40614'],
@@ -481,7 +488,6 @@ class ShippingService
                 ['id' => 10600, 'name' => 'Kota Cimahi', 'postal' => '40512'],
                 ['id' => 10800, 'name' => 'Kota Cirebon', 'postal' => '45116'],
                 ['id' => 10850, 'name' => 'Kabupaten Cirebon', 'postal' => '45611'],
-                ['id' => 25989, 'name' => 'Kota Depok', 'postal' => '16436'],
                 ['id' => 18500, 'name' => 'Kabupaten Karawang', 'postal' => '41311'],
                 ['id' => 43000, 'name' => 'Kota Sukabumi', 'postal' => '43114'],
                 ['id' => 43100, 'name' => 'Kabupaten Sukabumi', 'postal' => '43311'],

@@ -215,8 +215,8 @@
         <div class="party-name">BIANCA VEANA BOOKSTORE OFFICIAL</div>
         <div class="party-desc">
           CS/Admin: 0817752902<br>
-          Gudang Buku Utama Bianca Veana<br>
-          Jakarta Selatan, DKI Jakarta 12190
+          Jl. Lawu No. 284, Mega Metropolitan Cinere<br>
+          Kota Depok, Jawa Barat 16514
         </div>
       </div>
 

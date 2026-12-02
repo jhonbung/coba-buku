@@ -12,7 +12,7 @@
     </h1>
     <p style="color: var(--text-muted); font-size: 0.95rem; max-width: 600px; margin: 0 auto;">
       @if($hasPhysicalItems)
-        Pesanan buku fisik Anda dikemas eksklusif dengan bubble wrap tebal dan asuransi pengiriman langsung dari butik resmi kami di Tebet, Jakarta Selatan.
+        Pesanan buku fisik Anda dikemas eksklusif dengan bubble wrap tebal dan asuransi pengiriman langsung dari butik resmi kami di Cinere, Kota Depok.
       @else
         Pembelian e-book digital diproses instan 24/7. Tautan unduhan dan lisensi membaca resmi akan langsung dikirimkan ke alamat email dan WhatsApp Anda.
       @endif
@@ -104,7 +104,7 @@
               <div>
                 <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: #64748B; letter-spacing: 0.5px;">Lokasi Gudang Asal Toko</div>
                 <div style="font-size: 0.85rem; font-weight: 700; color: #0F172A;">
-                  Tebet Timur, Tebet, Jakarta Selatan (12820)
+                  {{ $originDesc }}
                 </div>
               </div>
             </div>
@@ -153,7 +153,7 @@
                 <select id="shipping_province" name="province" required onchange="onProvinceChanged(this.value)" style="width: 100%; padding: 12px 16px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.9rem; background: #FFF;">
                   <option value="">-- Pilih Provinsi --</option>
                   @foreach($provincesAndCities as $provName => $cities)
-                    <option value="{{ $provName }}" {{ $provName === 'DKI Jakarta' ? 'selected' : '' }}>
+                    <option value="{{ $provName }}" {{ $provName === 'Jawa Barat' ? 'selected' : '' }}>
                       {{ $provName }}
                     </option>
                   @endforeach
@@ -176,14 +176,14 @@
                 <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 6px;">
                   Kecamatan (Opsional / Pelengkap)
                 </label>
-                <input type="text" name="district" id="shipping_district" value="{{ old('district') }}" placeholder="Contoh: Tebet / Gubeng / Coblong / Sukajadi..." style="width: 100%; padding: 12px 16px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.9rem;">
+                <input type="text" name="district" id="shipping_district" value="{{ old('district') }}" placeholder="Contoh: Cinere / Tebet / Coblong / Sukajadi..." style="width: 100%; padding: 12px 16px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.9rem;">
               </div>
 
               <div>
                 <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 6px;">
                   Kode Pos *
                 </label>
-                <input type="text" id="shipping_postal_code" name="postal_code" value="{{ old('postal_code', '12820') }}" required placeholder="Contoh: 12820" style="width: 100%; padding: 12px 16px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.9rem;">
+                <input type="text" id="shipping_postal_code" name="postal_code" value="{{ old('postal_code', '16514') }}" required placeholder="Contoh: 16514" style="width: 100%; padding: 12px 16px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.9rem;">
               </div>
             </div>
 
@@ -203,7 +203,7 @@
             </div>
 
             <!-- Hidden field for destination ID used by RajaOngkir -->
-            <input type="hidden" id="selected_destination_id" name="destination_id" value="17589">
+            <input type="hidden" id="selected_destination_id" name="destination_id" value="26022">
           </div>
 
           <!-- 3. Dynamic Courier Selection & Real-Time Rates from RajaOngkir -->
