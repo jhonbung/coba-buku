@@ -110,7 +110,7 @@ class DuitkuService
         $nameParts = preg_split('/\s+/', trim((string) $order->customer_name), 2);
         $firstName = $nameParts[0] ?: 'Customer';
         $lastName = $nameParts[1] ?? $firstName;
-        $phone = preg_replace('/[^0-9+]/', '', (string) $order->customer_phone) ?: '081234567890';
+        $phone = $this->formatIndonesianPhone((string) $order->customer_phone);
         $address = mb_substr((string) ($order->shipping_address ?: 'Indonesia'), 0, 190, 'UTF-8');
         $city = mb_substr((string) ($order->city ?: 'Jakarta'), 0, 50, 'UTF-8');
         $postalCode = preg_replace('/[^0-9]/', '', (string) $order->postal_code) ?: '12820';
@@ -252,5 +252,33 @@ class DuitkuService
 
         $expected = md5($merchantCode . $amount . $merchantOrderId . $this->apiKey);
         return hash_equals(strtolower($expected), strtolower($signature));
+    }
+
+    /**
+     * Normalize Indonesian phone numbers to 62xxx so Duitku displays (+62) instead of (+1).
+     */
+    protected function formatIndonesianPhone(string $rawPhone): string
+    {
+        $trimmed = trim($rawPhone);
+        $digits = preg_replace('/[^0-9]/', '', $trimmed);
+
+        if ($digits === '') {
+            return '6281234567890';
+        }
+
+        // Preserve explicit non-Indonesian international numbers (e.g. +65..., +1...)
+        if (str_starts_with($trimmed, '+') && !str_starts_with($digits, '62')) {
+            return $digits;
+        }
+
+        if (str_starts_with($digits, '62')) {
+            return $digits;
+        }
+
+        if (str_starts_with($digits, '0')) {
+            return '62' . substr($digits, 1);
+        }
+
+        return '62' . $digits;
     }
 }
