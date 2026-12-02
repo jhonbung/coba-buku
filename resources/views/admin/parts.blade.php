@@ -6,8 +6,8 @@
 <div class="admin-container" style="max-width: 1080px;">
   <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 28px; flex-wrap: wrap; gap: 16px;">
     <div>
-      <a href="{{ route('admin.products') }}" style="font-size: 0.82rem; color: var(--admin-gold); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px;">
-        <i class="fa-solid fa-arrow-left"></i> Kembali ke Stok & Produk
+      <a href="{{ route('admin.novels.index') }}" style="font-size: 0.82rem; color: var(--admin-gold); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+        <i class="fa-solid fa-arrow-left"></i> Kembali ke Daftar Novel Cetak
       </a>
       <h2 style="font-family: var(--font-display); font-size: 1.85rem; color: #0F172A; margin: 0 0 6px; font-weight: 700;">
         Kelola Part E-Book: <span style="color: var(--champagne-gold);">{{ $product->title }}</span>

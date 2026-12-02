@@ -277,15 +277,45 @@ class AdminController extends Controller
         return back()->with('success', "Status dan resi pesanan #{$order->order_number} berhasil diperbarui!");
     }
 
+    public function novels()
+    {
+        return $this->renderCatalogScope('novel');
+    }
+
+    public function merchandise()
+    {
+        return $this->renderCatalogScope('merchandise');
+    }
+
     public function products()
     {
+        return $this->renderCatalogScope('all');
+    }
+
+    protected function renderCatalogScope(string $scope)
+    {
         $with = Schema::hasTable('bundle_items') ? ['ebookParts', 'bundleItems.product'] : ['ebookParts'];
-        $products = Product::whereNull('parent_id')
-            ->with($with)
-            ->orderBy('category')
+        $query = Product::whereNull('parent_id')->with($with);
+
+        if (in_array($scope, ['novel', 'merchandise'], true)) {
+            $query->where('category', $scope);
+        }
+
+        $products = $query->orderBy('category')
             ->orderBy('order_index')
             ->get();
-        return view('admin.products', compact('products'));
+
+        return view('admin.products', compact('products', 'scope'));
+    }
+
+    protected function redirectToCategoryList(string $category, string $message)
+    {
+        return match ($category) {
+            'merchandise' => redirect()->route('admin.merchandise.index')->with('success', $message),
+            'bundle' => redirect()->route('admin.bundles.index')->with('success', $message),
+            'ebook' => redirect()->route('admin.ebook_parts.hub')->with('success', $message),
+            default => redirect()->route('admin.novels.index')->with('success', $message),
+        };
     }
 
     protected function getBundleSelectableProducts()
@@ -432,7 +462,7 @@ class AdminController extends Controller
         $created = Product::create($data);
         $this->syncBundleItems($created, $request);
 
-        return redirect()->route('admin.products')->with('success', 'Produk baru "' . $request->title . '" berhasil ditambahkan ke katalog!');
+        return $this->redirectToCategoryList($created->category, 'Produk baru "' . $request->title . '" berhasil ditambahkan ke katalog!');
     }
 
     public function editProduct(int $id)
@@ -586,7 +616,7 @@ class AdminController extends Controller
         $product->update($data);
         $this->syncBundleItems($product, $request);
 
-        return redirect()->route('admin.products')->with('success', 'Produk "' . $product->title . '" berhasil diperbarui!');
+        return $this->redirectToCategoryList($product->category, 'Produk "' . $product->title . '" berhasil diperbarui!');
     }
 
     protected function resolveBundleWeight(Request $request): int
@@ -645,9 +675,10 @@ class AdminController extends Controller
     {
         $product = Product::findOrFail($id);
         $title = $product->title;
+        $category = $product->category;
         $product->delete();
 
-        return redirect()->route('admin.products')->with('success', 'Produk "' . $title . '" berhasil dihapus dari sistem.');
+        return $this->redirectToCategoryList($category, 'Produk "' . $title . '" berhasil dihapus dari sistem.');
     }
 
     public function updateStock(Request $request, int $id)

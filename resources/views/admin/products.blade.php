@@ -1,6 +1,13 @@
 @extends('layouts.admin')
 
-@section('title', 'Manajemen Produk & Stok — Admin BIANCA VEANA')
+@php
+  $scope = $scope ?? 'all';
+  $isNovelScope = $scope === 'novel';
+  $isMerchScope = $scope === 'merchandise';
+  $pageTitle = $isNovelScope ? 'Manajemen Novel Cetak' : ($isMerchScope ? 'Manajemen Merchandise' : 'Manajemen Produk & Stok');
+@endphp
+
+@section('title', $pageTitle . ' — Admin BIANCA VEANA')
 
 @section('content')
 <div class="admin-container">
@@ -9,70 +16,88 @@
     <div>
       <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
         <span style="font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; color: var(--admin-gold);">
-          INVENTARIS & KATALOG RESMI
+          {{ $isNovelScope ? 'KATALOG BUKU CETAK RESMI' : ($isMerchScope ? 'KATALOG MERCHANDISE RESMI' : 'INVENTARIS & KATALOG RESMI') }}
         </span>
       </div>
       <h2 style="font-family: var(--font-display); font-size: 1.85rem; color: #0F172A; margin: 0 0 6px; font-weight: 700; letter-spacing: 0.5px;">
-        Kontrol Stok & Harga Produk
+        {{ $isNovelScope ? 'Kontrol Stok & Harga Novel Cetak' : ($isMerchScope ? 'Kontrol Stok & Harga Merchandise' : 'Kontrol Stok & Harga Produk') }}
       </h2>
       <p style="color: #64748B; font-size: 0.88rem; margin: 0;">
-        Kelola persediaan novel cetak serta merchandise resmi Bianca Veana secara langsung.
+        {{ $isNovelScope ? 'Kelola seluruh judul novel cetak fisik, edisi kolektor, harga, dan persediaan buku Bianca Veana.' : ($isMerchScope ? 'Kelola seluruh produk merchandise resmi, varian, berat paket, harga, dan stok barang.' : 'Kelola persediaan novel cetak serta merchandise resmi Bianca Veana secara langsung.') }}
       </p>
     </div>
 
-    <div style="display: flex; gap: 12px; align-items: center;">
-      <a href="{{ route('admin.ebook_parts.hub') }}" class="btn btn-outline-gold" style="font-size: 0.82rem; padding: 10px 18px; font-weight: 700; background: #FFFFFF;">
-        <i class="fa-solid fa-book-bookmark"></i> Serial E-Book
-      </a>
+    <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+      @if($isNovelScope)
+        <a href="{{ route('admin.ebook_parts.hub') }}" class="btn btn-outline-gold" style="font-size: 0.82rem; padding: 10px 18px; font-weight: 700; background: #FFFFFF;">
+          <i class="fa-solid fa-book-bookmark"></i> Serial E-Book
+        </a>
+      @endif
 
       <div style="background: #FFFFFF; border: 1px solid #E2E8F0; padding: 10px 18px; border-radius: 8px; font-size: 0.82rem; color: #1E293B; display: flex; align-items: center; gap: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);">
-        <i class="fa-solid fa-boxes-stacked" style="color: var(--admin-gold);"></i>
-        <span>Total: <strong>{{ $products->count() }} Judul Aktif</strong></span>
+        <i class="fa-solid {{ $isMerchScope ? 'fa-gem' : 'fa-book-open' }}" style="color: var(--admin-gold);"></i>
+        <span>Total: <strong>{{ $products->count() }} {{ $isMerchScope ? 'Merchandise' : 'Judul Aktif' }}</strong></span>
       </div>
-      
-      <a href="{{ route('admin.products.create', ['category' => 'bundle']) }}" class="btn btn-outline-gold" style="font-size: 0.82rem; padding: 10px 18px; font-weight: 700; background: #FFFBEB; color: #92400E; border-color: #F59E0B;">
-        <i class="fa-solid fa-boxes-packing"></i> Buat Paket Bundle
-      </a>
 
-      <a href="{{ route('admin.products.create') }}" class="btn btn-gold" style="font-size: 0.82rem; padding: 11px 22px; font-weight: 700; box-shadow: 0 4px 12px rgba(198, 161, 107, 0.35);">
-        <i class="fa-solid fa-plus-circle"></i> Tambah Produk Baru
-      </a>
+      @if($isNovelScope)
+        <a href="{{ route('admin.products.create', ['category' => 'novel']) }}" class="btn btn-gold" style="font-size: 0.82rem; padding: 11px 22px; font-weight: 700; box-shadow: 0 4px 12px rgba(198, 161, 107, 0.35);">
+          <i class="fa-solid fa-plus-circle"></i> Tambah Novel Baru
+        </a>
+      @elseif($isMerchScope)
+        <a href="{{ route('admin.products.create', ['category' => 'merchandise']) }}" class="btn btn-gold" style="font-size: 0.82rem; padding: 11px 22px; font-weight: 700; box-shadow: 0 4px 12px rgba(198, 161, 107, 0.35);">
+          <i class="fa-solid fa-plus-circle"></i> Tambah Merchandise Baru
+        </a>
+      @else
+        <a href="{{ route('admin.products.create') }}" class="btn btn-gold" style="font-size: 0.82rem; padding: 11px 22px; font-weight: 700; box-shadow: 0 4px 12px rgba(198, 161, 107, 0.35);">
+          <i class="fa-solid fa-plus-circle"></i> Tambah Produk Baru
+        </a>
+      @endif
     </div>
   </div>
 
   <!-- Grouped Filter Pills & Search Bar -->
   <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 16px 20px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #F1F5F9;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; {{ $scope === 'all' ? 'margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #F1F5F9;' : '' }}">
       <!-- Series Universe Group Filters -->
-      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-        <span style="font-size: 0.72rem; font-weight: 700; color: #64748B; text-transform: uppercase; display: inline-flex; align-items: center; gap: 4px;">
-          <img src="{{ asset('images/logo.png') }}" alt="BV" style="height: 13px; width: auto; object-fit: contain; vertical-align: middle;"> Kelompok Seri:
-        </span>
-        <button type="button" onclick="filterBySeries('all')" class="series-filter-tab active" data-series="all">Semua Seri</button>
-        <button type="button" onclick="filterBySeries('notonegoro')" class="series-filter-tab" data-series="notonegoro"><img src="{{ asset('images/logo.png') }}" alt="BV" style="height: 12px; width: auto; object-fit: contain; vertical-align: middle; margin-right: 4px;">The Seven Notonegoro</button>
-        <button type="button" onclick="filterBySeries('standalone')" class="series-filter-tab" data-series="standalone">🌙 Standalone Novels</button>
-        <button type="button" onclick="filterBySeries('limited')" class="series-filter-tab" data-series="limited">💎 Limited Editions</button>
-        <button type="button" onclick="filterBySeries('merch')" class="series-filter-tab" data-series="merch">🎁 Merchandise</button>
-        <button type="button" onclick="filterBySeries('bundle')" class="series-filter-tab" data-series="bundle">📦 Bundle</button>
-      </div>
+      @if($isNovelScope || $scope === 'all')
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <span style="font-size: 0.72rem; font-weight: 700; color: #64748B; text-transform: uppercase; display: inline-flex; align-items: center; gap: 4px;">
+            <img src="{{ asset('images/logo.png') }}" alt="BV" style="height: 13px; width: auto; object-fit: contain; vertical-align: middle;"> Kelompok Seri:
+          </span>
+          <button type="button" onclick="filterBySeries('all')" class="series-filter-tab active" data-series="all">Semua Seri</button>
+          <button type="button" onclick="filterBySeries('notonegoro')" class="series-filter-tab" data-series="notonegoro"><img src="{{ asset('images/logo.png') }}" alt="BV" style="height: 12px; width: auto; object-fit: contain; vertical-align: middle; margin-right: 4px;">The Seven Notonegoro</button>
+          <button type="button" onclick="filterBySeries('standalone')" class="series-filter-tab" data-series="standalone">🌙 Standalone Novels</button>
+          <button type="button" onclick="filterBySeries('limited')" class="series-filter-tab" data-series="limited">💎 Limited Editions</button>
+          @if($scope === 'all')
+            <button type="button" onclick="filterBySeries('merch')" class="series-filter-tab" data-series="merch">🎁 Merchandise</button>
+            <button type="button" onclick="filterBySeries('bundle')" class="series-filter-tab" data-series="bundle">📦 Bundle</button>
+          @endif
+        </div>
+      @else
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 700; color: #7E22CE;">
+          <i class="fa-solid fa-gem"></i> Menampilkan Seluruh Produk Merchandise Resmi ({{ $products->count() }})
+        </div>
+      @endif
 
       <!-- Live Search Box -->
       <div style="position: relative; min-width: 240px;">
-        <input type="text" id="admin_table_search" onkeyup="searchAdminTable()" placeholder="Cari judul, ISBN, seri..." style="width: 100%; padding: 8px 14px 8px 34px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 0.82rem;">
+        <input type="text" id="admin_table_search" onkeyup="searchAdminTable()" placeholder="{{ $isMerchScope ? 'Cari nama merchandise, SKU, seri...' : 'Cari judul, ISBN, seri...' }}" style="width: 100%; padding: 8px 14px 8px 34px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 0.82rem;">
         <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 10px; color: #94A3B8; font-size: 0.8rem;"></i>
       </div>
     </div>
 
-    <!-- Category Filter Pills Bar -->
-    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-      <span style="font-size: 0.72rem; font-weight: 700; color: #64748B; text-transform: uppercase;">
-        <i class="fa-solid fa-shapes"></i> Kategori:
-      </span>
-      <button type="button" onclick="filterTable('all')" class="filter-tab active" data-filter="all">Semua Kategori ({{ $products->count() }})</button>
-      <button type="button" onclick="filterTable('novel')" class="filter-tab" data-filter="novel">📖 Novel Cetak</button>
-      <button type="button" onclick="filterTable('merchandise')" class="filter-tab" data-filter="merchandise">🎁 Merchandise</button>
-      <button type="button" onclick="filterTable('bundle')" class="filter-tab" data-filter="bundle">📦 Paket Bundle</button>
-    </div>
+    @if($scope === 'all')
+      <!-- Category Filter Pills Bar -->
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <span style="font-size: 0.72rem; font-weight: 700; color: #64748B; text-transform: uppercase;">
+          <i class="fa-solid fa-shapes"></i> Kategori:
+        </span>
+        <button type="button" onclick="filterTable('all')" class="filter-tab active" data-filter="all">Semua Kategori ({{ $products->count() }})</button>
+        <button type="button" onclick="filterTable('novel')" class="filter-tab" data-filter="novel">📖 Novel Cetak</button>
+        <button type="button" onclick="filterTable('merchandise')" class="filter-tab" data-filter="merchandise">🎁 Merchandise</button>
+        <button type="button" onclick="filterTable('bundle')" class="filter-tab" data-filter="bundle">📦 Paket Bundle</button>
+      </div>
+    @endif
   </div>
 
   <!-- Main Table Card -->

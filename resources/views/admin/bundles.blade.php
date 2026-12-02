@@ -292,11 +292,19 @@
                   <a href="{{ route('bundles.show', $bundle->slug) }}" target="_blank" class="btn-tool-edit" style="text-decoration: none; background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE;">
                     <i class="fa-solid fa-eye"></i> Preview
                   </a>
+                  <button type="submit" form="delete-bundle-{{ $bundle->id }}" class="btn-tool-delete" title="Hapus Paket Bundle" style="background: #FFF1F2; border: 1px solid #FECDD3; color: #E11D48; padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer;">
+                    <i class="fa-regular fa-trash-can"></i> Hapus
+                  </button>
                 </div>
                 <button type="submit" class="btn btn-gold" style="padding: 7px 14px; font-size: 0.78rem; font-weight: 700;">
                   <i class="fa-solid fa-floppy-disk"></i> Simpan Kontrol
                 </button>
               </div>
+            </form>
+
+            <form id="delete-bundle-{{ $bundle->id }}" action="{{ route('admin.products.destroy', $bundle->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus paket bundle {{ $bundle->title }}?')" style="display: none;">
+              @csrf
+              @method('DELETE')
             </form>
 
           </div>

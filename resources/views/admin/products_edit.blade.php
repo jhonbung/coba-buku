@@ -3,13 +3,27 @@
 @section('title', 'Edit Produk — Admin BIANCA VEANA')
 
 @section('content')
+@php
+  $editBackRoute = match($product->category) {
+    'merchandise' => route('admin.merchandise.index'),
+    'bundle' => route('admin.bundles.index'),
+    'ebook' => route('admin.ebook_parts.hub'),
+    default => route('admin.novels.index'),
+  };
+  $editBackLabel = match($product->category) {
+    'merchandise' => 'Kembali ke Daftar Merchandise',
+    'bundle' => 'Kembali ke Paket Bundle',
+    'ebook' => 'Kembali ke Serial E-Book',
+    default => 'Kembali ke Daftar Novel Cetak',
+  };
+@endphp
 <div class="admin-container" style="max-width: 960px;">
 
   <!-- Header Breadcrumb & Actions -->
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
     <div>
-      <a href="{{ route('admin.products') }}" style="color: #64748B; text-decoration: none; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px;">
-        <i class="fa-solid fa-arrow-left"></i> Kembali ke Daftar Produk
+      <a href="{{ $editBackRoute }}" style="color: #64748B; text-decoration: none; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+        <i class="fa-solid fa-arrow-left"></i> {{ $editBackLabel }}
       </a>
       <h2 style="font-family: var(--font-display); font-size: 1.85rem; color: #0F172A; margin: 0; font-weight: 700;">
         Edit Produk: <span style="color: var(--admin-gold);">{{ $product->title }}</span>
@@ -367,7 +381,7 @@
 
     <!-- Action Buttons -->
     <div style="display: flex; justify-content: flex-end; gap: 16px; padding-top: 20px; border-top: 1px solid var(--soft-beige);">
-      <a href="{{ route('admin.products') }}" class="btn btn-outline-gold" style="color: var(--ocean-navy); border-color: var(--soft-beige); padding: 12px 24px;">
+      <a href="{{ $editBackRoute }}" class="btn btn-outline-gold" style="color: var(--ocean-navy); border-color: var(--soft-beige); padding: 12px 24px;">
         Batal
       </a>
       <button type="submit" class="btn btn-gold" style="padding: 14px 34px; font-weight: 700;">

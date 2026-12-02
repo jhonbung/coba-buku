@@ -108,6 +108,8 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('/orders', [AdminController::class, 'orders'])->name('orders');
     Route::get('/orders/{order_number}/resi', [AdminController::class, 'printResi'])->name('orders.resi');
     Route::post('/orders/{order_number}/status', [AdminController::class, 'updateOrderStatus'])->name('orders.status');
+    Route::get('/novels', [AdminController::class, 'novels'])->name('novels.index');
+    Route::get('/merchandise', [AdminController::class, 'merchandise'])->name('merchandise.index');
     Route::get('/products', [AdminController::class, 'products'])->name('products');
     Route::get('/products/create', [AdminController::class, 'createProduct'])->name('products.create');
     Route::post('/products', [AdminController::class, 'storeProduct'])->name('products.store');

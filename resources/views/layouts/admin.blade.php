@@ -636,12 +636,27 @@
           <span>Ringkasan Toko</span>
         </a>
 
-        <a href="{{ route('admin.products') }}" class="admin-nav-link {{ (request()->routeIs('admin.products') || request()->routeIs('admin.products.edit') || request()->routeIs('admin.products.create')) ? 'active' : '' }}">
-          <i class="fa-solid fa-boxes-stacked"></i>
-          <span>Stok & Produk</span>
+        @php
+          $routeProdCat = isset($product) ? $product->category : request('category');
+          $isNovelActive = request()->routeIs('admin.novels*')
+            || ((request()->routeIs('admin.products.create') || request()->routeIs('admin.products.edit')) && ($routeProdCat === 'novel' || empty($routeProdCat)));
+          $isMerchActive = request()->routeIs('admin.merchandise*')
+            || ((request()->routeIs('admin.products.create') || request()->routeIs('admin.products.edit')) && $routeProdCat === 'merchandise');
+          $isBundleActive = request()->routeIs('admin.bundles*')
+            || ((request()->routeIs('admin.products.create') || request()->routeIs('admin.products.edit')) && $routeProdCat === 'bundle');
+        @endphp
+
+        <a href="{{ route('admin.novels.index') }}" class="admin-nav-link {{ $isNovelActive ? 'active' : '' }}">
+          <i class="fa-solid fa-book-open"></i>
+          <span>Novel Cetak</span>
         </a>
 
-        <a href="{{ route('admin.bundles.index') }}" class="admin-nav-link {{ request()->routeIs('admin.bundles*') ? 'active' : '' }}">
+        <a href="{{ route('admin.merchandise.index') }}" class="admin-nav-link {{ $isMerchActive ? 'active' : '' }}">
+          <i class="fa-solid fa-gem"></i>
+          <span>Merchandise</span>
+        </a>
+
+        <a href="{{ route('admin.bundles.index') }}" class="admin-nav-link {{ $isBundleActive ? 'active' : '' }}">
           <i class="fa-solid fa-boxes-packing"></i>
           <span>Paket Bundle</span>
         </a>
