@@ -54,8 +54,8 @@ Route::post('/checkout/payment/{order_number}/cancel', [CheckoutController::clas
 Route::post('/checkout/finish/{order_number}', [CheckoutController::class, 'finishPayment'])->name('checkout.finish');
 Route::get('/order/success/{order_number}', [CheckoutController::class, 'success'])->name('checkout.success');
 Route::get('/order/{order_number}/resi', [CheckoutController::class, 'resi'])->name('order.resi');
-Route::post('/duitku/callback', [CheckoutController::class, 'handleNotification'])->name('duitku.callback');
-Route::post('/api/duitku/callback', [CheckoutController::class, 'handleNotification'])->name('duitku.callback.api');
+Route::match(['get', 'post'], '/duitku/callback', [CheckoutController::class, 'handleNotification'])->name('duitku.callback');
+Route::match(['get', 'post'], '/api/duitku/callback', [CheckoutController::class, 'handleNotification'])->name('duitku.callback.api');
 Route::get('/shipping/destinations', [CheckoutController::class, 'searchDestinations'])->name('shipping.destinations');
 Route::post('/shipping/calculate', [CheckoutController::class, 'calculateShipping'])->name('shipping.calculate');
 

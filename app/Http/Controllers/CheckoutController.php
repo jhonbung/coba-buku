@@ -439,6 +439,13 @@ class CheckoutController extends Controller
      */
     public function handleNotification(Request $request, DuitkuService $duitkuService)
     {
+        if ($request->isMethod('get')) {
+            return response()->json([
+                'status' => 'ok',
+                'message' => 'Duitku callback endpoint is active.',
+            ]);
+        }
+
         $payload = $request->all();
         $merchantCode = (string) ($payload['merchantCode'] ?? '');
         $amount = (string) ($payload['amount'] ?? '');
