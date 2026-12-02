@@ -1143,22 +1143,6 @@
           </ul>
         </div>
 
-        <!-- Col 4: Newsletter -->
-        <div>
-          <h4 class="footer-title">Peluncuran Novel</h4>
-          <p style="font-size: 0.85rem; line-height: 1.6; color: #BAC7D7;">
-            <strong>FATE — Kisah Baru dari Bianca Veana</strong><br>
-            Sebuah kisah baru akan hadir di Bianca Veana Universe ketika cinta, pilihan, dan takdir saling terhubung.
-          </p>
-          <form action="{{ route('newsletter.subscribe') }}" method="POST" class="newsletter-form">
-            @csrf
-            <input type="email" name="email" class="newsletter-input" placeholder="Masukkan alamat email Anda..." required>
-            <button type="submit" class="btn btn-gold" style="padding: 12px 18px; font-size: 0.75rem;">GABUNG</button>
-          </form>
-          <div style="font-size: 0.72rem; color: #8E9BAE; margin-top: 8px;">
-            Segera Hadir · Bianca Veana Universe
-          </div>
-        </div>
       </div>
 
       <div class="footer-bottom">
