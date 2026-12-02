@@ -17,29 +17,15 @@
 <div class="container" style="padding: 60px 24px;">
   <div class="product-detail-layout">
     
-    <!-- LEFT: MULTI-IMAGE MERCHANDISE GALLERY -->
+    <!-- LEFT: MULTI-IMAGE MERCHANDISE CAROUSEL -->
     <div class="product-detail-sticky">
-      <div style="background: var(--ocean-navy-deep); padding: 24px; border-radius: var(--radius-md); border: 2px solid var(--champagne-gold); box-shadow: var(--shadow-lg); text-align: center; position: relative;">
-        <img id="mainMerchImage" src="{{ asset($product->cover_image) }}" alt="{{ $product->title }}" style="max-height: 480px; max-width: 100%; margin: 0 auto; border-radius: var(--radius-sm); box-shadow: 0 10px 25px rgba(0,0,0,0.4); display: block; transition: opacity 0.25s ease;">
-      </div>
-
-      <!-- Thumbnail Gallery Strip -->
-      @php
-        $allImages = $product->all_images;
-      @endphp
-      @if(count($allImages) > 1)
-        <div style="display: flex; gap: 12px; margin-top: 14px; justify-content: center; align-items: center; flex-wrap: wrap;">
-          @foreach($allImages as $idx => $img)
-            @php
-              $label = $idx === 0 ? 'Foto Utama' : ($idx === 1 ? 'Detail Bahan' : 'Kemasan Box');
-            @endphp
-            <button type="button" class="merch-thumb-btn {{ $idx === 0 ? 'active' : '' }}" onclick="changeMerchImage('{{ asset($img) }}', this)" style="border: 2px solid {{ $idx === 0 ? 'var(--champagne-gold)' : 'var(--soft-beige)' }}; border-radius: 6px; padding: 3px; background: #FFFFFF; cursor: pointer; transition: all 0.2s ease; width: 76px; height: 96px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-between; box-shadow: {{ $idx === 0 ? '0 0 10px rgba(198, 161, 107, 0.4)' : 'none' }};">
-              <img src="{{ asset($img) }}" alt="{{ $label }}" style="width: 100%; height: 72px; object-fit: contain; border-radius: 3px;">
-              <span style="font-size: 0.6rem; font-weight: 700; color: var(--ocean-navy); letter-spacing: 0.5px; white-space: nowrap;">{{ $label }}</span>
-            </button>
-          @endforeach
-        </div>
-      @endif
+      @include('partials.product_image_carousel', [
+        'carouselId' => 'merchGalleryCarousel',
+        'mainImageId' => 'mainMerchImage',
+        'images' => $product->all_images,
+        'altText' => $product->title,
+        'maxHeight' => '480px',
+      ])
 
       <div style="display: flex; gap: 14px; margin-top: 20px; justify-content: center; flex-wrap: wrap;">
         <span style="font-size: 0.75rem; letter-spacing: 1px; text-transform: uppercase; color: var(--ocean-navy); background: var(--ivory); padding: 6px 14px; border-radius: var(--radius-sm); border: 1px solid var(--soft-beige); font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
@@ -183,27 +169,3 @@
   />
 </div>
 @endsection
-
-@push('scripts')
-<script>
-  function changeMerchImage(src, btn) {
-    const mainImg = document.getElementById('mainMerchImage');
-    if (!mainImg) return;
-    mainImg.style.opacity = '0.3';
-    setTimeout(() => {
-      mainImg.src = src;
-      mainImg.style.opacity = '1';
-    }, 150);
-
-    document.querySelectorAll('.merch-thumb-btn').forEach(b => {
-      b.style.borderColor = 'var(--soft-beige)';
-      b.style.boxShadow = 'none';
-      b.classList.remove('active');
-    });
-
-    btn.style.borderColor = 'var(--champagne-gold)';
-    btn.style.boxShadow = '0 0 10px rgba(198, 161, 107, 0.4)';
-    btn.classList.add('active');
-  }
-</script>
-@endpush
