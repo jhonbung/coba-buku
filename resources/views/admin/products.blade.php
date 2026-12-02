@@ -30,6 +30,10 @@
         <span>Total: <strong>{{ $products->count() }} Judul Aktif</strong></span>
       </div>
       
+      <a href="{{ route('admin.products.create', ['category' => 'bundle']) }}" class="btn btn-outline-gold" style="font-size: 0.82rem; padding: 10px 18px; font-weight: 700; background: #FFFBEB; color: #92400E; border-color: #F59E0B;">
+        <i class="fa-solid fa-boxes-packing"></i> Buat Paket Bundle
+      </a>
+
       <a href="{{ route('admin.products.create') }}" class="btn btn-gold" style="font-size: 0.82rem; padding: 11px 22px; font-weight: 700; box-shadow: 0 4px 12px rgba(198, 161, 107, 0.35);">
         <i class="fa-solid fa-plus-circle"></i> Tambah Produk Baru
       </a>
@@ -49,6 +53,7 @@
         <button type="button" onclick="filterBySeries('standalone')" class="series-filter-tab" data-series="standalone">🌙 Standalone Novels</button>
         <button type="button" onclick="filterBySeries('limited')" class="series-filter-tab" data-series="limited">💎 Limited Editions</button>
         <button type="button" onclick="filterBySeries('merch')" class="series-filter-tab" data-series="merch">🎁 Merchandise</button>
+        <button type="button" onclick="filterBySeries('bundle')" class="series-filter-tab" data-series="bundle">📦 Bundle</button>
       </div>
 
       <!-- Live Search Box -->
@@ -66,6 +71,7 @@
       <button type="button" onclick="filterTable('all')" class="filter-tab active" data-filter="all">Semua Kategori ({{ $products->count() }})</button>
       <button type="button" onclick="filterTable('novel')" class="filter-tab" data-filter="novel">📖 Novel Cetak</button>
       <button type="button" onclick="filterTable('merchandise')" class="filter-tab" data-filter="merchandise">🎁 Merchandise</button>
+      <button type="button" onclick="filterTable('bundle')" class="filter-tab" data-filter="bundle">📦 Paket Bundle</button>
     </div>
   </div>
 
@@ -86,9 +92,11 @@
         @foreach($products as $prod)
           @php
             $subcat = $prod->subcategory ?? 'notonegoro';
-            $seriesKey = (str_contains(strtolower($prod->series_name ?? ''), 'notonegoro') || $subcat === 'notonegoro') 
-              ? 'notonegoro' 
-              : ($subcat === 'standalone' ? 'standalone' : ($subcat === 'limited' ? 'limited' : 'merch'));
+            $seriesKey = $prod->category === 'bundle'
+              ? 'bundle'
+              : ((str_contains(strtolower($prod->series_name ?? ''), 'notonegoro') || $subcat === 'notonegoro')
+                ? 'notonegoro'
+                : ($subcat === 'standalone' ? 'standalone' : ($subcat === 'limited' ? 'limited' : 'merch')));
           @endphp
           <tr data-cat="{{ $prod->category }}" data-series="{{ $seriesKey }}" data-title="{{ strtolower($prod->title . ' ' . $prod->series_name . ' ' . $prod->isbn) }}">
             <td>
@@ -99,6 +107,12 @@
                 <div>
                   <strong style="color: #0F172A; font-size: 0.95rem; display: block; line-height: 1.3; margin-bottom: 2px;">{{ $prod->title }}</strong>
                   <div style="font-size: 0.75rem; color: #64748B;">{{ $prod->author }}</div>
+                  @if($prod->category === 'bundle' && $prod->safeBundleItems()->count() > 0)
+                    <div style="font-size: 0.72rem; color: #92400E; margin-top: 4px; line-height: 1.4;">
+                      <strong>Isi ({{ $prod->safeBundleItems()->count() }} produk):</strong>
+                      {{ $prod->safeBundleItems()->map(fn($bi) => $bi->product ? ($bi->quantity . '× ' . $bi->product->title) : null)->filter()->implode(', ') }}
+                    </div>
+                  @endif
                   @if($prod->is_preorder)
                     <span style="font-size: 0.65rem; background: #FEF3C7; color: #92400E; padding: 2px 6px; border-radius: 4px; font-weight: 700; display: inline-block; margin-top: 4px; border: 1px solid #FCD34D;" title="Estimasi Pengiriman 45 - 60 Hari di Tampilan Customer">
                       <i class="fa-solid fa-clock-rotate-left"></i> PRE-ORDER (45-60 Hari)
@@ -110,9 +124,24 @@
 
             <td>
               @php
-                $badgeBg = $prod->category === 'novel' ? '#EFF6FF' : ($prod->category === 'ebook' ? '#F0FDF4' : '#FAF5FF');
-                $badgeColor = $prod->category === 'novel' ? '#1D4ED8' : ($prod->category === 'ebook' ? '#15803D' : '#7E22CE');
-                $badgeBorder = $prod->category === 'novel' ? '#BFDBFE' : ($prod->category === 'ebook' ? '#BBF7D0' : '#E9D5FF');
+                $badgeBg = match($prod->category) {
+                  'novel' => '#EFF6FF',
+                  'ebook' => '#F0FDF4',
+                  'bundle' => '#FEF3C7',
+                  default => '#FAF5FF',
+                };
+                $badgeColor = match($prod->category) {
+                  'novel' => '#1D4ED8',
+                  'ebook' => '#15803D',
+                  'bundle' => '#92400E',
+                  default => '#7E22CE',
+                };
+                $badgeBorder = match($prod->category) {
+                  'novel' => '#BFDBFE',
+                  'ebook' => '#BBF7D0',
+                  'bundle' => '#FCD34D',
+                  default => '#E9D5FF',
+                };
               @endphp
               <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; padding: 4px 10px; border-radius: 6px; background: {{ $badgeBg }}; color: {{ $badgeColor }}; border: 1px solid {{ $badgeBorder }};">
                 {{ $prod->category }}

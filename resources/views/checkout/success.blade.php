@@ -45,12 +45,20 @@
 
     <!-- Digital E-Book Access Vault (HANYA MUNCUL JIKA SUDAH LUNAS / PAID) -->
     @php
-      $digitalItems = $order->items->filter(function($item) {
-        return $item->product && $item->product->category === 'ebook';
-      });
+      $digitalProducts = collect();
+      foreach ($order->items as $oItem) {
+        if ($oItem->product && $oItem->product->category === 'ebook') {
+          $digitalProducts->push($oItem->product);
+        } elseif ($oItem->product && $oItem->product->category === 'bundle') {
+          foreach ($oItem->product->getBundleEbooks() as $eb) {
+            $digitalProducts->push($eb);
+          }
+        }
+      }
+      $digitalProducts = $digitalProducts->unique('id')->values();
     @endphp
 
-    @if(!$isCancelled && $order->payment_status === 'paid' && $digitalItems->count() > 0)
+    @if(!$isCancelled && $order->payment_status === 'paid' && $digitalProducts->count() > 0)
       <div style="background: linear-gradient(135deg, #172B49 0%, #203A5E 100%); color: var(--ivory); border-radius: var(--radius-md); padding: 28px; margin-bottom: 36px; text-align: left; border: 1px solid var(--champagne-gold);">
         <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
           <i class="fa-solid fa-cloud-arrow-down" style="color: var(--champagne-gold); font-size: 1.5rem;"></i>
@@ -63,22 +71,20 @@
         </p>
 
         <div style="display: flex; flex-direction: column; gap: 12px;">
-          @foreach($digitalItems as $dItem)
+          @foreach($digitalProducts as $dProd)
             <div style="background: rgba(255, 255, 255, 0.08); padding: 16px 20px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(198, 161, 107, 0.35); flex-wrap: wrap; gap: 14px;">
               <div>
-                <strong style="color: var(--ivory); font-size: 1.02rem; display: block; margin-bottom: 4px;">{{ $dItem->product_title }}</strong>
+                <strong style="color: var(--ivory); font-size: 1.02rem; display: block; margin-bottom: 4px;">{{ $dProd->title }}</strong>
                 <div style="font-size: 0.78rem; color: var(--champagne-gold); display: flex; align-items: center; gap: 6px;">
                   <i class="fa-solid fa-circle-check" style="color: #4ADE80;"></i> Akses Baca Web Novel & Tautan Google Drive Aktif
                 </div>
               </div>
               <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                @if($dItem->product)
-                  <a href="{{ route('reader.show', ['slug' => $dItem->product->slug, 'order' => $order->order_number]) }}" class="btn btn-gold" style="padding: 10px 20px; font-size: 0.82rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(198, 161, 107, 0.45);">
-                    <i class="fa-solid fa-book-open-reader"></i> BACA SEKARANG DI WEB
-                  </a>
-                @endif
-                @if($dItem->product && $dItem->product->digital_file_url)
-                  <a href="{{ $dItem->product->digital_file_url }}" target="_blank" class="btn" style="background: rgba(255, 255, 255, 0.12); color: #FFF; border: 1px solid rgba(255, 255, 255, 0.25); padding: 9px 16px; font-size: 0.78rem; text-decoration: none; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px;">
+                <a href="{{ route('reader.show', ['slug' => $dProd->slug, 'order' => $order->order_number]) }}" class="btn btn-gold" style="padding: 10px 20px; font-size: 0.82rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(198, 161, 107, 0.45);">
+                  <i class="fa-solid fa-book-open-reader"></i> BACA SEKARANG DI WEB
+                </a>
+                @if($dProd->digital_file_url)
+                  <a href="{{ $dProd->digital_file_url }}" target="_blank" class="btn" style="background: rgba(255, 255, 255, 0.12); color: #FFF; border: 1px solid rgba(255, 255, 255, 0.25); padding: 9px 16px; font-size: 0.78rem; text-decoration: none; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px;">
                     <i class="fa-brands fa-google-drive" style="color: #60A5FA;"></i> Buka Google Drive
                   </a>
                 @endif
@@ -87,7 +93,7 @@
           @endforeach
         </div>
       </div>
-    @elseif($isCancelled && $digitalItems->count() > 0)
+    @elseif($isCancelled && $digitalProducts->count() > 0)
       <!-- Catatan Akses Berkas Terkunci untuk Pesanan Batal -->
       <div style="background: #FEF2F2; color: #991B1B; border-radius: var(--radius-md); padding: 18px 24px; margin-bottom: 32px; text-align: left; border: 1px solid #FECACA; font-size: 0.88rem; display: flex; align-items: center; gap: 14px;">
         <div style="width: 42px; height: 42px; border-radius: 50%; background: #FEE2E2; color: #DC2626; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;">

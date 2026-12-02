@@ -42,10 +42,26 @@
                             <span style="background: #EFF6FF; color: #1D4ED8; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;">
                               <i class="fa-solid fa-tablet-screen-button"></i> DIGITAL E-BOOK (Rp 0 ONGKIR)
                             </span>
+                          @elseif(($item['category'] ?? '') === 'bundle')
+                            <span style="background: #FEF3C7; color: #92400E; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;">
+                              <i class="fa-solid fa-boxes-packing"></i> PAKET BUNDLE HEMAT ({{ count($item['bundle_items'] ?? []) }} ITEM)
+                            </span>
+                          @elseif(($item['category'] ?? '') === 'merchandise')
+                            <span style="background: #FAF5FF; color: #7E22CE; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;">
+                              <i class="fa-solid fa-gem"></i> MERCHANDISE RESMI
+                            </span>
                           @else
                             <span style="background: #FDF2F8; color: #9D174D; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;">
                               <i class="fa-solid fa-box"></i> NOVEL CETAK FISIK
                             </span>
+                          @endif
+                          @if(!empty($item['bundle_items']))
+                            <div style="margin-top: 6px; font-size: 0.74rem; color: var(--text-muted); line-height: 1.45;">
+                              Isi paket:
+                              @foreach($item['bundle_items'] as $bIdx => $bSub)
+                                {{ $bSub['quantity'] }}× {{ $bSub['title'] }}{{ $bIdx + 1 < count($item['bundle_items']) ? ', ' : '' }}
+                              @endforeach
+                            </div>
                           @endif
                           @if(!empty($item['is_preorder']))
                             <div style="margin-top: 4px;">
@@ -103,10 +119,26 @@
                       <span style="background: #EFF6FF; color: #1D4ED8; font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;">
                         <i class="fa-solid fa-tablet-screen-button"></i> DIGITAL E-BOOK
                       </span>
+                    @elseif(($item['category'] ?? '') === 'bundle')
+                      <span style="background: #FEF3C7; color: #92400E; font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;">
+                        <i class="fa-solid fa-boxes-packing"></i> PAKET BUNDLE
+                      </span>
+                    @elseif(($item['category'] ?? '') === 'merchandise')
+                      <span style="background: #FAF5FF; color: #7E22CE; font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;">
+                        <i class="fa-solid fa-gem"></i> MERCHANDISE
+                      </span>
                     @else
                       <span style="background: #FDF2F8; color: #9D174D; font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;">
                         <i class="fa-solid fa-box"></i> NOVEL CETAK FISIK
                       </span>
+                    @endif
+                    @if(!empty($item['bundle_items']))
+                      <div style="margin-top: 4px; font-size: 0.7rem; color: var(--text-muted); line-height: 1.4;">
+                        Isi:
+                        @foreach($item['bundle_items'] as $bIdx => $bSub)
+                          {{ $bSub['quantity'] }}× {{ $bSub['title'] }}{{ $bIdx + 1 < count($item['bundle_items']) ? ', ' : '' }}
+                        @endforeach
+                      </div>
                     @endif
                     @if(!empty($item['is_preorder']))
                       <div style="margin-top: 3px;">

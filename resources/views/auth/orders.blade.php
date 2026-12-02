@@ -91,7 +91,7 @@
 
                   <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                     @if($order->payment_status === 'paid' && ($item->product?->category === 'ebook' || $item->digital_access_url))
-                      @if($item->product)
+                      @if($item->product && $item->product->category === 'ebook')
                         <a href="{{ route('reader.show', ['slug' => $item->product->slug, 'order' => $order->order_number]) }}" class="btn btn-gold" style="padding: 5px 12px; font-size: 0.76rem; border-radius: 4px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
                           <i class="fa-solid fa-book-open-reader"></i> Baca Online
                         </a>
@@ -101,6 +101,13 @@
                           <i class="fa-brands fa-google-drive"></i> Google Drive
                         </a>
                       @endif
+                    @endif
+                    @if($order->payment_status === 'paid' && $item->product?->category === 'bundle')
+                      @foreach($item->product->getBundleEbooks() as $bEbook)
+                        <a href="{{ route('reader.show', ['slug' => $bEbook->slug, 'order' => $order->order_number]) }}" class="btn btn-gold" style="padding: 5px 12px; font-size: 0.74rem; border-radius: 4px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;">
+                          <i class="fa-solid fa-book-open-reader"></i> Baca: {{ Str::limit($bEbook->title, 22) }}
+                        </a>
+                      @endforeach
                     @endif
                     <span style="font-weight: 700; color: var(--ocean-navy); font-size: 0.9rem;">
                       Rp {{ number_format($item->subtotal, 0, ',', '.') }}

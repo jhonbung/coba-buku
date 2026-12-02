@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BundleItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -254,36 +255,59 @@ class AdminController extends Controller
 
     public function products()
     {
+        $with = Schema::hasTable('bundle_items') ? ['ebookParts', 'bundleItems.product'] : ['ebookParts'];
         $products = Product::whereNull('parent_id')
-            ->with('ebookParts')
+            ->with($with)
             ->orderBy('category')
             ->orderBy('order_index')
             ->get();
         return view('admin.products', compact('products'));
     }
 
+    protected function getBundleSelectableProducts()
+    {
+        return Product::whereIn('category', ['novel', 'ebook', 'merchandise'])
+            ->orderBy('category')
+            ->orderBy('title')
+            ->get();
+    }
+
     public function createProduct()
     {
-        return view('admin.products_create');
+        $bundleCatalog = $this->getBundleSelectableProducts();
+        return view('admin.products_create', compact('bundleCatalog'));
     }
 
     public function storeProduct(Request $request)
     {
         $request->validate([
             'title' => 'required|string|max:255',
-            'category' => 'required|in:novel,ebook,merchandise',
+            'category' => 'required|in:novel,ebook,merchandise,bundle',
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'cover_image_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
         ]);
 
-        $data = $request->except(['_token', 'cover_image_file', 'cover_image_url', 'collectors_items_text']);
+        if ($request->input('category') === 'bundle' && empty($request->input('bundle_selected', []))) {
+            return back()->withInput()->withErrors(['bundle_selected' => 'Pilih minimal 1 produk untuk dimasukkan ke dalam paket bundle.']);
+        }
+
+        $data = $request->except(['_token', 'cover_image_file', 'cover_image_url', 'collectors_items_text', 'bundle_selected', 'bundle_quantities']);
         $data['author'] = $request->input('author', 'Bianca Veana') ?: 'Bianca Veana';
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_preorder'] = $request->boolean('is_preorder');
 
-        // Normalize Merchandise vs Novel/E-Book fields
-        if ($request->input('category') === 'merchandise') {
+        // Normalize Bundle vs Merchandise vs Novel/E-Book fields
+        if ($request->input('category') === 'bundle') {
+            $data['subcategory'] = $request->input('subcategory') ?: 'bundle';
+            $data['publisher'] = $request->input('publisher') ?: 'Bianca Veana Official Bundle';
+            $data['genre'] = $request->input('genre') ?: 'Paket Bundle Koleksi';
+            $data['pages'] = null;
+            $data['isbn'] = $request->input('isbn') ?: null;
+            $data['digital_file_type'] = null;
+            $data['digital_file_url'] = null;
+            $data['weight_grams'] = $this->resolveBundleWeight($request);
+        } elseif ($request->input('category') === 'merchandise') {
             $data['publisher'] = $request->input('publisher') ?: 'Official Merchandise';
             $data['genre'] = $request->input('genre') ?: 'Exclusive Merchandise';
             $data['pages'] = null;
@@ -381,15 +405,21 @@ class AdminController extends Controller
         $existingCols = Schema::getColumnListing('products');
         $data = array_intersect_key($data, array_flip($existingCols));
 
-        Product::create($data);
+        $created = Product::create($data);
+        $this->syncBundleItems($created, $request);
 
         return redirect()->route('admin.products')->with('success', 'Produk baru "' . $request->title . '" berhasil ditambahkan ke katalog!');
     }
 
     public function editProduct(int $id)
     {
-        $product = Product::findOrFail($id);
-        return view('admin.products_edit', compact('product'));
+        $query = Product::query();
+        if (Schema::hasTable('bundle_items')) {
+            $query->with('bundleItems.product');
+        }
+        $product = $query->findOrFail($id);
+        $bundleCatalog = $this->getBundleSelectableProducts();
+        return view('admin.products_edit', compact('product', 'bundleCatalog'));
     }
 
     public function updateProduct(Request $request, int $id)
@@ -398,19 +428,32 @@ class AdminController extends Controller
 
         $request->validate([
             'title' => 'required|string|max:255',
-            'category' => 'required|in:novel,ebook,merchandise',
+            'category' => 'required|in:novel,ebook,merchandise,bundle',
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'cover_image_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
         ]);
 
-        $data = $request->except(['_token', '_method', 'cover_image_file', 'cover_image_url', 'collectors_items_text']);
+        if ($request->input('category') === 'bundle' && empty($request->input('bundle_selected', []))) {
+            return back()->withInput()->withErrors(['bundle_selected' => 'Pilih minimal 1 produk untuk dimasukkan ke dalam paket bundle.']);
+        }
+
+        $data = $request->except(['_token', '_method', 'cover_image_file', 'cover_image_url', 'collectors_items_text', 'bundle_selected', 'bundle_quantities']);
         $data['author'] = $request->input('author', 'Bianca Veana') ?: 'Bianca Veana';
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_preorder'] = $request->boolean('is_preorder');
 
-        // Normalize Merchandise vs Novel/E-Book fields
-        if ($request->input('category') === 'merchandise') {
+        // Normalize Bundle vs Merchandise vs Novel/E-Book fields
+        if ($request->input('category') === 'bundle') {
+            $data['subcategory'] = $request->input('subcategory') ?: 'bundle';
+            $data['publisher'] = $request->input('publisher') ?: 'Bianca Veana Official Bundle';
+            $data['genre'] = $request->input('genre') ?: 'Paket Bundle Koleksi';
+            $data['pages'] = null;
+            $data['isbn'] = $request->input('isbn') ?: null;
+            $data['digital_file_type'] = null;
+            $data['digital_file_url'] = null;
+            $data['weight_grams'] = $this->resolveBundleWeight($request);
+        } elseif ($request->input('category') === 'merchandise') {
             $data['publisher'] = $request->input('publisher') ?: 'Official Merchandise';
             $data['genre'] = $request->input('genre') ?: 'Exclusive Merchandise';
             $data['pages'] = null;
@@ -517,8 +560,61 @@ class AdminController extends Controller
         $data = array_intersect_key($data, array_flip($existingCols));
 
         $product->update($data);
+        $this->syncBundleItems($product, $request);
 
         return redirect()->route('admin.products')->with('success', 'Produk "' . $product->title . '" berhasil diperbarui!');
+    }
+
+    protected function resolveBundleWeight(Request $request): int
+    {
+        $rawWeight = $request->input('weight_grams');
+        if ($rawWeight !== null && $rawWeight !== '' && (int) $rawWeight > 0) {
+            return (int) $rawWeight;
+        }
+
+        $selectedIds = array_map('intval', (array) $request->input('bundle_selected', []));
+        $quantities = (array) $request->input('bundle_quantities', []);
+        if (empty($selectedIds)) {
+            return 0;
+        }
+
+        $items = Product::whereIn('id', $selectedIds)->get();
+        $totalWeight = 0;
+        foreach ($items as $item) {
+            if ($item->category === 'ebook') {
+                continue;
+            }
+            $qty = max(1, (int) ($quantities[$item->id] ?? 1));
+            $totalWeight += ((int) ($item->weight_grams ?: 250)) * $qty;
+        }
+
+        return $totalWeight;
+    }
+
+    protected function syncBundleItems(Product $product, Request $request): void
+    {
+        if (!Schema::hasTable('bundle_items')) {
+            return;
+        }
+
+        $product->bundleItems()->delete();
+        if ($product->category !== 'bundle') {
+            return;
+        }
+
+        $selectedIds = array_unique(array_map('intval', (array) $request->input('bundle_selected', [])));
+        $quantities = (array) $request->input('bundle_quantities', []);
+
+        foreach ($selectedIds as $itemId) {
+            if ($itemId <= 0 || $itemId === (int) $product->id) {
+                continue;
+            }
+            BundleItem::create([
+                'bundle_id' => $product->id,
+                'item_product_id' => $itemId,
+                'quantity' => max(1, (int) ($quantities[$itemId] ?? 1)),
+            ]);
+        }
     }
 
     public function destroyProduct(int $id)

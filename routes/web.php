@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminCouponController;
 use App\Http\Controllers\AdminCustomerController;
 use App\Http\Controllers\AdminReviewController;
 use App\Http\Controllers\AuthorController;
+use App\Http\Controllers\BundleController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CheckoutController;
@@ -34,6 +35,10 @@ Route::get('/reader/{slug}', [EbookController::class, 'reader'])->name('reader.s
 // 4. Merchandise
 Route::get('/merchandise', [MerchandiseController::class, 'index'])->name('merchandise.index');
 Route::get('/merchandise/{slug}', [MerchandiseController::class, 'show'])->name('merchandise.show');
+
+// 4b. Bundles (Paket Hemat Multi-Produk)
+Route::get('/bundles', [BundleController::class, 'index'])->name('bundles.index');
+Route::get('/bundles/{slug}', [BundleController::class, 'show'])->name('bundles.show');
 
 // 5. About the Author
 Route::get('/about-author', [AuthorController::class, 'index'])->name('author.index');

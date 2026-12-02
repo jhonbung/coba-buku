@@ -51,7 +51,8 @@
             @if($product->category === 'ebook')
               <option value="ebook" selected>📱 Serial E-Book (Digital)</option>
             @endif
-            <option value="merchandise" {{ old('category', $product->category) === 'merchandise' ? 'selected' : '' }}>Merchandise Resmi</option>
+            <option value="merchandise" {{ old('category', $product->category) === 'merchandise' ? 'selected' : '' }}>🎁 Merchandise Resmi</option>
+            <option value="bundle" {{ old('category', $product->category) === 'bundle' ? 'selected' : '' }}>📦 Paket Bundle (Gabungan Produk)</option>
           </select>
         </div>
 
@@ -64,6 +65,7 @@
             <option value="ebook" {{ old('subcategory', $product->subcategory) === 'ebook' ? 'selected' : '' }}>E-Book Novel Lengkap</option>
             <option value="chapter" {{ old('subcategory', $product->subcategory) === 'chapter' ? 'selected' : '' }}>Serial Bab Digital</option>
             <option value="merch" {{ old('subcategory', $product->subcategory) === 'merch' ? 'selected' : '' }}>Aksesoris & Merchandise Koleksi</option>
+            <option value="bundle" {{ old('subcategory', $product->subcategory) === 'bundle' ? 'selected' : '' }}>Paket Bundle Koleksi</option>
           </select>
         </div>
       </div>
@@ -104,6 +106,9 @@
         </div>
       </div>
     </div>
+
+    <!-- SECTION 1B: PILIH ISI PAKET BUNDLE (Shown only for Bundle) -->
+    @include('admin.partials.bundle_items_picker')
 
     <!-- SECTION 2: FOTO & GALERI PRODUK (MULTI-ANGLE) -->
     <div class="admin-card" style="margin-bottom: 24px;">
@@ -379,12 +384,47 @@
     
     const secMerch = document.getElementById('section-specs-merch');
     const secBook = document.getElementById('section-specs-book');
+    const secBundle = document.getElementById('section-bundle-items');
     const boxEbook = document.getElementById('box-ebook-digital');
     const boxCollectors = document.getElementById('box-collectors-items');
     const boxSlot2 = document.getElementById('box-slot-2');
     const boxSlot3 = document.getElementById('box-slot-3');
 
-    if (cat === 'merchandise') {
+    if (secBundle) {
+      secBundle.style.display = (cat === 'bundle') ? 'block' : 'none';
+    }
+
+    if (cat === 'bundle') {
+      badge.innerHTML = '<i class="fa-solid fa-boxes-packing"></i> Mode Paket Bundle Multi-Produk';
+      badge.style.background = '#FEF3C7';
+      badge.style.color = '#92400E';
+      badge.style.border = '1px solid #FDE68A';
+
+      document.getElementById('lbl-title').innerText = 'Nama Paket Bundle *';
+      document.getElementById('input_title').placeholder = 'Contoh: Royal Collector Bundle Mantra (Buku + E-Book + Merchandise)';
+      document.getElementById('lbl-series').innerText = 'Nama Seri / Tema Paket Bundle';
+      document.getElementById('lbl-subtitle').innerText = 'Subtitle / Tagline Paket Hemat';
+
+      document.getElementById('title-section-2').innerHTML = '<i class="fa-solid fa-boxes-packing" style="color: var(--champagne-gold);"></i> 2. Foto & Galeri Paket Bundle';
+      document.getElementById('desc-section-2').innerHTML = 'Unggah hingga <strong>3 foto paket bundle</strong> (foto gabungan semua produk, detail isi paket, dan foto kemasan box eksklusif).';
+      document.getElementById('lbl-slot-1').innerHTML = '<span style="background: var(--champagne-gold); color: #FFF; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem;">1</span> Foto Utama Paket Bundle *';
+      document.getElementById('lbl-slot-2').innerHTML = '<span style="background: #94A3B8; color: #FFF; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem;">2</span> Foto Detail Isi Paket';
+      document.getElementById('lbl-slot-3').innerHTML = '<span style="background: #94A3B8; color: #FFF; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem;">3</span> Foto Kemasan Box / Packaging';
+      boxSlot2.style.display = 'block';
+      boxSlot3.style.display = 'block';
+
+      document.getElementById('title-section-3').innerText = '3. Deskripsi & Berat Paket Bundle';
+      document.getElementById('lbl-synopsis').innerText = 'Deskripsi Lengkap Paket Bundle';
+      secMerch.style.display = 'block';
+      secBook.style.display = 'none';
+
+      document.getElementById('title-section-4').innerText = '4. Bonus Tambahan / Freebies dalam Bundle';
+      boxCollectors.style.display = 'block';
+      document.getElementById('lbl-collectors-items').innerText = 'Bonus Tambahan Non-Produk (Pisahkan per baris)';
+      document.getElementById('input_collectors_text').placeholder = 'Contoh:\nExclusive Gold Hardbox Packaging\nKartu Ucapan Khusus Pembeli\nSticker Pack Limited Edition';
+      boxEbook.style.display = 'none';
+
+    } else if (cat === 'merchandise') {
       // Badge indicator
       badge.innerHTML = '<img src="{{ asset("images/logo.png") }}" alt="BV" style="height: 14px; width: auto; object-fit: contain; vertical-align: middle;"> Mode Merchandise Resmi';
       badge.style.background = '#FEF3C7';

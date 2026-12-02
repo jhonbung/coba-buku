@@ -24,24 +24,15 @@ class CheckoutController extends Controller
         }
 
         $userId = Auth::guard('web')->id();
-        $dbCartItems = CartItem::with('product')->where('user_id', $userId)->get();
+        $with = \Illuminate\Support\Facades\Schema::hasTable('bundle_items')
+            ? ['product.bundleItems.product']
+            : ['product'];
+        $dbCartItems = CartItem::with($with)->where('user_id', $userId)->get();
 
         $cart = [];
         foreach ($dbCartItems as $item) {
             if (!$item->product) continue;
-            $p = $item->product;
-            $weight = ($p->category === 'ebook') ? 0 : ($p->weight_grams ?? 350);
-            $cart[$p->id] = [
-                'id' => $p->id,
-                'title' => $p->title,
-                'series_name' => $p->series_name,
-                'category' => $p->category,
-                'price' => $p->price,
-                'cover_image' => $p->cover_image,
-                'quantity' => $item->quantity,
-                'weight_grams' => $weight,
-                'is_preorder' => (bool) $p->is_preorder,
-            ];
+            $cart[$item->product->id] = $item->product->toCartItemArray((int) $item->quantity);
         }
 
         if (empty($cart)) {
@@ -60,7 +51,11 @@ class CheckoutController extends Controller
 
         foreach ($cart as $item) {
             $subtotal += $item['price'] * $item['quantity'];
-            if ($item['category'] === 'novel' || $item['category'] === 'merchandise') {
+            $itemIsPhysical = array_key_exists('has_physical', $item)
+                ? (bool) $item['has_physical']
+                : in_array($item['category'] ?? '', ['novel', 'merchandise'], true);
+
+            if ($itemIsPhysical) {
                 $hasPhysicalItems = true;
                 $totalWeight += ($item['weight_grams'] ?? 350) * $item['quantity'];
             } else {
@@ -136,10 +131,14 @@ class CheckoutController extends Controller
 
         $totalWeight = 0;
         if (Auth::guard('web')->check()) {
-            $dbItems = CartItem::with('product')->where('user_id', Auth::guard('web')->id())->get();
+            $with = \Illuminate\Support\Facades\Schema::hasTable('bundle_items')
+                ? ['product.bundleItems.product']
+                : ['product'];
+            $dbItems = CartItem::with($with)->where('user_id', Auth::guard('web')->id())->get();
             foreach ($dbItems as $item) {
-                if ($item->product && ($item->product->category === 'novel' || $item->product->category === 'merchandise')) {
-                    $totalWeight += ($item->product->weight_grams ?? 350) * $item->quantity;
+                if ($item->product && $item->product->hasPhysicalContent()) {
+                    $cartItem = $item->product->toCartItemArray((int) $item->quantity);
+                    $totalWeight += ($cartItem['weight_grams'] ?? 350) * $item->quantity;
                 }
             }
         }
@@ -147,7 +146,10 @@ class CheckoutController extends Controller
         if ($totalWeight === 0) {
             $cart = session()->get('cart', []);
             foreach ($cart as $item) {
-                if (($item['category'] ?? '') === 'novel' || ($item['category'] ?? '') === 'merchandise') {
+                $itemIsPhysical = array_key_exists('has_physical', $item)
+                    ? (bool) $item['has_physical']
+                    : in_array($item['category'] ?? '', ['novel', 'merchandise'], true);
+                if ($itemIsPhysical) {
                     $totalWeight += ($item['weight_grams'] ?? 350) * ($item['quantity'] ?? 1);
                 }
             }
@@ -172,24 +174,15 @@ class CheckoutController extends Controller
         }
 
         $userId = Auth::guard('web')->id();
-        $dbCartItems = CartItem::with('product')->where('user_id', $userId)->get();
+        $with = \Illuminate\Support\Facades\Schema::hasTable('bundle_items')
+            ? ['product.bundleItems.product']
+            : ['product'];
+        $dbCartItems = CartItem::with($with)->where('user_id', $userId)->get();
 
         $cart = [];
         foreach ($dbCartItems as $item) {
             if (!$item->product) continue;
-            $p = $item->product;
-            $weight = ($p->category === 'ebook') ? 0 : ($p->weight_grams ?? 350);
-            $cart[$p->id] = [
-                'id' => $p->id,
-                'title' => $p->title,
-                'series_name' => $p->series_name,
-                'category' => $p->category,
-                'price' => $p->price,
-                'cover_image' => $p->cover_image,
-                'quantity' => $item->quantity,
-                'weight_grams' => $weight,
-                'is_preorder' => (bool) $p->is_preorder,
-            ];
+            $cart[$item->product->id] = $item->product->toCartItemArray((int) $item->quantity);
         }
 
         if (empty($cart)) {
@@ -206,7 +199,10 @@ class CheckoutController extends Controller
 
         foreach ($cart as $item) {
             $subtotal += $item['price'] * $item['quantity'];
-            if ($item['category'] === 'novel' || $item['category'] === 'merchandise') {
+            $itemIsPhysical = array_key_exists('has_physical', $item)
+                ? (bool) $item['has_physical']
+                : in_array($item['category'] ?? '', ['novel', 'merchandise'], true);
+            if ($itemIsPhysical) {
                 $hasPhysicalItems = true;
             } else {
                 $hasDigitalItems = true;
@@ -289,7 +285,15 @@ class CheckoutController extends Controller
 
         foreach ($cart as $item) {
             $product = Product::find($item['id']);
-            $accessUrl = ($product && $product->category === 'ebook') ? $product->digital_file_url : null;
+            $accessUrl = null;
+            if ($product) {
+                if ($product->category === 'ebook') {
+                    $accessUrl = $product->digital_file_url;
+                } elseif ($product->category === 'bundle') {
+                    $bundleEbook = $product->getBundleEbooks()->first(fn ($eb) => !empty($eb->digital_file_url));
+                    $accessUrl = $bundleEbook?->digital_file_url;
+                }
+            }
 
             OrderItem::create([
                 'order_id' => $order->id,
@@ -323,7 +327,10 @@ class CheckoutController extends Controller
      */
     public function payment(string $order_number, DuitkuService $duitkuService)
     {
-        $order = Order::with('items.product')->where('order_number', $order_number)->firstOrFail();
+        $with = \Illuminate\Support\Facades\Schema::hasTable('bundle_items')
+            ? ['items.product.bundleItems.product']
+            : ['items.product'];
+        $order = Order::with($with)->where('order_number', $order_number)->firstOrFail();
 
         // If already paid, redirect straight to invoice success
         if ($order->payment_status === 'paid') {
@@ -499,7 +506,10 @@ class CheckoutController extends Controller
 
     public function success(string $order_number)
     {
-        $order = Order::with('items.product')->where('order_number', $order_number)->firstOrFail();
+        $with = \Illuminate\Support\Facades\Schema::hasTable('bundle_items')
+            ? ['items.product.bundleItems.product']
+            : ['items.product'];
+        $order = Order::with($with)->where('order_number', $order_number)->firstOrFail();
 
         // 1. Cek jika pesanan sudah kedaluwarsa (24 jam)
         if ($order->is_expired) {
@@ -518,7 +528,10 @@ class CheckoutController extends Controller
 
     public function resi(string $order_number)
     {
-        $order = Order::with('items.product')->where('order_number', $order_number)->firstOrFail();
+        $with = \Illuminate\Support\Facades\Schema::hasTable('bundle_items')
+            ? ['items.product.bundleItems.product']
+            : ['items.product'];
+        $order = Order::with($with)->where('order_number', $order_number)->firstOrFail();
         return view('admin.resi', compact('order'));
     }
 
@@ -527,7 +540,10 @@ class CheckoutController extends Controller
      */
     public function cancelOrder(Request $request, string $order_number)
     {
-        $order = Order::with('items.product')->where('order_number', $order_number)->firstOrFail();
+        $with = \Illuminate\Support\Facades\Schema::hasTable('bundle_items')
+            ? ['items.product.bundleItems.product']
+            : ['items.product'];
+        $order = Order::with($with)->where('order_number', $order_number)->firstOrFail();
 
         if (\Illuminate\Support\Facades\Auth::guard('web')->check()) {
             $user = \Illuminate\Support\Facades\Auth::guard('web')->user();

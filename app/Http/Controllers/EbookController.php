@@ -71,6 +71,8 @@ class EbookController extends Controller
             }
         }
 
+        $purchasedProductIds = Product::expandBundleProductIds($purchasedProductIds);
+
         // 6. Ulasan KHUSUS E-Book & Serial Part (eksklusif category = ebook, bukan novel fisik)
         $ebookProductIds = $book->ebookParts()->pluck('id')->toArray();
         $reviewTargetProduct = $fullEdition ?: ($chapterParts->first() ?: $book);
@@ -185,9 +187,8 @@ class EbookController extends Controller
                 ->first();
 
             if ($matchedOrder) {
-                $itemMatches = $matchedOrder->items->contains(function ($item) use ($validProductIds) {
-                    return in_array($item->product_id, $validProductIds);
-                });
+                $ownedIds = Product::expandBundleProductIds($matchedOrder->items->pluck('product_id')->toArray());
+                $itemMatches = count(array_intersect($ownedIds, $validProductIds)) > 0;
                 if ($itemMatches) {
                     $hasAccess = true;
                     $order = $matchedOrder;
@@ -195,7 +196,7 @@ class EbookController extends Controller
             }
         }
 
-        // Cek jika customer login memiliki pesanan berstatus paid untuk part ini, edisi lengkap, atau buku induknya
+        // Cek jika customer login memiliki pesanan berstatus paid untuk part ini, edisi lengkap, buku induk, atau paket bundle
         if (!$hasAccess && auth()->guard('web')->check()) {
             $userOrders = \App\Models\Order::with('items')
                 ->where('user_id', auth()->guard('web')->id())
@@ -203,9 +204,8 @@ class EbookController extends Controller
                 ->get();
 
             foreach ($userOrders as $uOrder) {
-                if ($uOrder->items->contains(function ($item) use ($validProductIds) {
-                    return in_array($item->product_id, $validProductIds);
-                })) {
+                $ownedIds = Product::expandBundleProductIds($uOrder->items->pluck('product_id')->toArray());
+                if (count(array_intersect($ownedIds, $validProductIds)) > 0) {
                     $hasAccess = true;
                     $order = $uOrder;
                     break;

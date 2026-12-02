@@ -876,6 +876,7 @@
           <li><a href="{{ route('novels.index') }}" class="nav-link {{ request()->routeIs('novels.*') ? 'active' : '' }}">Novels</a></li>
           <li><a href="{{ route('ebooks.index') }}" class="nav-link {{ request()->routeIs('ebooks.*') ? 'active' : '' }}">E-Books</a></li>
           <li><a href="{{ route('merchandise.index') }}" class="nav-link {{ request()->routeIs('merchandise.*') ? 'active' : '' }}">Merchandise</a></li>
+          <li><a href="{{ route('bundles.index') }}" class="nav-link {{ request()->routeIs('bundles.*') ? 'active' : '' }}">Bundle</a></li>
           <li><a href="{{ route('author.index') }}" class="nav-link {{ request()->routeIs('author.*') ? 'active' : '' }}">About the Author</a></li>
         </ul>
       </nav>
@@ -1003,6 +1004,10 @@
         <img src="{{ asset('images/logo.png') }}" alt="BV" style="width: 18px; height: 18px; object-fit: contain;">
         <span>Merchandise Resmi</span>
       </a>
+      <a href="{{ route('bundles.index') }}" class="mobile-drawer-link {{ request()->routeIs('bundles.*') ? 'active' : '' }}" onclick="closeMobileNav()">
+        <i class="fa-solid fa-boxes-packing"></i>
+        <span>Paket Bundle</span>
+      </a>
       <a href="{{ route('author.index') }}" class="mobile-drawer-link {{ request()->routeIs('author.*') ? 'active' : '' }}" onclick="closeMobileNav()">
         <i class="fa-solid fa-feather-pointed"></i>
         <span>About the Author</span>
@@ -1126,6 +1131,7 @@
             <li><a href="{{ route('novels.index', ['category' => 'limited']) }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> Royal Limited Editions</a></li>
             <li><a href="{{ route('ebooks.index') }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> E-Books & Bab Digital</a></li>
             <li><a href="{{ route('merchandise.index') }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> Official Merchandise</a></li>
+            <li><a href="{{ route('bundles.index') }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> Paket Bundle Hemat</a></li>
           </ul>
         </div>
 

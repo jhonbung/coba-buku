@@ -81,12 +81,12 @@ class CartController extends Controller
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Buku berhasil ditambahkan ke keranjang akun Anda!',
+                'message' => 'Produk berhasil ditambahkan ke keranjang akun Anda!',
                 'cart_count' => array_sum(array_column($cart, 'quantity')),
             ]);
         }
 
-        return redirect()->route('cart.index')->with('success', 'Buku berhasil ditambahkan ke keranjang akun Anda!');
+        return redirect()->route('cart.index')->with('success', 'Produk berhasil ditambahkan ke keranjang akun Anda!');
     }
 
     /**
@@ -156,25 +156,15 @@ class CartController extends Controller
      */
     private function getUserCartArray(int $userId): array
     {
-        $items = CartItem::with('product')->where('user_id', $userId)->get();
+        $with = \Illuminate\Support\Facades\Schema::hasTable('bundle_items')
+            ? ['product.bundleItems.product']
+            : ['product'];
+        $items = CartItem::with($with)->where('user_id', $userId)->get();
         $cart = [];
 
         foreach ($items as $item) {
             if (!$item->product) continue;
-            $p = $item->product;
-            $weight = ($p->category === 'ebook') ? 0 : ($p->weight_grams ?? 350);
-
-            $cart[$p->id] = [
-                'id' => $p->id,
-                'title' => $p->title,
-                'series_name' => $p->series_name,
-                'category' => $p->category,
-                'price' => $p->price,
-                'cover_image' => $p->cover_image,
-                'quantity' => $item->quantity,
-                'weight_grams' => $weight,
-                'is_preorder' => (bool) $p->is_preorder,
-            ];
+            $cart[$item->product->id] = $item->product->toCartItemArray((int) $item->quantity);
         }
 
         return $cart;
