@@ -1138,8 +1138,8 @@
             <li><a href="javascript:void(0)" onclick="openModal('modal-terms')"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> Syarat & Ketentuan</a></li>
             <li><a href="javascript:void(0)" onclick="openModal('modal-privacy')"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> Kebijakan Privasi</a></li>
             <li><a href="javascript:void(0)" onclick="openModal('modal-copyright')"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> Hak Cipta & Karya</a></li>
-            <li><a href="https://wa.me/62817752902" target="_blank"><i class="fa-solid fa-headset" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> CS: 0817752902</a></li>
-            <li><a href="mailto:biancanovelbook@gmail.com"><i class="fa-regular fa-envelope" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> biancanovelbook@gmail.com</a></li>
+            <li><a href="https://wa.me/62817752902" target="_blank"><i class="fa-solid fa-headset" style="color: var(--champagne-gold); font-size: 0.78rem; width: 14px; text-align: center; flex-shrink: 0;"></i> <span>CS: 0817752902</span></a></li>
+            <li><a href="mailto:biancanovelbook@gmail.com" style="white-space: nowrap;"><i class="fa-regular fa-envelope" style="color: var(--champagne-gold); font-size: 0.78rem; width: 14px; text-align: center; flex-shrink: 0;"></i> <span>biancanovelbook@gmail.com</span></a></li>
           </ul>
         </div>
 

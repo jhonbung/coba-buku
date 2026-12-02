@@ -1385,8 +1385,8 @@ img {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
-  gap: 48px;
+  grid-template-columns: 1.35fr 0.9fr 1.2fr 1.15fr;
+  gap: 36px;
   margin-bottom: 60px;
 }
 
@@ -1431,6 +1431,9 @@ img {
 }
 
 .footer-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 0.88rem;
   color: #B5C2D1;
 }
