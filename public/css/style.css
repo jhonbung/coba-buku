@@ -1379,37 +1379,37 @@ img {
 .site-footer {
   background: var(--ocean-navy-deep);
   color: #C8D3E0;
-  padding: 80px 0 30px;
+  padding: 36px 0 20px;
   border-top: 3px solid var(--champagne-gold);
 }
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1.15fr;
-  gap: 48px;
-  margin-bottom: 60px;
+  grid-template-columns: 1.5fr 1fr 1.15fr;
+  gap: 36px;
+  margin-bottom: 24px;
 }
 
 .footer-brand .brand-name {
   color: var(--ivory);
-  font-size: 1.6rem;
+  font-size: 1.35rem;
 }
 
 .footer-about-text {
-  font-size: 0.88rem;
-  line-height: 1.8;
-  margin: 16px 0 24px;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  margin: 8px 0 14px;
   color: #A9B7C6;
 }
 
 .footer-title {
   font-family: var(--font-serif);
-  font-size: 1.2rem;
+  font-size: 1.05rem;
   color: var(--ivory);
-  letter-spacing: 1px;
-  margin-bottom: 20px;
+  letter-spacing: 0.8px;
+  margin-bottom: 12px;
   position: relative;
-  padding-bottom: 8px;
+  padding-bottom: 6px;
 }
 
 .footer-title::after {
@@ -1417,7 +1417,7 @@ img {
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 32px;
+  width: 28px;
   height: 2px;
   background: var(--champagne-gold);
 }
@@ -1427,14 +1427,14 @@ img {
 }
 
 .footer-links li {
-  margin-bottom: 12px;
+  margin-bottom: 7px;
 }
 
 .footer-links a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   color: #B5C2D1;
 }
 
@@ -1445,13 +1445,13 @@ img {
 
 .social-links {
   display: flex;
-  gap: 14px;
-  margin-top: 18px;
+  gap: 10px;
+  margin-top: 12px;
 }
 
 .social-btn {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(198, 161, 107, 0.4);
@@ -1459,7 +1459,7 @@ img {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1rem;
+  font-size: 0.92rem;
   transition: var(--transition);
 }
 
@@ -1493,11 +1493,11 @@ img {
 
 .footer-bottom {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding-top: 24px;
+  padding-top: 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: #8E9BAE;
 }
 

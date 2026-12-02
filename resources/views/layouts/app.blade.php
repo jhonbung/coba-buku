@@ -1099,15 +1099,15 @@
       <div class="footer-grid">
         <!-- Col 1: About -->
         <div class="footer-brand">
-          <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
-            <img src="{{ asset('images/logo.png') }}" alt="Bianca Veana Logo" style="height: 64px; width: auto; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.35));">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+            <img src="{{ asset('images/logo.png') }}" alt="Bianca Veana Logo" style="height: 48px; width: auto; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.35));">
             <div>
               <h3 class="brand-name" style="margin-bottom: 0;">BIANCA VEANA</h3>
-              <div class="brand-tagline" style="color: var(--champagne-gold);">BIANCA VEANA UNIVERSE</div>
+              <div class="brand-tagline" style="color: var(--champagne-gold); font-size: 0.65rem;">BIANCA VEANA UNIVERSE</div>
             </div>
           </div>
           <p class="footer-about-text">
-            Bianca Veana is a literary brand that brings stories of love, passion, ambition, and the complexities of the human heart to life. Through compelling characters and interconnected worlds, Bianca Veana creates stories that invite readers to feel deeply, dream freely, and discover a piece of themselves in every chapter.
+            Bianca Veana menghadirkan kisah cinta, ambisi, dan dinamika hati dalam semesta cerita yang saling terhubung.
           </p>
           <div class="social-links">
             <a href="https://instagram.com/Biancaveana" target="_blank" class="social-btn" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
@@ -1121,25 +1121,22 @@
         <div>
           <h4 class="footer-title">Katalog Karya</h4>
           <ul class="footer-links">
-            <li><a href="{{ route('novels.index', ['category' => 'notonegoro']) }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> The Seven Notonegoro</a></li>
-            <li><a href="{{ route('novels.index', ['category' => 'standalone']) }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> Standalone Novels</a></li>
-            <li><a href="{{ route('novels.index', ['category' => 'limited']) }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> Royal Limited Editions</a></li>
-            <li><a href="{{ route('ebooks.index') }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> E-Books & Bab Digital</a></li>
-            <li><a href="{{ route('merchandise.index') }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> Official Merchandise</a></li>
+            <li><a href="{{ route('novels.index', ['category' => 'notonegoro']) }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> The Seven Notonegoro</a></li>
+            <li><a href="{{ route('novels.index', ['category' => 'standalone']) }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> Standalone Novels</a></li>
+            <li><a href="{{ route('novels.index', ['category' => 'limited']) }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> Royal Limited Editions</a></li>
+            <li><a href="{{ route('ebooks.index') }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> E-Books & Bab Digital</a></li>
+            <li><a href="{{ route('merchandise.index') }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> Official Merchandise</a></li>
           </ul>
         </div>
 
         <!-- Col 3: Customer Care & Info -->
         <div>
-          <h4 class="footer-title">Bantuan & Info</h4>
+          <h4 class="footer-title">Kontak & Bantuan</h4>
           <ul class="footer-links">
-            <li><a href="{{ route('author.index') }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> About the Author</a></li>
-            <li><a href="javascript:void(0)" onclick="openModal('modal-shipping')"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> Shipping & Returns</a></li>
-            <li><a href="javascript:void(0)" onclick="openModal('modal-terms')"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> Syarat & Ketentuan</a></li>
-            <li><a href="javascript:void(0)" onclick="openModal('modal-privacy')"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> Kebijakan Privasi</a></li>
-            <li><a href="javascript:void(0)" onclick="openModal('modal-copyright')"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.75rem;"></i> Hak Cipta & Karya</a></li>
-            <li><a href="https://wa.me/62817752902" target="_blank"><i class="fa-solid fa-headset" style="color: var(--champagne-gold); font-size: 0.78rem; width: 14px; text-align: center; flex-shrink: 0;"></i> <span>CS: 0817752902</span></a></li>
-            <li><a href="mailto:biancanovelbook@gmail.com" style="white-space: nowrap;"><i class="fa-regular fa-envelope" style="color: var(--champagne-gold); font-size: 0.78rem; width: 14px; text-align: center; flex-shrink: 0;"></i> <span>biancanovelbook@gmail.com</span></a></li>
+            <li><a href="{{ route('author.index') }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> About the Author</a></li>
+            <li><a href="javascript:void(0)" onclick="openModal('modal-shipping')"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> Shipping & Returns</a></li>
+            <li><a href="https://wa.me/62817752902" target="_blank"><i class="fa-solid fa-headset" style="color: var(--champagne-gold); font-size: 0.76rem; width: 14px; text-align: center; flex-shrink: 0;"></i> <span>CS: 0817752902</span></a></li>
+            <li><a href="mailto:biancanovelbook@gmail.com" style="white-space: nowrap;"><i class="fa-regular fa-envelope" style="color: var(--champagne-gold); font-size: 0.76rem; width: 14px; text-align: center; flex-shrink: 0;"></i> <span>biancanovelbook@gmail.com</span></a></li>
           </ul>
         </div>
 
