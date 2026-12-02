@@ -1137,6 +1137,7 @@
             <li><a href="javascript:void(0)" onclick="openModal('modal-shipping')"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> Shipping & Returns</a></li>
             <li><a href="https://wa.me/62817752902" target="_blank"><i class="fa-solid fa-headset" style="color: var(--champagne-gold); font-size: 0.76rem; width: 14px; text-align: center; flex-shrink: 0;"></i> <span>CS: 0817752902</span></a></li>
             <li><a href="mailto:biancanovelbook@gmail.com" style="white-space: nowrap;"><i class="fa-regular fa-envelope" style="color: var(--champagne-gold); font-size: 0.76rem; width: 14px; text-align: center; flex-shrink: 0;"></i> <span>biancanovelbook@gmail.com</span></a></li>
+            <li style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.84rem; color: #B5C2D1; line-height: 1.5;"><i class="fa-solid fa-location-dot" style="color: var(--champagne-gold); font-size: 0.78rem; width: 14px; text-align: center; flex-shrink: 0; margin-top: 3px;"></i> <span>Jl. Lawu No. 284, Mega Metropolitan Cinere</span></li>
           </ul>
         </div>
 
