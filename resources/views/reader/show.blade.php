@@ -32,6 +32,7 @@
       --text-muted: #6B7280;
       --border-color: #E7DFD5;
       --reader-accent: #C6A16B;
+      --watermark-color: rgba(120, 92, 54, 0.11);
     }
 
     /* THEME 2: SEPIA WARM */
@@ -43,6 +44,7 @@
       --text-muted: #7A6957;
       --border-color: #DFD3BA;
       --reader-accent: #B38645;
+      --watermark-color: rgba(112, 82, 42, 0.12);
     }
 
     /* THEME 3: MIDNIGHT / DARK */
@@ -54,6 +56,7 @@
       --text-muted: #8492A6;
       --border-color: #273349;
       --reader-accent: #E6CA85;
+      --watermark-color: rgba(230, 202, 133, 0.14);
     }
 
     /* THEME 4: CLEAN WHITE */
@@ -65,6 +68,7 @@
       --text-muted: #6B7280;
       --border-color: #E5E7EB;
       --reader-accent: #C6A16B;
+      --watermark-color: rgba(100, 116, 139, 0.11);
     }
 
     * {
@@ -329,6 +333,8 @@
       margin: 0 auto;
       padding: 40px 24px 80px;
       flex: 1;
+      position: relative;
+      z-index: 2;
     }
 
     /* Chapter Header Banner */
@@ -559,31 +565,34 @@
     /* Anti-Piracy Dynamic Watermark Overlay (Psychological & Legal Deterrent) */
     .reader-watermark-overlay {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
+      inset: -30px;
       pointer-events: none;
-      z-index: 800;
+      z-index: 1;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-around;
       align-content: space-around;
+      gap: 30px 16px;
+      padding: 24px;
       overflow: hidden;
-      opacity: 0.045;
       user-select: none;
       -webkit-user-select: none;
     }
 
     .watermark-item {
       transform: rotate(-22deg);
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 700;
-      color: var(--reader-text);
+      color: var(--watermark-color, rgba(198, 161, 107, 0.12));
       white-space: nowrap;
-      margin: 40px 30px;
-      letter-spacing: 1.5px;
+      padding: 6px 10px;
+      letter-spacing: 0.85px;
+      text-align: center;
+    }
+
+    .watermark-item.watermark-alt {
+      transform: rotate(-22deg) translateY(14px);
     }
 
     /* Print Protection: Blank Page on Ctrl+P */
@@ -759,8 +768,8 @@
         $watermarkName = $order ? ($order->customer_name . ' • ' . $order->customer_email) : (auth()->check() ? (auth()->user()->name . ' • ' . auth()->user()->email) : 'BIANCA VEANA OFFICIAL READER');
       @endphp
       <div class="reader-watermark-overlay" aria-hidden="true">
-        @for($w = 0; $w < 16; $w++)
-          <div class="watermark-item">{{ $watermarkName }} • {{ $parent->title }}</div>
+        @for($w = 0; $w < 48; $w++)
+          <div class="watermark-item {{ $w % 2 === 1 ? 'watermark-alt' : '' }}">{{ $watermarkName }} • {{ $parent->title }}</div>
         @endfor
       </div>
 
