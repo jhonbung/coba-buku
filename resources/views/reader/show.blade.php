@@ -32,7 +32,7 @@
       --text-muted: #6B7280;
       --border-color: #E7DFD5;
       --reader-accent: #C6A16B;
-      --watermark-color: rgba(120, 92, 54, 0.11);
+      --watermark-color: rgba(120, 92, 54, 0.10);
     }
 
     /* THEME 2: SEPIA WARM */
@@ -44,7 +44,7 @@
       --text-muted: #7A6957;
       --border-color: #DFD3BA;
       --reader-accent: #B38645;
-      --watermark-color: rgba(112, 82, 42, 0.12);
+      --watermark-color: rgba(112, 82, 42, 0.11);
     }
 
     /* THEME 3: MIDNIGHT / DARK */
@@ -56,7 +56,7 @@
       --text-muted: #8492A6;
       --border-color: #273349;
       --reader-accent: #E6CA85;
-      --watermark-color: rgba(230, 202, 133, 0.14);
+      --watermark-color: rgba(230, 202, 133, 0.12);
     }
 
     /* THEME 4: CLEAN WHITE */
@@ -68,7 +68,7 @@
       --text-muted: #6B7280;
       --border-color: #E5E7EB;
       --reader-accent: #C6A16B;
-      --watermark-color: rgba(100, 116, 139, 0.11);
+      --watermark-color: rgba(100, 116, 139, 0.10);
     }
 
     * {
@@ -562,37 +562,42 @@
       letter-spacing: 0.5px;
     }
 
-    /* Anti-Piracy Dynamic Watermark Overlay (Psychological & Legal Deterrent) */
+    /* Anti-Piracy Dynamic Watermark Overlay (Zig-Zag Balanced Pattern) */
     .reader-watermark-overlay {
       position: fixed;
-      inset: -30px;
+      inset: 0;
       pointer-events: none;
       z-index: 1;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-around;
-      align-content: space-around;
-      gap: 30px 16px;
-      padding: 24px;
+      flex-direction: column;
+      justify-content: space-evenly;
+      padding: 4vh 0;
       overflow: hidden;
       user-select: none;
       -webkit-user-select: none;
     }
 
+    .watermark-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      width: 115%;
+      margin-left: -7.5%;
+    }
+
+    .watermark-row-odd {
+      transform: translateX(13%);
+    }
+
     .watermark-item {
-      transform: rotate(-22deg);
+      transform: rotate(-20deg);
       font-size: 0.78rem;
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 700;
       color: var(--watermark-color, rgba(198, 161, 107, 0.12));
       white-space: nowrap;
-      padding: 6px 10px;
-      letter-spacing: 0.85px;
+      letter-spacing: 0.9px;
       text-align: center;
-    }
-
-    .watermark-item.watermark-alt {
-      transform: rotate(-22deg) translateY(14px);
     }
 
     /* Print Protection: Blank Page on Ctrl+P */
@@ -637,6 +642,13 @@
       .nav-chapter-btn {
         width: 100%;
         justify-content: center;
+      }
+      .watermark-row {
+        width: 180%;
+        margin-left: -40%;
+      }
+      .watermark-item {
+        font-size: 0.7rem;
       }
     }
   </style>
@@ -768,8 +780,12 @@
         $watermarkName = $order ? ($order->customer_name . ' • ' . $order->customer_email) : (auth()->check() ? (auth()->user()->name . ' • ' . auth()->user()->email) : 'BIANCA VEANA OFFICIAL READER');
       @endphp
       <div class="reader-watermark-overlay" aria-hidden="true">
-        @for($w = 0; $w < 48; $w++)
-          <div class="watermark-item {{ $w % 2 === 1 ? 'watermark-alt' : '' }}">{{ $watermarkName }} • {{ $parent->title }}</div>
+        @for($r = 0; $r < 5; $r++)
+          <div class="watermark-row {{ $r % 2 === 1 ? 'watermark-row-odd' : '' }}">
+            @for($c = 0; $c < 4; $c++)
+              <div class="watermark-item">{{ $watermarkName }} • {{ $parent->title }}</div>
+            @endfor
+          </div>
         @endfor
       </div>
 
