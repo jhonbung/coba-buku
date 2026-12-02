@@ -87,26 +87,8 @@
             </div>
           </div>
 
-          <!-- 2. Digital Delivery Method Info -->
-          <div class="checkout-form-card" style="padding: 28px 32px;">
-            <h3 style="font-family: var(--font-serif); font-size: 1.3rem; color: var(--ocean-navy); margin-bottom: 16px; display: flex; align-items: center; gap: 10px;">
-              <i class="fa-solid fa-paper-plane" style="color: var(--champagne-gold);"></i> 2. Metode Pengiriman Digital
-            </h3>
-            <div style="background: #F0FDF4; border: 1px solid #86EFAC; border-radius: 6px; padding: 16px 20px; color: #166534; display: flex; justify-content: space-between; align-items: center;">
-              <div style="display: flex; align-items: center; gap: 14px;">
-                <i class="fa-solid fa-bolt" style="font-size: 1.4rem; color: #16A34A;"></i>
-                <div>
-                  <strong style="font-size: 0.95rem;">Pengiriman Digital Instan (Email & WhatsApp)</strong>
-                  <div style="font-size: 0.78rem; color: #15803D; margin-top: 2px;">Akses unduhan PDF resolusi tinggi & tautan Google Drive langsung aktif otomatis.</div>
-                </div>
-              </div>
-              <span style="background: #DCFCE7; color: #15803D; padding: 6px 14px; border-radius: 4px; font-weight: 700; font-size: 0.82rem; border: 1px solid #86EFAC;">
-                GRATIS (Rp 0)
-              </span>
-            </div>
-            <input type="hidden" name="courier" value="Digital Delivery (Email Langsung)">
-            <input type="hidden" name="shipping_cost" id="input_shipping_cost" value="0">
-          </div>
+          <input type="hidden" name="courier" value="Digital Delivery (Email Langsung)">
+          <input type="hidden" name="shipping_cost" id="input_shipping_cost" value="0">
 
         @else
           <!-- ==========================================
@@ -264,7 +246,7 @@
         <div class="checkout-form-card">
           <h3 style="font-family: var(--font-serif); font-size: 1.3rem; color: var(--ocean-navy); margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
             <i class="fa-solid fa-credit-card" style="color: var(--champagne-gold);"></i> 
-            {{ $hasPhysicalItems ? '4. Metode Pembayaran Resmi Indonesia' : '3. Metode Pembayaran Resmi Indonesia' }}
+            {{ $hasPhysicalItems ? '4. Metode Pembayaran Resmi Indonesia' : '2. Metode Pembayaran Resmi Indonesia' }}
           </h3>
           <div style="display: flex; flex-direction: column; gap: 12px;">
             <label style="display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border: 2px solid var(--champagne-gold); border-radius: 8px; cursor: pointer; background: var(--ivory);">
