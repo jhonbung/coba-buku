@@ -77,9 +77,6 @@
                 Alamat Email Aktif (Penerima File & Tautan E-Book) *
               </label>
               <input type="email" name="customer_email" value="{{ old('customer_email') }}" required placeholder="email.anda@gmail.com" style="width: 100%; padding: 12px 16px; border: 1.5px solid var(--champagne-gold); border-radius: 4px; font-size: 0.95rem; background: #FFFDF9;">
-              <span style="font-size: 0.75rem; color: #B45309; margin-top: 4px; display: block; font-weight: 500;">
-                <i class="fa-solid fa-circle-exclamation"></i> Sangat penting: Pastikan alamat email benar untuk menerima akses unduhan e-book.
-              </span>
             </div>
             <div>
               <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 6px;">Catatan Khusus (Opsional)</label>
