@@ -69,7 +69,6 @@
               <div>
                 <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 6px;">Nomor WhatsApp Aktif *</label>
                 <input type="text" name="customer_phone" value="{{ old('customer_phone') }}" required placeholder="Contoh: 081234567890" style="width: 100%; padding: 12px 16px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.9rem;">
-                <span style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; display: block;">Untuk konfirmasi instan & pengiriman tautan cadangan via WA.</span>
               </div>
             </div>
             <div style="margin-bottom: 18px;">
