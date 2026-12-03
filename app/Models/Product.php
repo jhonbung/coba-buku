@@ -399,7 +399,7 @@ class Product extends Model
             return false;
         }
 
-        return (bool) preg_match('/<(p|div|br|strong|b|em|i|u|span|blockquote|h[1-4]|hr)\b/i', $raw);
+        return (bool) preg_match('/<(p|div|br|strong|b|em|i|u|span|blockquote|h[1-4]|hr|img|figure|figcaption)\b/i', $raw);
     }
 
     public static function plainTextFromManuscript(?string $raw): string
@@ -430,7 +430,7 @@ class Product extends Model
             return trim($raw);
         }
 
-        $allowedTags = ['p', 'div', 'br', 'b', 'strong', 'i', 'em', 'u', 'span', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'hr'];
+        $allowedTags = ['p', 'div', 'br', 'b', 'strong', 'i', 'em', 'u', 'span', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'hr', 'img', 'figure', 'figcaption'];
         $dropEntirely = ['script', 'style', 'iframe', 'object', 'embed', 'form'];
         $allowedAligns = ['left', 'center', 'right', 'justify'];
 
@@ -481,6 +481,21 @@ class Product extends Model
                 return;
             }
 
+            $safeImgSrc = null;
+            $safeImgAlt = null;
+            if ($tag === 'img') {
+                $rawSrc = trim($node->getAttribute('src'));
+                $isSafeRelative = (str_starts_with($rawSrc, '/images/') || str_starts_with($rawSrc, '/uploads/')) && !str_contains($rawSrc, '..');
+                $isSafeHttp = (bool) preg_match('/^https?:\/\/.+/i', $rawSrc);
+                if ($isSafeRelative || $isSafeHttp) {
+                    $safeImgSrc = $rawSrc;
+                    $safeImgAlt = trim($node->getAttribute('alt')) ?: 'Ilustrasi E-Book';
+                } else {
+                    $node->parentNode?->removeChild($node);
+                    return;
+                }
+            }
+
             $safeStyles = [];
             $alignAttr = strtolower(trim($node->getAttribute('align')));
             if (in_array($alignAttr, $allowedAligns, true)) {
@@ -508,6 +523,11 @@ class Product extends Model
 
             while ($node->attributes->length > 0) {
                 $node->removeAttributeNode($node->attributes->item(0));
+            }
+
+            if ($tag === 'img' && $safeImgSrc !== null) {
+                $node->setAttribute('src', $safeImgSrc);
+                $node->setAttribute('alt', $safeImgAlt);
             }
 
             if (!empty($safeStyles)) {

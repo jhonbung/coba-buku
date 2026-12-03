@@ -86,6 +86,25 @@
   .bv-rte-surface div {
     margin-bottom: 0.9em;
   }
+  .bv-rte-surface img {
+    max-width: 100%;
+    max-height: 360px;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid #CBD5E1;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    margin: 8px 0;
+    display: inline-block;
+  }
+  .bv-rte-status {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #B45309;
+    margin-left: auto;
+    display: none;
+    align-items: center;
+    gap: 5px;
+  }
   .bv-rte-surface:empty::before {
     content: attr(data-placeholder);
     color: #94A3B8;
@@ -126,7 +145,24 @@
     <button type="button" class="bv-rte-btn" onmousedown="event.preventDefault();" onclick="bvRteCommand('{{ $editorId }}', 'removeFormat')" title="Bersihkan Format Teks Terpilih">
       <i class="fa-solid fa-eraser"></i>
     </button>
+
+    <span class="bv-rte-sep" aria-hidden="true"></span>
+
+    <button type="button" class="bv-rte-btn" onmousedown="event.preventDefault();" onclick="bvRteTriggerImageUpload('{{ $editorId }}')" title="Sisipkan Gambar / Ilustrasi ke Dalam Naskah">
+      <i class="fa-regular fa-image" style="color: var(--champagne-gold);"></i> <span>Tambah Gambar</span>
+    </button>
+
+    <span class="bv-rte-status" id="{{ $editorId }}_status">
+      <i class="fa-solid fa-spinner fa-spin"></i> Mengunggah gambar...
+    </span>
   </div>
+
+  <input
+    type="file"
+    id="{{ $editorId }}_image_input"
+    accept="image/*"
+    style="display: none;"
+    onchange="bvRteHandleImageInput('{{ $editorId }}', this)">
 
   <div
     id="{{ $editorId }}_surface"
@@ -135,9 +171,11 @@
     data-placeholder="{{ $placeholder }}"
     style="min-height: {{ $minHeight }};"
     oninput="bvRteSync('{{ $editorId }}')"
-    onkeyup="bvRteUpdateState('{{ $editorId }}')"
-    onmouseup="bvRteUpdateState('{{ $editorId }}')"
-    onblur="bvRteSync('{{ $editorId }}')">{!! $initialVisualHtml !!}</div>
+    onkeyup="bvRteSaveSelection('{{ $editorId }}'); bvRteUpdateState('{{ $editorId }}')"
+    onmouseup="bvRteSaveSelection('{{ $editorId }}'); bvRteUpdateState('{{ $editorId }}')"
+    onblur="bvRteSaveSelection('{{ $editorId }}'); bvRteSync('{{ $editorId }}')"
+    onpaste="bvRteHandlePaste(event, '{{ $editorId }}')"
+    ondrop="bvRteHandleDrop(event, '{{ $editorId }}')">{!! $initialVisualHtml !!}</div>
 
   <textarea
     id="{{ $editorId }}_textarea"
@@ -147,6 +185,32 @@
 
 @once
 <script>
+  window.bvRteSavedRanges = window.bvRteSavedRanges || {};
+  window.bvRteUploadUrl = '{{ route('admin.manuscript.upload_image', [], false) }}';
+  window.bvRteCsrfToken = '{{ csrf_token() }}';
+
+  function bvRteSaveSelection(editorId) {
+    const surface = document.getElementById(editorId + '_surface');
+    const sel = window.getSelection();
+    if (!surface || !sel || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+    if (surface.contains(range.commonAncestorContainer)) {
+      window.bvRteSavedRanges[editorId] = range.cloneRange();
+    }
+  }
+
+  function bvRteRestoreSelection(editorId) {
+    const surface = document.getElementById(editorId + '_surface');
+    if (!surface) return;
+    surface.focus();
+    const saved = window.bvRteSavedRanges[editorId];
+    if (saved && surface.contains(saved.commonAncestorContainer)) {
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(saved);
+    }
+  }
+
   function bvRteCommand(editorId, cmd) {
     const surface = document.getElementById(editorId + '_surface');
     if (!surface) return;
@@ -156,8 +220,88 @@
       document.execCommand('styleWithCSS', false, true);
     } catch (e) {}
     document.execCommand(cmd, false, null);
+    bvRteSaveSelection(editorId);
     bvRteSync(editorId);
     bvRteUpdateState(editorId);
+  }
+
+  function bvRteTriggerImageUpload(editorId) {
+    bvRteSaveSelection(editorId);
+    const input = document.getElementById(editorId + '_image_input');
+    if (input) input.click();
+  }
+
+  function bvRteHandleImageInput(editorId, input) {
+    if (!input || !input.files || !input.files[0]) return;
+    bvRteUploadImageFile(editorId, input.files[0]);
+    input.value = '';
+  }
+
+  function bvRteHandlePaste(e, editorId) {
+    const items = (e.clipboardData && e.clipboardData.items) ? e.clipboardData.items : [];
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type && items[i].type.indexOf('image/') === 0) {
+        const file = items[i].getAsFile();
+        if (file) {
+          e.preventDefault();
+          bvRteUploadImageFile(editorId, file);
+          return;
+        }
+      }
+    }
+  }
+
+  function bvRteHandleDrop(e, editorId) {
+    const files = (e.dataTransfer && e.dataTransfer.files) ? e.dataTransfer.files : [];
+    if (files.length > 0 && files[0].type && files[0].type.indexOf('image/') === 0) {
+      e.preventDefault();
+      bvRteUploadImageFile(editorId, files[0]);
+    }
+  }
+
+  function bvRteUploadImageFile(editorId, file) {
+    const statusEl = document.getElementById(editorId + '_status');
+    const surface = document.getElementById(editorId + '_surface');
+    if (!surface) return;
+
+    if (statusEl) statusEl.style.display = 'inline-flex';
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    fetch(window.bvRteUploadUrl, {
+      method: 'POST',
+      headers: {
+        'X-CSRF-TOKEN': window.bvRteCsrfToken,
+        'Accept': 'application/json'
+      },
+      body: formData
+    })
+    .then(async function(res) {
+      const data = await res.json().catch(function() { return {}; });
+      if (!res.ok || !data.url) {
+        throw new Error(data.message || 'Gagal mengunggah gambar (maksimal 5MB, format JPG/PNG/WEBP/GIF).');
+      }
+      return data.url;
+    })
+    .then(function(url) {
+      bvRteRestoreSelection(editorId);
+      const html = '<p style="text-align: center;"><img src="' + url + '" alt="Ilustrasi E-Book"></p><p><br></p>';
+      let inserted = false;
+      try {
+        inserted = document.execCommand('insertHTML', false, html);
+      } catch (e) {}
+      if (!inserted) {
+        surface.insertAdjacentHTML('beforeend', html);
+      }
+      bvRteSync(editorId);
+    })
+    .catch(function(err) {
+      alert(err.message || 'Gagal mengunggah gambar ke naskah.');
+    })
+    .finally(function() {
+      if (statusEl) statusEl.style.display = 'none';
+    });
   }
 
   function bvRteSync(editorId) {
@@ -167,7 +311,7 @@
 
     const textOnly = (surface.textContent || '').trim();
     const htmlVal = surface.innerHTML.trim();
-    if (textOnly === '' && !htmlVal.includes('<br') && !htmlVal.includes('<hr')) {
+    if (textOnly === '' && !htmlVal.includes('<br') && !htmlVal.includes('<hr') && !htmlVal.includes('<img')) {
       textarea.value = '';
     } else {
       textarea.value = htmlVal;

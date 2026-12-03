@@ -1262,4 +1262,24 @@ class AdminController extends Controller
 
         return back()->with('success', "Part e-book \"{$title}\" berhasil dihapus.");
     }
+
+    public function uploadManuscriptImage(Request $request)
+    {
+        $request->validate([
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
+        ]);
+
+        $file = $request->file('image');
+        $targetDir = public_path('images');
+        if (!is_dir($targetDir)) {
+            @mkdir($targetDir, 0755, true);
+        }
+
+        $filename = 'manuscript_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+        $file->move($targetDir, $filename);
+
+        return response()->json([
+            'url' => '/images/' . $filename,
+        ]);
+    }
 }

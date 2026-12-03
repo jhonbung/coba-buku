@@ -420,6 +420,23 @@
       text-justify: auto;
     }
 
+    .reader-body img {
+      max-width: 100%;
+      height: auto;
+      max-height: 540px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      margin: 10px 0;
+      display: inline-block;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    .reader-body p:has(img) {
+      text-indent: 0;
+    }
+
     /* Novel Indent Mode */
     .reader-body.indent-paragraphs p {
       text-indent: 1.8em;
