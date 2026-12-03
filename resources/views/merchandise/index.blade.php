@@ -3,18 +3,21 @@
 @section('title', 'Koleksi Merchandise Resmi — BIANCA VEANA')
 
 @section('content')
-<div style="background: linear-gradient(135deg, #172B49 0%, #203A5E 100%); color: var(--ivory); padding: 50px 0; border-bottom: 2px solid var(--champagne-gold);">
-  <div class="container text-center" style="text-align: center;">
+<div class="bv-page-banner">
+  @include('partials.royal_ornament', ['variant' => 'card'])
+  <div class="container text-center" style="text-align: center; position: relative; z-index: 2;">
     <span class="hero-subtitle" style="justify-content: center;"><i class="fa-solid fa-gem"></i> EXCLUSIVE MERCHANDISE</span>
-    <h1 class="page-banner-title">MERCHANDISE BIANCA VEANA</h1>
-    <p style="color: #BAC7D7; max-width: 650px; margin: 0 auto;">
+    <h1 class="page-banner-title">MERCHANDISE BIANCA VEANA @include('partials.royal_ornament', ['variant' => 'flourish'])</h1>
+    <p style="max-width: 650px; margin: 0 auto;">
       Aksesoris dan cinderamata eksklusif terinspirasi dari dunia The Seven Notonegoro Series: Mantra, Hierarchy, dan Fate.
     </p>
   </div>
 </div>
 
-<div class="container" style="padding: 60px 24px;">
-  <div class="merchandise-grid">
+<div class="container" style="padding: 50px 24px;">
+  <div class="novel-group-container">
+    @include('partials.royal_ornament', ['variant' => 'card'])
+    <div class="merchandise-grid">
     @foreach($merchandise as $item)
       <div class="product-card" style="background: var(--white);">
         <div class="card-image-wrap" style="aspect-ratio: 1/1;">
@@ -49,6 +52,7 @@
         </div>
       </div>
     @endforeach
+    </div>
   </div>
 </div>
 @endsection

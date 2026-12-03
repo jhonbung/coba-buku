@@ -1,29 +1,34 @@
 /* ==========================================================================
    BIANCA VEANA BOOKSTORE - MASTER LUXURY STYLESHEET
    Palette:
-   Ivory: #F4EBDD | White: #FFFFFF | Ocean Navy: #172B49
-   Royal Blue: #294B78 | Champagne Gold: #C6A16B | Soft Beige: #E7D8C2
+   Dusty Blush: #F8EAE7 | Warm Ivory: #FFF8F0 | Muted Rose: #E9D3D2
+   Champagne Gold: #D8B77E | Ocean Navy: #172B49
    ========================================================================== */
 
 :root {
-  --ivory: #F4EBDD;
+  --dusty-blush: #F8EAE7;
+  --warm-ivory: #FFF8F0;
+  --muted-rose: #E9D3D2;
+  --ivory: #FFF8F0;
   --white: #FFFFFF;
   --ocean-navy: #172B49;
   --ocean-navy-deep: #0D1B2E;
   --royal-blue: #294B78;
-  --champagne-gold: #C6A16B;
+  --champagne-gold: #D8B77E;
+  --gold-accent: #C6A16B;
+  --gold-text: #B48746;
   --gold-light: #DFBA7D;
-  --gold-pale: #F5E8D3;
-  --soft-beige: #E7D8C2;
-  --beige-light: #FAF6F0;
+  --gold-pale: #FBF1E4;
+  --soft-beige: #D8B77E;
+  --beige-light: #F8EAE7;
   --text-dark: #1E232A;
   --text-muted: #5A6578;
   --font-serif: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
-  --shadow-sm: 0 2px 8px rgba(23, 43, 73, 0.06);
-  --shadow-md: 0 6px 24px rgba(23, 43, 73, 0.1);
-  --shadow-lg: 0 16px 40px rgba(23, 43, 73, 0.16);
-  --shadow-gold: 0 8px 24px rgba(198, 161, 107, 0.28);
+  --shadow-sm: 0 3px 10px rgba(176, 130, 120, 0.08);
+  --shadow-md: 0 10px 28px rgba(176, 130, 120, 0.14);
+  --shadow-lg: 0 18px 44px rgba(23, 43, 73, 0.16);
+  --shadow-gold: 0 8px 24px rgba(216, 183, 126, 0.34);
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 16px;
@@ -58,17 +63,20 @@ button, a, [role="button"], .tappable {
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--beige-light);
+  background-color: var(--dusty-blush);
   color: var(--text-dark);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   width: 100%;
+  position: relative;
 }
 
 main {
   display: block;
   overflow-x: clip;
   width: 100%;
+  position: relative;
+  z-index: 2;
 }
 
 h1, h2, h3, h4, h5, h6, .font-serif {
@@ -136,9 +144,9 @@ img {
    HEADER & NAVBAR
    ========================================================================== */
 .site-header {
-  background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 248, 240, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   position: -webkit-sticky;
   position: sticky;
   top: 0;
@@ -146,8 +154,8 @@ img {
   right: 0;
   width: 100%;
   z-index: 1000;
-  border-bottom: 1px solid var(--soft-beige);
-  box-shadow: var(--shadow-sm);
+  border-bottom: 1.5px solid rgba(216, 183, 126, 0.72);
+  box-shadow: 0 4px 20px rgba(185, 136, 125, 0.1);
   transition: var(--transition);
 }
 
@@ -2864,6 +2872,359 @@ img {
   }
 }
 
+/* ==========================================================================
+   ROYAL LIVING THEME: DUSTY BLUSH, WARM IVORY, MUTED ROSE & CHAMPAGNE GOLD
+   ========================================================================== */
+
+/* 1. Fullscreen Ambient Flowing Silk & Floating Rose Petals Backdrop */
+.bv-living-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  background: linear-gradient(155deg, #F8EAE7 0%, #FDF4F1 42%, #F4E0DF 75%, #F8EAE7 100%);
+}
+
+.bv-silk-ambient {
+  position: absolute;
+  inset: -15%;
+  background:
+    radial-gradient(ellipse 55% 42% at 15% 20%, rgba(233, 211, 210, 0.65) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 45% at 85% 32%, rgba(255, 248, 240, 0.85) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 45% at 65% 80%, rgba(233, 211, 210, 0.68) 0%, transparent 72%),
+    radial-gradient(ellipse 40% 35% at 12% 84%, rgba(216, 183, 126, 0.14) 0%, transparent 70%);
+  animation: bvAmbientPulse 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.bv-silk-waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.9;
+}
+
+.bv-silk-ribbon-a {
+  animation: bvSilkFloatA 18s ease-in-out infinite alternate;
+  transform-origin: center center;
+}
+
+.bv-silk-ribbon-b {
+  animation: bvSilkFloatB 22s ease-in-out infinite alternate;
+  transform-origin: center center;
+}
+
+@keyframes bvAmbientPulse {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.05) translate3d(1.5%, -1.5%, 0); }
+}
+
+@keyframes bvSilkFloatA {
+  0% { transform: translate3d(0, 0, 0) scaleY(1); }
+  100% { transform: translate3d(0, 18px, 0) scaleY(1.04); }
+}
+
+@keyframes bvSilkFloatB {
+  0% { transform: translate3d(0, 0, 0) scaleY(1); }
+  100% { transform: translate3d(0, -16px, 0) scaleY(1.05); }
+}
+
+.bv-floating-petal {
+  position: absolute;
+  filter: drop-shadow(0 4px 8px rgba(105, 16, 30, 0.18));
+  opacity: 0.72;
+  will-change: transform;
+}
+
+.bv-petal-anim-a {
+  animation: bvPetalDriftA 18s ease-in-out infinite;
+}
+
+.bv-petal-anim-b {
+  animation: bvPetalDriftB 20s ease-in-out infinite;
+}
+
+@keyframes bvPetalDriftA {
+  0%   { transform: translate3d(0, -10px, 0) rotate(var(--petal-rot, 0deg)); opacity: 0.55; }
+  35%  { transform: translate3d(18px, 24px, 0) rotate(calc(var(--petal-rot, 0deg) + 18deg)); opacity: 0.85; }
+  70%  { transform: translate3d(-12px, 52px, 0) rotate(calc(var(--petal-rot, 0deg) - 12deg)); opacity: 0.72; }
+  100% { transform: translate3d(0, -10px, 0) rotate(var(--petal-rot, 0deg)); opacity: 0.55; }
+}
+
+@keyframes bvPetalDriftB {
+  0%   { transform: translate3d(0, 12px, 0) rotate(var(--petal-rot, 0deg)); opacity: 0.6; }
+  40%  { transform: translate3d(-20px, -18px, 0) rotate(calc(var(--petal-rot, 0deg) - 22deg)); opacity: 0.88; }
+  75%  { transform: translate3d(14px, -42px, 0) rotate(calc(var(--petal-rot, 0deg) + 15deg)); opacity: 0.68; }
+  100% { transform: translate3d(0, 12px, 0) rotate(var(--petal-rot, 0deg)); opacity: 0.6; }
+}
+
+/* 2. Decorative Panel Ornaments (Classical Palace Silhouette + Crimson Rose Corner) */
+.novel-group-container,
+.bv-royal-panel {
+  background: linear-gradient(145deg, #FFF8F0 0%, #FDF2EB 58%, #F4E1DF 100%) !important;
+  border: 1.5px solid #D8B77E !important;
+  border-radius: 14px !important;
+  box-shadow: 0 12px 34px rgba(176, 122, 120, 0.14), 0 3px 12px rgba(216, 183, 126, 0.18) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.bv-royal-panel-dark {
+  background: linear-gradient(135deg, #172B49 0%, #1F3559 60%, #263452 100%) !important;
+  border: 1.5px solid #D8B77E !important;
+  box-shadow: 0 16px 40px rgba(13, 27, 46, 0.28), 0 0 24px rgba(216, 183, 126, 0.18) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.novel-group-container > *:not(.bv-card-ornaments),
+.bv-royal-panel > *:not(.bv-card-ornaments),
+.bv-royal-panel-dark > *:not(.bv-card-ornaments) {
+  position: relative;
+  z-index: 2;
+}
+
+.bv-card-ornaments {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.bv-palace-silhouette {
+  position: absolute;
+  right: 8%;
+  bottom: -4px;
+  width: 340px;
+  max-width: 55%;
+  height: auto;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.bv-corner-roses {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 205px;
+  height: auto;
+  pointer-events: none;
+}
+
+.bv-gold-foliage {
+  transform-origin: 185px 125px;
+  animation: bvFoliageSway 7s ease-in-out infinite alternate;
+}
+
+@keyframes bvFoliageSway {
+  0%   { transform: rotate(0deg) scale(1); }
+  100% { transform: rotate(-2.2deg) scale(1.015); }
+}
+
+.bv-card-petal-1 {
+  position: absolute;
+  right: 295px;
+  bottom: 48px;
+  width: 18px;
+  height: 18px;
+  animation: bvCardPetalBob 6s ease-in-out infinite;
+}
+
+.bv-card-petal-2 {
+  position: absolute;
+  right: 255px;
+  bottom: 22px;
+  width: 14px;
+  height: 14px;
+  animation: bvCardPetalBob 7.5s ease-in-out infinite reverse;
+}
+
+@keyframes bvCardPetalBob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(16deg); }
+}
+
+.bv-heading-flourish {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-left: 10px;
+  opacity: 0.92;
+}
+
+/* 3. Warm Ivory Product Cards, Muted Rose Accents & Living Hover Depth */
+.product-card {
+  background: var(--warm-ivory) !important;
+  border: 1.5px solid rgba(216, 183, 126, 0.78) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 20px rgba(176, 130, 120, 0.1), 0 2px 6px rgba(216, 183, 126, 0.14);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-card:hover {
+    transform: translateY(-7px);
+    border-color: #D8B77E !important;
+    box-shadow: 0 18px 36px rgba(165, 110, 115, 0.18), 0 0 0 1px rgba(216, 183, 126, 0.6) !important;
+  }
+}
+
+.btn-card-primary {
+  background: linear-gradient(135deg, #172B49 0%, #1F3960 100%);
+  color: #FFF8F0;
+  border: 1px solid #172B49;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-card-primary:hover {
+  background: linear-gradient(135deg, #D8B77E 0%, #C39B5B 100%);
+  border-color: #D8B77E;
+  color: #0D1B2E;
+  box-shadow: 0 6px 16px rgba(216, 183, 126, 0.38);
+}
+
+.btn-wishlist {
+  background: #FFF8F0 !important;
+  border: 1.5px solid #D8B77E !important;
+  color: #172B49 !important;
+}
+
+.btn-wishlist:hover {
+  background: #F8EAE7 !important;
+  border-color: #B4233C !important;
+  color: #9A1228 !important;
+}
+
+.btn-gold {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #E8CA8E 0%, #D8B77E 52%, #B68C4D 100%);
+  border-color: #D8B77E;
+}
+
+.btn-gold::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.65s var(--ease-out-strong);
+  pointer-events: none;
+}
+
+.btn-gold:hover::after {
+  left: 140%;
+}
+
+/* 4. Harmonized Public Sections & Storefront Panels */
+.benefit-bar {
+  background: linear-gradient(90deg, rgba(255, 248, 240, 0.94) 0%, rgba(233, 211, 210, 0.55) 50%, rgba(255, 248, 240, 0.94) 100%);
+  border-bottom: 1.5px solid #D8B77E;
+  backdrop-filter: blur(8px);
+}
+
+.benefit-icon {
+  background: linear-gradient(135deg, #172B49, #243F66);
+  border: 1.5px solid #D8B77E;
+  color: #E8CA8E;
+  box-shadow: 0 4px 14px rgba(23, 43, 73, 0.16);
+}
+
+.quotes-section {
+  background: linear-gradient(180deg, rgba(233, 211, 210, 0.45) 0%, rgba(248, 234, 231, 0.7) 100%);
+  border-top: 1.5px solid rgba(216, 183, 126, 0.65);
+  border-bottom: 1.5px solid rgba(216, 183, 126, 0.65);
+}
+
+.quote-slide {
+  background: linear-gradient(145deg, #FFF8F0 0%, #FAF0EA 100%);
+  border: 1.5px solid #D8B77E;
+  box-shadow: 0 12px 32px rgba(176, 122, 120, 0.14);
+}
+
+.section-divider {
+  background: #D8B77E;
+}
+
+.section-divider::before {
+  background: var(--dusty-blush);
+  color: #C29656;
+}
+
+.ebook-part-card,
+.series-progression-shelf,
+.checkout-form-card,
+.checkout-summary-box,
+.cart-summary-box,
+.modal-dialog {
+  background: var(--warm-ivory) !important;
+  border-color: #D8B77E !important;
+}
+
+.bv-page-banner {
+  background: linear-gradient(135deg, #FFF8F0 0%, #F7E8E4 55%, #E9D3D2 100%);
+  border-bottom: 1.5px solid #D8B77E;
+  color: var(--ocean-navy);
+  padding: 52px 0;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 26px rgba(176, 122, 120, 0.1);
+}
+
+.bv-page-banner .page-banner-title {
+  color: var(--ocean-navy);
+}
+
+.bv-page-banner .hero-subtitle {
+  color: var(--gold-text);
+}
+
+.bv-page-banner p {
+  color: var(--text-muted) !important;
+}
+
+.site-footer {
+  position: relative;
+  z-index: 2;
+  border-top: 3px solid #D8B77E;
+}
+
+/* 5. Scroll-Reveal Living Motion */
+.bv-scroll-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s var(--ease-out-strong), transform 0.6s var(--ease-out-strong);
+}
+
+.bv-scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+  .bv-corner-roses {
+    width: 128px;
+    opacity: 0.82;
+  }
+  .bv-palace-silhouette {
+    width: 210px;
+    right: 2%;
+  }
+  .bv-card-petal-1,
+  .bv-card-petal-2 {
+    display: none;
+  }
+  .bv-heading-flourish {
+    display: none;
+  }
+}
+
 /* Accessibility: respect user preferences for reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
@@ -2875,5 +3236,9 @@ img {
   .hero-slide-bg {
     transform: none !important;
     transition: none !important;
+  }
+  .bv-scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

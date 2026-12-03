@@ -412,20 +412,21 @@
 
   <!-- Chronological Series Progression Shelf (The Seven Notonegoro Series or other multi-book series) -->
   @if(isset($seriesSiblings) && $seriesSiblings->count() > 0)
-    <div class="series-progression-shelf">
+    <div class="series-progression-shelf bv-royal-panel">
+      @include('partials.royal_ornament', ['variant' => 'card'])
       <div class="series-shelf-header">
         <div>
           <span style="background: linear-gradient(135deg, #172B49, #203A5E); color: var(--champagne-gold); padding: 4px 12px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px;">
             <img src="{{ asset('images/logo.png') }}" alt="BV" style="height: 14px; width: auto; object-fit: contain; vertical-align: middle;"> URUTAN LENGKAP SERIAL NOTONEGORO
           </span>
           <h3 class="series-shelf-title">
-            The Seven Notonegoro Series (Kronologis Jilid 1 – 4)
+            The Seven Notonegoro Series (Kronologis Jilid 1 – 4) @include('partials.royal_ornament', ['variant' => 'flourish'])
           </h3>
           <p class="series-shelf-desc">
             Kisah silsilah tujuh keturunan Notonegoro dapat Anda baca dan koleksi secara berurutan. Klik jilid di bawah untuk melihat atau langsung beli buku dalam seri ini:
           </p>
         </div>
-        <a href="{{ route('novels.index', ['category' => 'notonegoro']) }}" class="btn btn-outline-gold series-shelf-btn">
+        <a href="{{ route('novels.index', ['category' => 'notonegoro']) }}" class="btn btn-outline-gold series-shelf-btn" style="color: var(--ocean-navy);">
           <i class="fa-solid fa-layer-group"></i> Katalog Seri Lengkap
         </a>
       </div>

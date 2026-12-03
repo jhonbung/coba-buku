@@ -3,11 +3,12 @@
 @section('title', 'Katalog Novel Cetak Fisik — BIANCA VEANA')
 
 @section('content')
-<div style="background: radial-gradient(circle at 50% 50%, #1c365d 0%, #172B49 100%); color: var(--ivory); padding: 54px 0; border-bottom: 2px solid var(--champagne-gold);">
-  <div class="container text-center" style="text-align: center;">
+<div class="bv-page-banner">
+  @include('partials.royal_ornament', ['variant' => 'card'])
+  <div class="container text-center" style="text-align: center; position: relative; z-index: 2;">
     <span class="hero-subtitle" style="justify-content: center;"><i class="fa-solid fa-book"></i> OFFICIAL PHYSICAL NOVELS CATALOG</span>
-    <h1 class="page-banner-title">KATALOG NOVEL CETAK FISIK</h1>
-    <p style="color: #BAC7D7; max-width: 650px; margin: 0 auto; line-height: 1.8;">
+    <h1 class="page-banner-title">KATALOG NOVEL CETAK FISIK @include('partials.royal_ornament', ['variant' => 'flourish'])</h1>
+    <p style="max-width: 650px; margin: 0 auto; line-height: 1.8;">
       Jelajahi seluruh karya novel cetak fisik eksklusif Bianca Veana berdasarkan <strong>Seri & Semesta Cerita</strong>. Dikemas premium dengan kualitas cetak resmi dan bertandatangan asli penulis.
     </p>
   </div>
@@ -15,7 +16,7 @@
 
 <div class="container" style="padding: 50px 24px;">
   <!-- Filter & Search Toolbar -->
-  <div style="background: var(--white); padding: 22px 28px; border-radius: var(--radius-md); border: 1px solid var(--soft-beige); margin-bottom: 40px; box-shadow: var(--shadow-sm);">
+  <div class="bv-royal-panel" style="padding: 22px 28px; margin-bottom: 40px;">
     
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--soft-beige);">
       <!-- Series Group Tabs -->
@@ -83,14 +84,15 @@
 
     <!-- GROUP 1: THE SEVEN NOTONEGORO SERIES -->
     @if(isset($notonegoroNovels) && $notonegoroNovels->count() > 0)
-      <div class="novel-group-container" style="background: var(--white); border-radius: var(--radius-md); border: 1px solid var(--champagne-gold); padding: 36px 32px; margin-bottom: 50px; box-shadow: var(--shadow-sm); position: relative;">
+      <div class="novel-group-container">
+        @include('partials.royal_ornament', ['variant' => 'card'])
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
           <div>
             <span style="background: linear-gradient(135deg, #172B49, #203A5E); color: var(--champagne-gold); padding: 4px 12px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px;">
               <img src="{{ asset('images/logo.png') }}" alt="BV" style="height: 15px; width: auto; object-fit: contain; vertical-align: middle;"> SERIAL UTAMA TRAH NOTONEGORO (KRONOLOGIS SERI 1 – 7)
             </span>
-            <h2 style="font-family: var(--font-serif); font-size: 2.1rem; color: var(--ocean-navy); margin: 10px 0 6px;">
-              The Seven Notonegoro Series
+            <h2 style="font-family: var(--font-serif); font-size: 2.1rem; color: var(--ocean-navy); margin: 10px 0 6px; display: flex; align-items: center; flex-wrap: wrap;">
+              The Seven Notonegoro Series @include('partials.royal_ornament', ['variant' => 'flourish'])
             </h2>
             <p style="color: var(--text-muted); font-size: 0.92rem; margin: 0; max-width: 720px; line-height: 1.6;">
               Kisah kemegahan dinasti, intrik kekuasaan, dan pengorbanan cinta sejati tujuh keturunan trah Notonegoro. Tersedia dalam edisi buku cetak fisik resmi ber-ISBN.
@@ -185,14 +187,15 @@
 
     <!-- GROUP 2: STANDALONE NOVELS -->
     @if(isset($standaloneNovels) && $standaloneNovels->count() > 0)
-      <div class="novel-group-container" style="background: var(--white); border-radius: var(--radius-md); border: 1px solid var(--soft-beige); padding: 36px 32px; margin-bottom: 50px; box-shadow: var(--shadow-sm); position: relative;">
+      <div class="novel-group-container">
+        @include('partials.royal_ornament', ['variant' => 'card'])
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
           <div>
-            <span style="background: #F1F5F9; color: #334155; padding: 4px 12px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px;">
+            <span style="background: rgba(233, 211, 210, 0.55); color: var(--ocean-navy); padding: 5px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(216, 183, 126, 0.45);">
               <i class="fa-solid fa-bookmark" style="color: var(--champagne-gold);"></i> KARYA MANDIRI / CERITA TUNGGAL
             </span>
-            <h2 style="font-family: var(--font-serif); font-size: 2.1rem; color: var(--ocean-navy); margin: 10px 0 6px;">
-              Standalone Novels
+            <h2 style="font-family: var(--font-serif); font-size: 2.1rem; color: var(--ocean-navy); margin: 10px 0 6px; display: flex; align-items: center; flex-wrap: wrap;">
+              Standalone Novels @include('partials.royal_ornament', ['variant' => 'flourish'])
             </h2>
             <p style="color: var(--text-muted); font-size: 0.92rem; margin: 0; max-width: 720px; line-height: 1.6;">
               Karya novel yang berdiri sendiri dan dapat dinikmati secara utuh tanpa terikat dengan rangkaian seri Notonegoro.
@@ -268,14 +271,15 @@
 
     <!-- GROUP 3: LIMITED EDITION BOXSETS -->
     @if(isset($limitedNovels) && $limitedNovels->count() > 0)
-      <div class="novel-group-container" style="background: linear-gradient(135deg, #172B49 0%, #203A5E 100%); color: var(--ivory); border-radius: var(--radius-md); border: 2px solid var(--champagne-gold); padding: 36px 32px; box-shadow: var(--shadow-md); position: relative;">
+      <div class="novel-group-container bv-royal-panel-dark" style="color: var(--ivory); padding: 36px 32px;">
+        @include('partials.royal_ornament', ['variant' => 'card', 'dark' => true])
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
           <div>
             <span style="background: var(--champagne-gold); color: #0F172A; padding: 4px 12px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px;">
               <i class="fa-solid fa-gem"></i> EDISI KOLEKTOR TERBATAS (LUXURY BOXSET)
             </span>
-            <h2 style="font-family: var(--font-serif); font-size: 2.1rem; color: var(--ivory); margin: 10px 0 6px;">
-              Royal Collector's Editions & Hardcover Boxsets
+            <h2 style="font-family: var(--font-serif); font-size: 2.1rem; color: var(--ivory); margin: 10px 0 6px; display: flex; align-items: center; flex-wrap: wrap;">
+              Royal Collector's Editions & Hardcover Boxsets @include('partials.royal_ornament', ['variant' => 'flourish', 'dark' => true])
             </h2>
             <p style="color: #BAC7D7; font-size: 0.92rem; margin: 0; max-width: 720px; line-height: 1.6;">
               Dicetak dengan sampul beludru hardcover, tepian emas (gilded edges), bertandatangan asli penulis, dan disertai sertifikat keaslian bernomor seri.

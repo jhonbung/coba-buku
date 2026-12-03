@@ -3,19 +3,22 @@
 @section('title', 'Paket Bundle Spesial — BIANCA VEANA')
 
 @section('content')
-<div style="background: linear-gradient(135deg, #172B49 0%, #203A5E 100%); color: var(--ivory); padding: 50px 0; border-bottom: 2px solid var(--champagne-gold);">
-  <div class="container text-center" style="text-align: center;">
+<div class="bv-page-banner">
+  @include('partials.royal_ornament', ['variant' => 'card'])
+  <div class="container text-center" style="text-align: center; position: relative; z-index: 2;">
     <span class="hero-subtitle" style="justify-content: center;"><i class="fa-solid fa-boxes-packing"></i> CURATED COLLECTOR PACKAGES</span>
-    <h1 class="page-banner-title">PAKET BUNDLE BIANCA VEANA</h1>
-    <p style="color: #BAC7D7; max-width: 680px; margin: 0 auto;">
+    <h1 class="page-banner-title">PAKET BUNDLE BIANCA VEANA @include('partials.royal_ornament', ['variant' => 'flourish'])</h1>
+    <p style="max-width: 680px; margin: 0 auto;">
       Kombinasi lengkap novel cetak, e-book digital, dan merchandise eksklusif dalam satu paket hemat resmi The Seven Notonegoro & Bianca Veana Universe.
     </p>
   </div>
 </div>
 
-<div class="container" style="padding: 60px 24px;">
+<div class="container" style="padding: 50px 24px;">
   @if($bundles->count() > 0)
-    <div class="merchandise-grid">
+    <div class="novel-group-container">
+      @include('partials.royal_ornament', ['variant' => 'card'])
+      <div class="merchandise-grid">
       @foreach($bundles as $bundle)
         @php
           $normalTotal = $bundle->bundle_normal_total;
@@ -111,9 +114,11 @@
           </div>
         </div>
       @endforeach
+      </div>
     </div>
   @else
-    <div style="background: var(--white); border: 1.5px solid var(--soft-beige); border-radius: var(--radius-md); padding: 60px 24px; text-align: center; max-width: 620px; margin: 0 auto;">
+    <div class="bv-royal-panel" style="padding: 60px 24px; text-align: center; max-width: 620px; margin: 0 auto;">
+      @include('partials.royal_ornament', ['variant' => 'card'])
       <div style="width: 68px; height: 68px; border-radius: 50%; background: var(--ivory); color: var(--champagne-gold); display: inline-flex; align-items: center; justify-content: center; font-size: 1.9rem; margin-bottom: 16px; border: 1px solid var(--soft-beige);">
         <i class="fa-solid fa-boxes-packing"></i>
       </div>

@@ -3,10 +3,11 @@
 @section('title', 'Keranjang Belanja — BIANCA VEANA')
 
 @section('content')
-<div style="background: var(--ocean-navy); color: var(--ivory); padding: 40px 0; border-bottom: 2px solid var(--champagne-gold);">
-  <div class="container text-center" style="text-align: center;">
-    <h1 class="page-banner-title" style="margin: 0;">KERANJANG BELANJA ANDA</h1>
-    <p style="color: #BAC7D7; margin-top: 8px;">Periksa kembali koleksi buku dan merchandise sebelum melanjutkan ke pembayaran.</p>
+<div class="bv-page-banner" style="padding: 40px 0;">
+  @include('partials.royal_ornament', ['variant' => 'card'])
+  <div class="container text-center" style="text-align: center; position: relative; z-index: 2;">
+    <h1 class="page-banner-title" style="margin: 0;">KERANJANG BELANJA ANDA @include('partials.royal_ornament', ['variant' => 'flourish'])</h1>
+    <p style="margin-top: 8px;">Periksa kembali koleksi buku dan merchandise sebelum melanjutkan ke pembayaran.</p>
   </div>
 </div>
 
@@ -14,7 +15,7 @@
   @if(!empty($cart) && count($cart) > 0)
     <div class="cart-grid-layout">
       <!-- Left: Items Container (Desktop Table + Mobile Cards) -->
-      <div style="background: var(--white); border-radius: var(--radius-md); border: 1px solid var(--soft-beige); box-shadow: var(--shadow-sm); overflow: hidden; min-width: 0;">
+      <div class="bv-royal-panel" style="min-width: 0;">
         
         <!-- 1. DESKTOP VIEW: Table (Hidden on Mobile <= 768px) -->
         <div class="cart-desktop-table cart-table-wrapper" style="width: 100%; min-width: 0;">

@@ -859,7 +859,7 @@
   @stack('styles')
 </head>
 <body>
-
+  @include('partials.royal_ornament', ['variant' => 'backdrop'])
 
   <!-- SITE HEADER & NAVIGATION -->
   <header class="site-header">
@@ -1274,6 +1274,32 @@
       const scrollAmount = card ? (card.offsetWidth + 20) : 285;
       track.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
     }
+
+    // Scroll-Reveal Entrance Animation (makes sections glide alive gently on scroll)
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!('IntersectionObserver' in window)) return;
+
+      const targets = document.querySelectorAll('.novel-group-container, .bv-royal-panel, .category-banner, .quote-slide, .benefit-item, .series-progression-shelf');
+      const viewH = window.innerHeight || document.documentElement.clientHeight;
+
+      const observer = new IntersectionObserver(function(entries, obs) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+      targets.forEach(function(el) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top > viewH * 0.96) {
+          el.classList.add('bv-scroll-reveal');
+          observer.observe(el);
+        }
+      });
+    });
   </script>
   <!-- FLOATING LIVE CHAT CUSTOMER SUPPORT -->
   @include('partials.chat_widget')

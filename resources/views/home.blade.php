@@ -226,16 +226,18 @@
      ========================================================================== -->
 <section class="section" id="notonegoro-series">
   <div class="container">
-    <div class="section-header">
-      <span class="section-tag">THE MASTERPIECE CHRONICLES</span>
-      <h2 class="section-title">THE SEVEN NOTONEGORO SERIES</h2>
-      <p class="section-subtitle">
-        Silsilah kemegahan, kehormatan, dan cinta sejati tujuh keturunan trah Notonegoro.
-      </p>
-      <div class="section-divider"></div>
-    </div>
+    <div class="novel-group-container" style="padding: 40px 32px;">
+      @include('partials.royal_ornament', ['variant' => 'card'])
+      <div class="section-header" style="margin-bottom: 34px;">
+        <span class="section-tag">THE MASTERPIECE CHRONICLES</span>
+        <h2 class="section-title">THE SEVEN NOTONEGORO SERIES @include('partials.royal_ornament', ['variant' => 'flourish'])</h2>
+        <p class="section-subtitle">
+          Silsilah kemegahan, kehormatan, dan cinta sejati tujuh keturunan trah Notonegoro.
+        </p>
+        <div class="section-divider"></div>
+      </div>
 
-    <div class="novel-slider-container">
+      <div class="novel-slider-container">
       <button type="button" class="slider-arrow-btn prev" onclick="slideNovelTrack('track-home-notonegoro', -1)" aria-label="Geser ke kiri" title="Buku Sebelumnya">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
@@ -299,6 +301,7 @@
       <button type="button" class="slider-arrow-btn next" onclick="slideNovelTrack('track-home-notonegoro', 1)" aria-label="Geser ke kanan" title="Buku Berikutnya">
         <i class="fa-solid fa-chevron-right"></i>
       </button>
+    </div>
     </div>
   </div>
 </section>
@@ -382,8 +385,9 @@
      STANDALONE NOVEL HIGHLIGHT (Beauty in Madness)
      ========================================================================== -->
 @if($standaloneNovel)
-<section class="standalone-section">
-  <div class="container standalone-grid">
+<section class="standalone-section" style="overflow: hidden;">
+  @include('partials.royal_ornament', ['variant' => 'card', 'dark' => true])
+  <div class="container standalone-grid" style="position: relative; z-index: 2;">
     <div class="standalone-card-img">
       <img src="{{ asset($standaloneNovel->cover_image) }}" alt="{{ $standaloneNovel->title }}">
     </div>
@@ -481,7 +485,8 @@
 
     <div class="quotes-carousel-wrapper">
       @foreach($quotes as $index => $q)
-        <div class="quote-slide {{ $index === 0 ? 'active' : '' }}" data-slide="{{ $index }}">
+        <div class="quote-slide bv-royal-panel {{ $index === 0 ? 'active' : '' }}" data-slide="{{ $index }}" style="padding: 44px 40px;">
+          @include('partials.royal_ornament', ['variant' => 'card'])
           <div class="quote-mark">“</div>
           <p class="quote-text">
             {{ $q->quote }}
@@ -503,18 +508,20 @@
 <!-- ==========================================================================
      NEW ARRIVALS / PRE-ORDER HIGHLIGHT
      ========================================================================== -->
-<section class="section" style="background: #FFFFFF;">
+<section class="section">
   <div class="container">
-    <div class="section-header">
-      <span class="section-tag">EXCLUSIVE PRE-ORDER & ARRIVALS</span>
-      <h2 class="section-title">PELUNCURAN NOVEL FATE</h2>
-      <p class="section-subtitle">
-        Babak baru dalam semesta Bianca Veana. Pre-Order sekarang untuk mendapatkan bonus photocard hologram & pembatas buku logam royal swan.
-      </p>
-      <div class="section-divider"></div>
-    </div>
+    <div class="bv-royal-panel" style="padding: 40px 32px;">
+      @include('partials.royal_ornament', ['variant' => 'card'])
+      <div class="section-header" style="margin-bottom: 34px;">
+        <span class="section-tag">EXCLUSIVE PRE-ORDER & ARRIVALS</span>
+        <h2 class="section-title">PELUNCURAN NOVEL FATE @include('partials.royal_ornament', ['variant' => 'flourish'])</h2>
+        <p class="section-subtitle">
+          Babak baru dalam semesta Bianca Veana. Pre-Order sekarang untuk mendapatkan bonus photocard hologram & pembatas buku logam royal swan.
+        </p>
+        <div class="section-divider"></div>
+      </div>
 
-    <div class="series-grid">
+      <div class="series-grid">
       @foreach($newArrivals as $item)
         <div class="product-card">
           <div class="card-image-wrap">
@@ -561,6 +568,7 @@
           </div>
         </div>
       @endforeach
+      </div>
     </div>
   </div>
 </section>

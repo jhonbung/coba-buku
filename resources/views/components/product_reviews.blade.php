@@ -33,7 +33,8 @@
   @endif
 
   <!-- REVIEW SCOREBOARD & WRITE REVIEW CTA -->
-  <div class="review-scoreboard-grid" style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 28px; background: #FFFFFF; border: 1px solid var(--soft-beige); border-radius: var(--radius-md); padding: 28px; box-shadow: 0 4px 18px rgba(0,0,0,0.03); margin-bottom: 32px;">
+  <div class="review-scoreboard-grid bv-royal-panel" style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 28px; padding: 28px; margin-bottom: 32px;">
+    @include('partials.royal_ornament', ['variant' => 'card'])
     
     <!-- Left: Score & Breakdown -->
     <div style="display: flex; gap: 32px; align-items: center; flex-wrap: wrap;">

@@ -3,28 +3,31 @@
 @section('title', 'Katalog E-Books & Bab Digital — BIANCA VEANA')
 
 @section('content')
-<div style="background: radial-gradient(circle at 50% 50%, #1c365d 0%, #172B49 100%); color: var(--ivory); padding: 50px 0; border-bottom: 2px solid var(--champagne-gold);">
-  <div class="container" style="text-align: center;">
+<div class="bv-page-banner">
+  @include('partials.royal_ornament', ['variant' => 'card'])
+  <div class="container" style="text-align: center; position: relative; z-index: 2;">
     <span class="hero-subtitle" style="justify-content: center;"><i class="fa-solid fa-tablet-screen-button"></i> DIGITAL BOOKSTORE</span>
-    <h1 class="page-banner-title">E-BOOKS BIANCA VEANA UNIVERSE</h1>
-    <p style="color: #BAC7D7; max-width: 680px; margin: 0 auto; line-height: 1.8;">
+    <h1 class="page-banner-title">E-BOOKS BIANCA VEANA UNIVERSE @include('partials.royal_ornament', ['variant' => 'flourish'])</h1>
+    <p style="max-width: 680px; margin: 0 auto; line-height: 1.8;">
       Nikmati kemudahan membaca kisah-kisah Notonegoro kapan saja dan di mana saja. Pembeli akan menerima link Google Drive dan file PDF resmi secara instan ke email setelah pembayaran terkonfirmasi.
     </p>
   </div>
 </div>
 
 <div class="container" style="padding: 40px 16px;">
-  <!-- Section Title & Explanation -->
-  <div class="section-header" style="text-align: left; margin-bottom: 30px;">
-    <span class="section-tag"><i class="fa-solid fa-tablet-screen-button"></i> DIGITAL UNIVERSE BOOKSTORE</span>
-    <h2 class="section-title" style="font-size: 2.1rem; line-height: 1.25;">KATALOG E-BOOKS & SERIAL BAB</h2>
-    <p style="color: var(--text-muted); font-size: 0.95rem; max-width: 720px; line-height: 1.7;">
-      Pilih judul buku favorit Anda di bawah ini untuk melihat dan membeli <strong>Part E-Book</strong> (baca bertahap per bab hemat) atau <strong>E-Book Lengkap</strong>. Akses PDF & tautan Google Drive langsung dikirim instan tanpa biaya ongkir.
-    </p>
-  </div>
+  <div class="novel-group-container">
+    @include('partials.royal_ornament', ['variant' => 'card'])
+    <!-- Section Title & Explanation -->
+    <div class="section-header" style="text-align: left; margin-bottom: 30px;">
+      <span class="section-tag"><i class="fa-solid fa-tablet-screen-button"></i> DIGITAL UNIVERSE BOOKSTORE</span>
+      <h2 class="section-title" style="font-size: 2.1rem; line-height: 1.25;">KATALOG E-BOOKS & SERIAL BAB @include('partials.royal_ornament', ['variant' => 'flourish'])</h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem; max-width: 720px; line-height: 1.7;">
+        Pilih judul buku favorit Anda di bawah ini untuk melihat dan membeli <strong>Part E-Book</strong> (baca bertahap per bab hemat) atau <strong>E-Book Lengkap</strong>. Akses PDF & tautan Google Drive langsung dikirim instan tanpa biaya ongkir.
+      </p>
+    </div>
 
-  <!-- Outer 1-Title-Per-Book Slider / Track: Mantra, Hierarchy, Fate, Serenity -->
-  <div class="novel-slider-container" style="margin-bottom: 50px;">
+    <!-- Outer 1-Title-Per-Book Slider / Track: Mantra, Hierarchy, Fate, Serenity -->
+    <div class="novel-slider-container" style="margin-bottom: 10px;">
     <button type="button" class="slider-arrow-btn prev" onclick="slideNovelTrack('track-ebooks', -1)" aria-label="Geser ke kiri" title="Buku Sebelumnya">
       <i class="fa-solid fa-chevron-left"></i>
     </button>
@@ -97,9 +100,10 @@
       <i class="fa-solid fa-chevron-right"></i>
     </button>
   </div>
+  </div>
 
   <!-- Notice switch to physical -->
-  <div class="ebook-switch-banner" style="background: #FFFDF9; border: 1px solid var(--champagne-gold); border-radius: var(--radius-md); padding: 22px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; box-shadow: var(--shadow-sm); margin-bottom: 50px;">
+  <div class="ebook-switch-banner bv-royal-panel" style="padding: 22px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 40px;">
     <div style="display: flex; align-items: center; gap: 16px;">
       <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--ivory); color: var(--champagne-gold); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0;">
         <i class="fa-solid fa-book-open"></i>
@@ -117,7 +121,8 @@
   </div>
 
   <!-- How E-Book Works Guide -->
-  <div class="ebook-guide-card" style="background: var(--white); border-radius: var(--radius-md); border: 1px solid var(--soft-beige); padding: 36px 28px; box-shadow: var(--shadow-sm);">
+  <div class="ebook-guide-card bv-royal-panel" style="padding: 36px 28px;">
+    @include('partials.royal_ornament', ['variant' => 'card'])
     <h3 style="font-family: var(--font-serif); font-size: 1.5rem; color: var(--ocean-navy); margin-bottom: 20px; text-align: center;">
       <i class="fa-solid fa-circle-question" style="color: var(--champagne-gold);"></i> Bagaimana Cara Kerja Pembelian E-Book?
     </h3>

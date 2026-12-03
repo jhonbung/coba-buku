@@ -3,19 +3,22 @@
 @section('title', 'About the Author — BIANCA VEANA')
 
 @section('content')
-<div style="background: radial-gradient(circle at 60% 40%, #1c365d 0%, #172B49 100%); color: var(--ivory); padding: 70px 0; border-bottom: 2px solid var(--champagne-gold);">
-  <div class="container text-center" style="text-align: center;">
+<div class="bv-page-banner">
+  @include('partials.royal_ornament', ['variant' => 'card'])
+  <div class="container text-center" style="text-align: center; position: relative; z-index: 2;">
     <span class="hero-subtitle" style="justify-content: center;"><i class="fa-solid fa-feather"></i> LITERARY CREATOR</span>
-    <h1 class="page-banner-title">BIANCA VEANA</h1>
-    <p style="color: #BAC7D7; max-width: 680px; margin: 0 auto; font-size: 1.1rem; font-style: italic;">
+    <h1 class="page-banner-title">BIANCA VEANA @include('partials.royal_ornament', ['variant' => 'flourish'])</h1>
+    <p style="max-width: 680px; margin: 0 auto; font-size: 1.1rem; font-style: italic;">
       "Where every story finds its reader, and every heart has a story of its own."
     </p>
   </div>
 </div>
 
-<div class="container" style="padding: 70px 24px;">
+<div class="container" style="padding: 60px 24px;">
   <!-- Bio Grid -->
-  <div class="product-detail-layout" style="align-items: center; margin-bottom: 70px;">
+  <div class="bv-royal-panel" style="padding: 36px 32px; margin-bottom: 60px;">
+    @include('partials.royal_ornament', ['variant' => 'card'])
+    <div class="product-detail-layout" style="align-items: center;">
     <div>
       <div style="background: var(--ocean-navy-deep); padding: 24px; border-radius: var(--radius-md); border: 2px solid var(--champagne-gold); box-shadow: var(--shadow-lg); text-align: center;">
         <img src="{{ asset('images/mantra_boxset.svg') }}" alt="Bianca Veana Universe" style="max-height: 480px; margin: 0 auto; border-radius: var(--radius-sm);">
@@ -48,15 +51,18 @@
       </div>
     </div>
   </div>
-
-  <!-- Bibliography / List of Works -->
-  <div class="section-header">
-    <span class="section-tag">BIBLIOGRAPHY & WORKS</span>
-    <h2 class="section-title">DAFTAR KARYA BIANCA VEANA</h2>
-    <div class="section-divider"></div>
   </div>
 
-  <div class="series-grid">
+  <!-- Bibliography / List of Works -->
+  <div class="novel-group-container">
+    @include('partials.royal_ornament', ['variant' => 'card'])
+    <div class="section-header" style="margin-bottom: 34px;">
+      <span class="section-tag">BIBLIOGRAPHY & WORKS</span>
+      <h2 class="section-title">DAFTAR KARYA BIANCA VEANA @include('partials.royal_ornament', ['variant' => 'flourish'])</h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="series-grid">
     @foreach($books as $book)
       <div class="product-card" style="background: var(--white);">
         <div class="card-image-wrap">
@@ -72,6 +78,7 @@
         </div>
       </div>
     @endforeach
+    </div>
   </div>
 </div>
 @endsection
