@@ -2876,65 +2876,76 @@ img {
    ROYAL LIVING THEME: DUSTY BLUSH, WARM IVORY, MUTED ROSE & CHAMPAGNE GOLD
    ========================================================================== */
 
-/* 1. Fullscreen Ambient Flowing Silk & Floating Rose Petals Backdrop */
+/* 1. Fullscreen Real Editorial Silk, Crimson Roses & Marble Palace Canvas */
 .bv-living-backdrop {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
-  background: linear-gradient(155deg, #F8EAE7 0%, #FDF4F1 42%, #F4E0DF 75%, #F8EAE7 100%);
+  background-color: #F8EAE7;
+}
+
+.bv-silk-photo {
+  position: absolute;
+  inset: -2%;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  animation: bvSilkBreathe 24s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
 .bv-silk-ambient {
   position: absolute;
-  inset: -15%;
-  background:
-    radial-gradient(ellipse 55% 42% at 15% 20%, rgba(233, 211, 210, 0.65) 0%, transparent 70%),
-    radial-gradient(ellipse 50% 45% at 85% 32%, rgba(255, 248, 240, 0.85) 0%, transparent 65%),
-    radial-gradient(ellipse 60% 45% at 65% 80%, rgba(233, 211, 210, 0.68) 0%, transparent 72%),
-    radial-gradient(ellipse 40% 35% at 12% 84%, rgba(216, 183, 126, 0.14) 0%, transparent 70%);
-  animation: bvAmbientPulse 16s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-.bv-silk-waves {
-  position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.9;
+  background:
+    radial-gradient(ellipse 65% 55% at 50% 50%, rgba(255, 248, 240, 0.25) 0%, rgba(248, 234, 231, 0.08) 65%, transparent 100%),
+    radial-gradient(ellipse 40% 35% at 85% 20%, rgba(216, 183, 126, 0.10) 0%, transparent 70%);
+  pointer-events: none;
 }
 
-.bv-silk-ribbon-a {
-  animation: bvSilkFloatA 18s ease-in-out infinite alternate;
-  transform-origin: center center;
+.bv-silk-sheen {
+  position: absolute;
+  top: -30%;
+  left: -40%;
+  width: 75%;
+  height: 160%;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 250, 246, 0.28) 50%, transparent 80%);
+  transform: rotate(12deg);
+  animation: bvSheenGlide 18s ease-in-out infinite alternate;
+  will-change: transform, opacity;
 }
 
-.bv-silk-ribbon-b {
-  animation: bvSilkFloatB 22s ease-in-out infinite alternate;
-  transform-origin: center center;
+@keyframes bvSilkBreathe {
+  0%   { transform: scale(1.0) translate3d(0, 0, 0); }
+  100% { transform: scale(1.045) translate3d(-0.6%, 0.4%, 0); }
 }
 
-@keyframes bvAmbientPulse {
-  0% { transform: scale(1) translate3d(0, 0, 0); }
-  100% { transform: scale(1.05) translate3d(1.5%, -1.5%, 0); }
+@keyframes bvSheenGlide {
+  0%   { transform: translate3d(-15%, 0, 0) rotate(12deg); opacity: 0.35; }
+  50%  { opacity: 0.65; }
+  100% { transform: translate3d(125%, 0, 0) rotate(12deg); opacity: 0.35; }
 }
 
-@keyframes bvSilkFloatA {
-  0% { transform: translate3d(0, 0, 0) scaleY(1); }
-  100% { transform: translate3d(0, 18px, 0) scaleY(1.04); }
+.bv-gold-sparkle {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFF8E6 0%, #D8B77E 60%, transparent 100%);
+  box-shadow: 0 0 10px rgba(216, 183, 126, 0.75);
+  animation: bvGoldTwinkle 10s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
-@keyframes bvSilkFloatB {
-  0% { transform: translate3d(0, 0, 0) scaleY(1); }
-  100% { transform: translate3d(0, -16px, 0) scaleY(1.05); }
+@keyframes bvGoldTwinkle {
+  0%, 100% { transform: translate3d(0, 8px, 0) scale(0.75); opacity: 0.25; }
+  50%      { transform: translate3d(8px, -16px, 0) scale(1.25); opacity: 0.85; }
 }
 
 .bv-floating-petal {
   position: absolute;
-  filter: drop-shadow(0 4px 8px rgba(105, 16, 30, 0.18));
-  opacity: 0.72;
+  filter: drop-shadow(0 4px 10px rgba(95, 12, 26, 0.22));
+  opacity: 0.75;
   will-change: transform;
 }
 
@@ -2948,33 +2959,37 @@ img {
 
 @keyframes bvPetalDriftA {
   0%   { transform: translate3d(0, -10px, 0) rotate(var(--petal-rot, 0deg)); opacity: 0.55; }
-  35%  { transform: translate3d(18px, 24px, 0) rotate(calc(var(--petal-rot, 0deg) + 18deg)); opacity: 0.85; }
-  70%  { transform: translate3d(-12px, 52px, 0) rotate(calc(var(--petal-rot, 0deg) - 12deg)); opacity: 0.72; }
+  35%  { transform: translate3d(20px, 26px, 0) rotate(calc(var(--petal-rot, 0deg) + 18deg)); opacity: 0.88; }
+  70%  { transform: translate3d(-12px, 50px, 0) rotate(calc(var(--petal-rot, 0deg) - 12deg)); opacity: 0.72; }
   100% { transform: translate3d(0, -10px, 0) rotate(var(--petal-rot, 0deg)); opacity: 0.55; }
 }
 
 @keyframes bvPetalDriftB {
   0%   { transform: translate3d(0, 12px, 0) rotate(var(--petal-rot, 0deg)); opacity: 0.6; }
-  40%  { transform: translate3d(-20px, -18px, 0) rotate(calc(var(--petal-rot, 0deg) - 22deg)); opacity: 0.88; }
+  40%  { transform: translate3d(-22px, -18px, 0) rotate(calc(var(--petal-rot, 0deg) - 22deg)); opacity: 0.9; }
   75%  { transform: translate3d(14px, -42px, 0) rotate(calc(var(--petal-rot, 0deg) + 15deg)); opacity: 0.68; }
   100% { transform: translate3d(0, 12px, 0) rotate(var(--petal-rot, 0deg)); opacity: 0.6; }
 }
 
-/* 2. Decorative Panel Ornaments (Classical Palace Silhouette + Crimson Rose Corner) */
+/* 2. Frosted Warm Ivory Glass Panels, Filigree Corners & Soft Silk Glow */
 .novel-group-container,
 .bv-royal-panel {
-  background: linear-gradient(145deg, #FFF8F0 0%, #FDF2EB 58%, #F4E1DF 100%) !important;
+  background: linear-gradient(145deg, rgba(255, 248, 240, 0.86) 0%, rgba(250, 237, 234, 0.78) 60%, rgba(233, 211, 210, 0.68) 100%) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1.5px solid #D8B77E !important;
-  border-radius: 14px !important;
-  box-shadow: 0 12px 34px rgba(176, 122, 120, 0.14), 0 3px 12px rgba(216, 183, 126, 0.18) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 14px 36px rgba(145, 92, 98, 0.14), 0 4px 14px rgba(216, 183, 126, 0.18) !important;
   position: relative;
   overflow: hidden;
 }
 
 .bv-royal-panel-dark {
-  background: linear-gradient(135deg, #172B49 0%, #1F3559 60%, #263452 100%) !important;
+  background: linear-gradient(135deg, rgba(23, 43, 73, 0.94) 0%, rgba(34, 52, 86, 0.93) 62%, rgba(72, 28, 44, 0.90) 100%) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1.5px solid #D8B77E !important;
-  box-shadow: 0 16px 40px rgba(13, 27, 46, 0.28), 0 0 24px rgba(216, 183, 126, 0.18) !important;
+  box-shadow: 0 18px 42px rgba(13, 27, 46, 0.3), 0 0 26px rgba(216, 183, 126, 0.2) !important;
   position: relative;
   overflow: hidden;
 }
@@ -2994,52 +3009,54 @@ img {
   overflow: hidden;
 }
 
-.bv-palace-silhouette {
+.bv-filigree-corner {
   position: absolute;
-  right: 8%;
-  bottom: -4px;
-  width: 340px;
-  max-width: 55%;
-  height: auto;
+  width: 64px;
+  height: 64px;
   pointer-events: none;
-  opacity: 0.92;
+  opacity: 0.9;
 }
 
-.bv-corner-roses {
+.bv-filigree-tl {
+  top: 8px;
+  left: 8px;
+}
+
+.bv-filigree-br {
+  bottom: 8px;
+  right: 8px;
+}
+
+.bv-card-silk-glow {
   position: absolute;
-  right: -6px;
-  bottom: -6px;
-  width: 205px;
-  height: auto;
+  right: -60px;
+  bottom: -60px;
+  width: 320px;
+  height: 220px;
+  background: radial-gradient(ellipse at bottom right, rgba(162, 34, 56, 0.11) 0%, rgba(233, 211, 210, 0.32) 45%, transparent 72%);
   pointer-events: none;
 }
 
-.bv-gold-foliage {
-  transform-origin: 185px 125px;
-  animation: bvFoliageSway 7s ease-in-out infinite alternate;
-}
-
-@keyframes bvFoliageSway {
-  0%   { transform: rotate(0deg) scale(1); }
-  100% { transform: rotate(-2.2deg) scale(1.015); }
+.bv-card-silk-glow.dark {
+  background: radial-gradient(ellipse at bottom right, rgba(178, 38, 62, 0.28) 0%, rgba(216, 183, 126, 0.14) 48%, transparent 75%);
 }
 
 .bv-card-petal-1 {
   position: absolute;
-  right: 295px;
-  bottom: 48px;
-  width: 18px;
-  height: 18px;
-  animation: bvCardPetalBob 6s ease-in-out infinite;
+  right: 34px;
+  bottom: 24px;
+  width: 17px;
+  height: 17px;
+  animation: bvCardPetalBob 6.5s ease-in-out infinite;
 }
 
 .bv-card-petal-2 {
   position: absolute;
-  right: 255px;
-  bottom: 22px;
-  width: 14px;
-  height: 14px;
-  animation: bvCardPetalBob 7.5s ease-in-out infinite reverse;
+  right: 70px;
+  bottom: 14px;
+  width: 13px;
+  height: 13px;
+  animation: bvCardPetalBob 8s ease-in-out infinite reverse;
 }
 
 @keyframes bvCardPetalBob {
@@ -3057,17 +3074,17 @@ img {
 
 /* 3. Warm Ivory Product Cards, Muted Rose Accents & Living Hover Depth */
 .product-card {
-  background: var(--warm-ivory) !important;
-  border: 1.5px solid rgba(216, 183, 126, 0.78) !important;
+  background: rgba(255, 248, 240, 0.94) !important;
+  border: 1.5px solid rgba(216, 183, 126, 0.85) !important;
   border-radius: 12px !important;
-  box-shadow: 0 6px 20px rgba(176, 130, 120, 0.1), 0 2px 6px rgba(216, 183, 126, 0.14);
+  box-shadow: 0 8px 22px rgba(155, 102, 108, 0.10), 0 2px 6px rgba(216, 183, 126, 0.16);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .product-card:hover {
     transform: translateY(-7px);
     border-color: #D8B77E !important;
-    box-shadow: 0 18px 36px rgba(165, 110, 115, 0.18), 0 0 0 1px rgba(216, 183, 126, 0.6) !important;
+    box-shadow: 0 20px 38px rgba(145, 86, 95, 0.20), 0 0 0 1px rgba(216, 183, 126, 0.75) !important;
   }
 }
 
@@ -3083,7 +3100,7 @@ img {
   background: linear-gradient(135deg, #D8B77E 0%, #C39B5B 100%);
   border-color: #D8B77E;
   color: #0D1B2E;
-  box-shadow: 0 6px 16px rgba(216, 183, 126, 0.38);
+  box-shadow: 0 6px 16px rgba(216, 183, 126, 0.42);
 }
 
 .btn-wishlist {
@@ -3094,7 +3111,7 @@ img {
 
 .btn-wishlist:hover {
   background: #F8EAE7 !important;
-  border-color: #B4233C !important;
+  border-color: #9A1228 !important;
   color: #9A1228 !important;
 }
 
@@ -3112,7 +3129,7 @@ img {
   left: -120%;
   width: 65%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.46), transparent);
   transform: skewX(-20deg);
   transition: left 0.65s var(--ease-out-strong);
   pointer-events: none;
@@ -3122,11 +3139,34 @@ img {
   left: 140%;
 }
 
-/* 4. Harmonized Public Sections & Storefront Panels */
-.benefit-bar {
-  background: linear-gradient(90deg, rgba(255, 248, 240, 0.94) 0%, rgba(233, 211, 210, 0.55) 50%, rgba(255, 248, 240, 0.94) 100%);
+/* 4. Harmonized Public Sections, Translucent Banners & Royal Dark Contrast */
+.hero-slider-section {
+  border-bottom: 2px solid #D8B77E;
+}
+
+.hero-slide-overlay {
+  background:
+    linear-gradient(90deg,
+      rgba(13, 24, 42, 0.92) 0%,
+      rgba(23, 35, 58, 0.84) 44%,
+      rgba(56, 20, 34, 0.64) 76%,
+      rgba(13, 24, 42, 0.85) 100%
+    ),
+    radial-gradient(ellipse at 85% 20%, rgba(162, 34, 56, 0.24) 0%, transparent 55%),
+    radial-gradient(ellipse at 20% 80%, rgba(216, 183, 126, 0.14) 0%, transparent 55%);
+}
+
+.standalone-section {
+  background: linear-gradient(135deg, rgba(18, 30, 49, 0.96) 0%, rgba(25, 42, 70, 0.95) 60%, rgba(64, 22, 36, 0.92) 100%);
+  border-top: 1.5px solid #D8B77E;
   border-bottom: 1.5px solid #D8B77E;
-  backdrop-filter: blur(8px);
+}
+
+.benefit-bar {
+  background: rgba(255, 248, 240, 0.72);
+  border-bottom: 1.5px solid rgba(216, 183, 126, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .benefit-icon {
@@ -3137,15 +3177,17 @@ img {
 }
 
 .quotes-section {
-  background: linear-gradient(180deg, rgba(233, 211, 210, 0.45) 0%, rgba(248, 234, 231, 0.7) 100%);
-  border-top: 1.5px solid rgba(216, 183, 126, 0.65);
-  border-bottom: 1.5px solid rgba(216, 183, 126, 0.65);
+  background: rgba(233, 211, 210, 0.36);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-top: 1.5px solid rgba(216, 183, 126, 0.7);
+  border-bottom: 1.5px solid rgba(216, 183, 126, 0.7);
 }
 
 .quote-slide {
-  background: linear-gradient(145deg, #FFF8F0 0%, #FAF0EA 100%);
+  background: linear-gradient(145deg, rgba(255, 248, 240, 0.90) 0%, rgba(248, 234, 231, 0.86) 100%);
   border: 1.5px solid #D8B77E;
-  box-shadow: 0 12px 32px rgba(176, 122, 120, 0.14);
+  box-shadow: 0 12px 32px rgba(145, 92, 98, 0.14);
 }
 
 .section-divider {
@@ -3153,8 +3195,9 @@ img {
 }
 
 .section-divider::before {
-  background: var(--dusty-blush);
-  color: #C29656;
+  background: rgba(248, 234, 231, 0.92);
+  color: #B48746;
+  border-radius: 50%;
 }
 
 .ebook-part-card,
@@ -3163,22 +3206,27 @@ img {
 .checkout-summary-box,
 .cart-summary-box,
 .modal-dialog {
-  background: var(--warm-ivory) !important;
+  background: rgba(255, 248, 240, 0.92) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-color: #D8B77E !important;
 }
 
 .bv-page-banner {
-  background: linear-gradient(135deg, #FFF8F0 0%, #F7E8E4 55%, #E9D3D2 100%);
-  border-bottom: 1.5px solid #D8B77E;
+  background: linear-gradient(180deg, rgba(255, 248, 240, 0.48) 0%, rgba(248, 234, 231, 0.42) 100%);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  border-bottom: 1.5px solid rgba(216, 183, 126, 0.85);
   color: var(--ocean-navy);
   padding: 52px 0;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 8px 26px rgba(176, 122, 120, 0.1);
+  box-shadow: 0 8px 28px rgba(155, 102, 108, 0.08);
 }
 
 .bv-page-banner .page-banner-title {
   color: var(--ocean-navy);
+  text-shadow: 0 1px 12px rgba(255, 248, 240, 0.9);
 }
 
 .bv-page-banner .hero-subtitle {
@@ -3186,7 +3234,7 @@ img {
 }
 
 .bv-page-banner p {
-  color: var(--text-muted) !important;
+  color: #3E4858 !important;
 }
 
 .site-footer {
@@ -3208,13 +3256,9 @@ img {
 }
 
 @media (max-width: 768px) {
-  .bv-corner-roses {
-    width: 128px;
-    opacity: 0.82;
-  }
-  .bv-palace-silhouette {
-    width: 210px;
-    right: 2%;
+  .bv-filigree-corner {
+    width: 42px;
+    height: 42px;
   }
   .bv-card-petal-1,
   .bv-card-petal-2 {
