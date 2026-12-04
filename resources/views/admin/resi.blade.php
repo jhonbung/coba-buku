@@ -214,7 +214,7 @@
         <div class="party-title">PENGIRIM (SENDER):</div>
         <div class="party-name">BIANCA VEANA BOOKSTORE OFFICIAL</div>
         <div class="party-desc">
-          CS/Admin: 0817752902<br>
+          CS/Admin: 0817752901<br>
           Jl. Lawu No. 284, Mega Metropolitan Cinere<br>
           Kota Depok, Jawa Barat 16514
         </div>
