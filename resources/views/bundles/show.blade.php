@@ -135,7 +135,7 @@
                 @endphp
                 <div style="background: #FFFFFF; border: 1px solid var(--soft-beige); border-radius: 8px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
                   <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
-                    <img src="{{ asset($sub->cover_image) }}" alt="{{ $sub->title }}" style="width: 44px; height: 58px; object-fit: cover; border-radius: 4px; border: 1px solid var(--soft-beige); flex-shrink: 0;">
+                    <img src="{{ asset($sub->display_cover) }}" alt="{{ $sub->title }}" style="width: 44px; height: 58px; object-fit: cover; border-radius: 4px; border: 1px solid var(--soft-beige); flex-shrink: 0;">
                     <div style="min-width: 0;">
                       <span style="display: inline-flex; align-items: center; gap: 4px; background: {{ $badgeStyle[1] }}; color: {{ $badgeStyle[2] }}; font-size: 0.66rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; margin-bottom: 4px;">
                         <i class="fa-solid {{ $badgeStyle[3] }}"></i> {{ $badgeStyle[0] }}

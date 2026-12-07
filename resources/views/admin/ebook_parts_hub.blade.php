@@ -38,6 +38,17 @@
     </div>
   @endif
 
+  @if(isset($errors) && $errors->any())
+    <div style="background: #FEE2E2; border: 1px solid #F87171; color: #B91C1C; padding: 14px 18px; border-radius: 6px; margin-bottom: 24px; font-size: 0.88rem;">
+      <strong><i class="fa-solid fa-triangle-exclamation"></i> Gagal memproses permintaan:</strong>
+      <ul style="margin-left: 20px; margin-top: 6px;">
+        @foreach($errors->all() as $err)
+          <li>{{ $err }}</li>
+        @endforeach
+      </ul>
+    </div>
+  @endif
+
   <!-- Keamanan Pembelian & Hak Baca -->
   <div style="background: #EFF6FF; border: 1.5px solid #BFDBFE; border-radius: 8px; padding: 12px 18px; margin-bottom: 24px; font-size: 0.84rem; color: #1E40AF; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
     <div style="display: flex; align-items: center; gap: 10px;">
@@ -77,13 +88,13 @@
         @endphp
         <div class="admin-card" style="padding: 24px; border: 1.5px solid var(--soft-beige); display: flex; flex-direction: column; justify-content: space-between;">
           <div>
-            <!-- Card Header: Title & Cover -->
+            <!-- Card Header: Title & E-Book Cover Control -->
             <div style="display: flex; gap: 16px; align-items: flex-start; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #F1F5F9;">
-              <div style="width: 54px; height: 76px; border-radius: 6px; overflow: hidden; background: #0E1A2B; border: 1px solid rgba(198, 161, 107, 0.4); flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
-                <img src="{{ asset($title->cover_image) }}" alt="{{ $title->title }}" style="width: 100%; height: 100%; object-fit: cover;">
+              <div style="width: 58px; height: 82px; border-radius: 6px; overflow: hidden; background: #0E1A2B; border: 1.5px solid rgba(198, 161, 107, 0.55); flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.15); position: relative;">
+                <img src="{{ asset($title->effective_ebook_cover) }}" alt="Cover E-Book {{ $title->title }}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='/images/mantra.svg';">
               </div>
-              <div style="flex: 1;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <div style="flex: 1; min-width: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px; flex-wrap: wrap;">
                   <span style="font-size: 0.72rem; color: var(--champagne-gold); font-weight: 700;">
                     {{ $title->series_number }}
                   </span>
@@ -94,7 +105,24 @@
                 <h4 style="font-family: var(--font-display); font-size: 1.25rem; color: #0F172A; margin: 0 0 2px; font-weight: 700;">
                   {{ $title->title }}
                 </h4>
-                <span style="font-size: 0.78rem; color: #64748B;">{{ $title->series_name }}</span>
+                <span style="font-size: 0.78rem; color: #64748B; display: block;">{{ $title->series_name }}</span>
+
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+                  @if($title->hasCustomEbookCover())
+                    <span style="font-size: 0.68rem; background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; padding: 2px 8px; border-radius: 999px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                      <i class="fa-solid fa-tablet-screen-button"></i> Cover E-Book Khusus
+                    </span>
+                  @else
+                    <span style="font-size: 0.68rem; background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; padding: 2px 8px; border-radius: 999px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                      <i class="fa-solid fa-link"></i> Masih Pakai Cover Fisik
+                    </span>
+                  @endif
+                  <button type="button"
+                    onclick="openEbookCoverModal({{ $title->id }}, '{{ addslashes($title->title) }}', '{{ asset($title->cover_image ?: '/images/mantra.svg') }}', '{{ asset($title->effective_ebook_cover) }}', '{{ addslashes($title->ebook_cover_image ?? '') }}')"
+                    style="background: #F8FAFC; color: #0F172A; border: 1px solid #CBD5E1; padding: 3px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+                    <i class="fa-solid fa-image" style="color: var(--admin-gold);"></i> Atur Cover E-Book
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -191,19 +219,33 @@
       <div class="ebook-hub-grid">
         @foreach($standaloneTitles as $title)
           <div class="admin-card" style="padding: 24px;">
-            <div style="display: flex; gap: 16px; align-items: center; justify-content: space-between;">
+            <div style="display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap;">
               <div style="display: flex; gap: 14px; align-items: center;">
-                <div style="width: 48px; height: 68px; border-radius: 6px; overflow: hidden; background: #0E1A2B;">
-                  <img src="{{ asset($title->cover_image) }}" alt="{{ $title->title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                <div style="width: 48px; height: 68px; border-radius: 6px; overflow: hidden; background: #0E1A2B; border: 1px solid rgba(198, 161, 107, 0.45);">
+                  <img src="{{ asset($title->effective_ebook_cover) }}" alt="Cover E-Book {{ $title->title }}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='/images/mantra.svg';">
                 </div>
                 <div>
                   <h4 style="font-family: var(--font-display); font-size: 1.15rem; color: #0F172A; margin: 0 0 2px;">{{ $title->title }}</h4>
-                  <span style="font-size: 0.78rem; color: #64748B;">{{ $title->ebookParts->count() }} Part Aktif</span>
+                  <span style="font-size: 0.78rem; color: #64748B; display: block;">{{ $title->ebookParts->count() }} Part Aktif</span>
+                  <div style="margin-top: 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    @if($title->hasCustomEbookCover())
+                      <span style="font-size: 0.66rem; background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; padding: 2px 7px; border-radius: 999px; font-weight: 700;">Cover E-Book Khusus</span>
+                    @else
+                      <span style="font-size: 0.66rem; background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; padding: 2px 7px; border-radius: 999px; font-weight: 700;">Sama dgn Cover Fisik</span>
+                    @endif
+                  </div>
                 </div>
               </div>
-              <a href="{{ route('admin.products.parts', $title->id) }}" class="btn btn-outline-gold" style="padding: 8px 14px; font-size: 0.78rem;">
-                <i class="fa-solid fa-gear"></i> Kelola Part E-Book
-              </a>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button"
+                  onclick="openEbookCoverModal({{ $title->id }}, '{{ addslashes($title->title) }}', '{{ asset($title->cover_image ?: '/images/mantra.svg') }}', '{{ asset($title->effective_ebook_cover) }}', '{{ addslashes($title->ebook_cover_image ?? '') }}')"
+                  class="btn" style="background: #F8FAFC; color: #0F172A; border: 1px solid #CBD5E1; padding: 8px 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer;">
+                  <i class="fa-solid fa-image" style="color: var(--admin-gold);"></i> Cover E-Book
+                </button>
+                <a href="{{ route('admin.products.parts', $title->id) }}" class="btn btn-outline-gold" style="padding: 8px 14px; font-size: 0.78rem;">
+                  <i class="fa-solid fa-gear"></i> Kelola Part E-Book
+                </a>
+              </div>
             </div>
           </div>
         @endforeach
@@ -323,8 +365,86 @@
   </div>
 </div>
 
+<!-- EBOOK COVER CONTROL MODAL (SEPARATE FROM PHYSICAL BOOK COVER) -->
+<div id="ebookCoverModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(5px); z-index: 99999; align-items: center; justify-content: center; padding: 20px;">
+  <div style="background: #FFFFFF; border-radius: 14px; max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 28px 30px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35); border: 1px solid #E2E8F0;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #F1F5F9;">
+      <div>
+        <span style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--champagne-gold); display: block;">KONTROL TERPISAH E-BOOK</span>
+        <h3 style="font-family: var(--font-display); font-size: 1.3rem; color: #0F172A; margin: 2px 0 0;">
+          Cover E-Book: <span id="ebook_cover_modal_title" style="color: var(--admin-gold);"></span>
+        </h3>
+      </div>
+      <button type="button" onclick="closeEbookCoverModal()" style="background: none; border: none; font-size: 1.5rem; line-height: 1; cursor: pointer; color: #94A3B8; padding: 0 4px;" title="Tutup">&times;</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px;">
+      <div style="text-align: center;">
+        <span style="font-size: 0.7rem; font-weight: 700; color: #64748B; text-transform: uppercase; display: block; margin-bottom: 8px;">Cover Buku Fisik (Tetap)</span>
+        <div style="width: 78px; height: 110px; margin: 0 auto; border-radius: 6px; overflow: hidden; border: 1px solid #CBD5E1; background: #0E1A2B;">
+          <img id="ebook_cover_modal_physical_img" src="/images/mantra.svg" alt="Cover Fisik" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+      </div>
+      <div style="text-align: center;">
+        <span style="font-size: 0.7rem; font-weight: 700; color: #1D4ED8; text-transform: uppercase; display: block; margin-bottom: 8px;">Cover E-Book Aktif Saat Ini</span>
+        <div style="width: 78px; height: 110px; margin: 0 auto; border-radius: 6px; overflow: hidden; border: 2px solid var(--champagne-gold); background: #0E1A2B; box-shadow: 0 4px 10px rgba(198, 161, 107, 0.25);">
+          <img id="ebook_cover_modal_ebook_img" src="/images/mantra.svg" alt="Cover E-Book" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+      </div>
+    </div>
+
+    <form id="ebookCoverForm" action="" method="POST" enctype="multipart/form-data">
+      @csrf
+      <div style="margin-bottom: 14px;">
+        <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 6px;">
+          Upload Gambar Cover E-Book Baru *
+        </label>
+        <input type="file" name="ebook_cover_image_file" id="ebook_cover_modal_file" accept="image/*" style="width: 100%; padding: 8px; border: 1.5px dashed #CBD5E1; border-radius: 8px; background: #FAFAF7; font-size: 0.84rem;">
+        <span style="font-size: 0.72rem; color: #64748B; display: block; margin-top: 4px;">Hanya mengubah cover E-Book di katalog digital, detail e-book, & keranjang. Cover buku cetak fisik tidak berubah.</span>
+      </div>
+
+      <div style="margin-bottom: 18px;">
+        <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 6px;">
+          Atau Masukkan URL Cover E-Book
+        </label>
+        <input type="text" name="ebook_cover_image_url" id="ebook_cover_modal_url" placeholder="/images/cover-ebook.jpg" style="width: 100%; padding: 10px 12px; border: 1.5px solid #CBD5E1; border-radius: 8px; font-size: 0.85rem; box-sizing: border-box;">
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid #F1F5F9;">
+        <button type="submit" name="reset_ebook_cover" value="1" onclick="return confirm('Kembalikan cover e-book agar mengikuti cover buku fisik?')" style="background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; padding: 9px 14px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">
+          <i class="fa-solid fa-rotate-left"></i> Samakan dgn Cover Fisik
+        </button>
+
+        <div style="display: flex; gap: 8px;">
+          <button type="button" onclick="closeEbookCoverModal()" style="padding: 9px 16px; border: 1px solid #CBD5E1; background: #F1F5F9; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; color: #475569;">
+            Batal
+          </button>
+          <button type="submit" class="btn btn-gold" style="padding: 9px 20px; font-size: 0.82rem; font-weight: 700; border-radius: 8px; cursor: pointer;">
+            <i class="fa-solid fa-floppy-disk"></i> Simpan Cover E-Book
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
 @push('scripts')
 <script>
+  function openEbookCoverModal(productId, title, physicalImgUrl, ebookImgUrl, customEbookPath) {
+    const modal = document.getElementById('ebookCoverModal');
+    document.getElementById('ebook_cover_modal_title').textContent = title;
+    document.getElementById('ebook_cover_modal_physical_img').src = physicalImgUrl;
+    document.getElementById('ebook_cover_modal_ebook_img').src = ebookImgUrl;
+    document.getElementById('ebook_cover_modal_url').value = customEbookPath || '';
+    document.getElementById('ebook_cover_modal_file').value = '';
+    document.getElementById('ebookCoverForm').action = '/admin/products/' + productId + '/ebook-cover';
+    modal.style.display = 'flex';
+  }
+
+  function closeEbookCoverModal() {
+    document.getElementById('ebookCoverModal').style.display = 'none';
+  }
+
   function updateModalTarget(parentId) {
     const form = document.getElementById('quickUploadForm');
     form.action = '/admin/products/' + parentId + '/parts';

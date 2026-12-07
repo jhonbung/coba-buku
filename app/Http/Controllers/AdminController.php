@@ -322,10 +322,58 @@ class AdminController extends Controller
 
     protected function getBundleSelectableProducts()
     {
-        return Product::whereIn('category', ['novel', 'ebook', 'merchandise'])
+        return Product::with('parent')
+            ->whereIn('category', ['novel', 'ebook', 'merchandise'])
             ->orderBy('category')
             ->orderBy('title')
             ->get();
+    }
+
+    protected function ensureEbookCoverColumn(): void
+    {
+        if (!Schema::hasColumn('products', 'ebook_cover_image')) {
+            try {
+                Schema::table('products', function (Blueprint $table) {
+                    $table->string('ebook_cover_image')->nullable()->after('cover_image');
+                });
+            } catch (\Throwable $e) {
+                // Handled gracefully by column whitelist filter
+            }
+        }
+    }
+
+    protected function storeUploadedProductImage(\Illuminate\Http\UploadedFile $file, string $title, string $prefix = ''): string
+    {
+        $targetDir = public_path('images');
+        if (!is_dir($targetDir)) {
+            @mkdir($targetDir, 0755, true);
+        }
+
+        $safeSlug = Str::slug($title) ?: 'product';
+        $fileName = time() . '_' . ($prefix !== '' ? $prefix . '_' : '') . $safeSlug . '.' . $file->getClientOriginalExtension();
+        $file->move($targetDir, $fileName);
+
+        return '/images/' . $fileName;
+    }
+
+    protected function syncChildEbookCovers(Product $parent, ?string $newEbookCover, ?string $previousEbookCover): void
+    {
+        if ($parent->category !== 'novel' || !empty($parent->parent_id)) {
+            return;
+        }
+
+        $targetCover = !empty($newEbookCover) ? $newEbookCover : ($parent->cover_image ?: '/images/mantra.svg');
+        $hasEbookCol = Schema::hasColumn('products', 'ebook_cover_image');
+
+        $parts = Product::where('parent_id', $parent->id)->where('category', 'ebook')->get();
+        foreach ($parts as $part) {
+            if ($hasEbookCol && !empty($part->ebook_cover_image)) {
+                continue;
+            }
+            if (empty($part->cover_image) || $part->cover_image === $parent->cover_image || ($previousEbookCover && $part->cover_image === $previousEbookCover)) {
+                $part->update(['cover_image' => $targetCover]);
+            }
+        }
     }
 
     public function createProduct()
@@ -342,6 +390,7 @@ class AdminController extends Controller
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'cover_image_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
+            'ebook_cover_image_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
             'series_options' => 'nullable|array',
             'series_options.*.name' => 'nullable|string|max:255',
             'series_options.*.price' => 'nullable|numeric|min:0',
@@ -360,6 +409,9 @@ class AdminController extends Controller
             '_token',
             'cover_image_file',
             'cover_image_url',
+            'ebook_cover_image_file',
+            'ebook_cover_image_url',
+            'reset_ebook_cover',
             'collectors_items_text',
             'bundle_selected',
             'bundle_quantities',
@@ -424,14 +476,24 @@ class AdminController extends Controller
 
         // Handle Image
         if ($request->hasFile('cover_image_file')) {
-            $file = $request->file('cover_image_file');
-            $fileName = time() . '_' . Str::slug($request->input('title')) . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('images'), $fileName);
-            $data['cover_image'] = '/images/' . $fileName;
+            $data['cover_image'] = $this->storeUploadedProductImage($request->file('cover_image_file'), $request->input('title'));
         } elseif ($request->filled('cover_image_url')) {
-            $data['cover_image'] = $request->input('cover_image_url');
+            $data['cover_image'] = trim($request->input('cover_image_url'));
         } else {
             $data['cover_image'] = '/images/mantra.svg';
+        }
+
+        // Handle separate E-Book Cover Image
+        $this->ensureEbookCoverColumn();
+        if ($request->input('category') === 'novel') {
+            if ($request->hasFile('ebook_cover_image_file')) {
+                $data['ebook_cover_image'] = $this->storeUploadedProductImage($request->file('ebook_cover_image_file'), $request->input('title'), 'ebook');
+            } elseif ($request->filled('ebook_cover_image_url')) {
+                $ebookUrl = trim($request->input('ebook_cover_image_url'));
+                $data['ebook_cover_image'] = $ebookUrl !== $data['cover_image'] ? $ebookUrl : null;
+            }
+        } elseif ($request->input('category') === 'ebook') {
+            $data['ebook_cover_image'] = $data['cover_image'];
         }
 
         // Handle Collectors Items array
@@ -511,6 +573,7 @@ class AdminController extends Controller
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'cover_image_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
+            'ebook_cover_image_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
             'series_options' => 'nullable|array',
             'series_options.*.name' => 'nullable|string|max:255',
             'series_options.*.price' => 'nullable|numeric|min:0',
@@ -525,11 +588,17 @@ class AdminController extends Controller
             return back()->withInput()->withErrors(['bundle_selected' => 'Pilih minimal 1 produk untuk dimasukkan ke dalam paket bundle.']);
         }
 
+        $previousPhysicalCover = $product->cover_image;
+        $previousEbookCover = $product->ebook_cover_image;
+
         $data = $request->except([
             '_token',
             '_method',
             'cover_image_file',
             'cover_image_url',
+            'ebook_cover_image_file',
+            'ebook_cover_image_url',
+            'reset_ebook_cover',
             'collectors_items_text',
             'bundle_selected',
             'bundle_quantities',
@@ -596,12 +665,30 @@ class AdminController extends Controller
 
         // Handle Image update
         if ($request->hasFile('cover_image_file')) {
-            $file = $request->file('cover_image_file');
-            $fileName = time() . '_' . Str::slug($request->input('title')) . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('images'), $fileName);
-            $data['cover_image'] = '/images/' . $fileName;
+            $data['cover_image'] = $this->storeUploadedProductImage($request->file('cover_image_file'), $request->input('title'));
         } elseif ($request->filled('cover_image_url')) {
-            $data['cover_image'] = $request->input('cover_image_url');
+            $data['cover_image'] = trim($request->input('cover_image_url'));
+        }
+
+        // Handle separate E-Book Cover Image update
+        $this->ensureEbookCoverColumn();
+        if ($request->input('category') === 'novel') {
+            $effectivePhysical = $data['cover_image'] ?? $product->cover_image;
+            if ($request->boolean('reset_ebook_cover')) {
+                $data['ebook_cover_image'] = null;
+            } elseif ($request->hasFile('ebook_cover_image_file')) {
+                $data['ebook_cover_image'] = $this->storeUploadedProductImage($request->file('ebook_cover_image_file'), $request->input('title'), 'ebook');
+            } elseif ($request->has('ebook_cover_image_url')) {
+                $ebookUrl = trim((string) $request->input('ebook_cover_image_url'));
+                $data['ebook_cover_image'] = ($ebookUrl !== '' && $ebookUrl !== $effectivePhysical) ? $ebookUrl : null;
+            }
+        } elseif ($request->input('category') === 'ebook') {
+            if ($request->boolean('reset_ebook_cover') && $product->parent) {
+                $data['ebook_cover_image'] = null;
+                $data['cover_image'] = $product->parent->effective_ebook_cover;
+            } elseif (!empty($data['cover_image'])) {
+                $data['ebook_cover_image'] = $data['cover_image'];
+            }
         }
 
         // Handle Collectors Items array
@@ -664,6 +751,9 @@ class AdminController extends Controller
         $product->update($data);
         $this->syncBundleItems($product, $request);
         $this->syncNovelSeries($product, $request);
+        if ($product->category === 'novel' && empty($product->parent_id)) {
+            $this->syncChildEbookCovers($product, $product->ebook_cover_image, $previousEbookCover ?: $previousPhysicalCover);
+        }
 
         return $this->redirectToCategoryList($product->category, 'Produk "' . $product->title . '" berhasil diperbarui!');
     }
@@ -1176,6 +1266,43 @@ class AdminController extends Controller
         return view('admin.parts', compact('product', 'parts'));
     }
 
+    public function updateEbookCover(Request $request, int $id)
+    {
+        $product = Product::findOrFail($id);
+
+        $request->validate([
+            'ebook_cover_image_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
+            'ebook_cover_image_url' => 'nullable|string|max:500',
+            'reset_ebook_cover' => 'nullable|boolean',
+        ]);
+
+        $this->ensureEbookCoverColumn();
+        $previousEbookCover = $product->ebook_cover_image ?: $product->cover_image;
+
+        if ($request->boolean('reset_ebook_cover')) {
+            $product->update(['ebook_cover_image' => null]);
+            $this->syncChildEbookCovers($product, null, $previousEbookCover);
+
+            return back()->with('success', "Cover e-book untuk \"{$product->title}\" dikembalikan mengikuti cover buku fisik.");
+        }
+
+        $newEbookCover = null;
+        if ($request->hasFile('ebook_cover_image_file')) {
+            $newEbookCover = $this->storeUploadedProductImage($request->file('ebook_cover_image_file'), $product->title, 'ebook');
+        } elseif ($request->filled('ebook_cover_image_url')) {
+            $newEbookCover = trim((string) $request->input('ebook_cover_image_url'));
+        }
+
+        if (empty($newEbookCover)) {
+            return back()->withErrors(['ebook_cover_image_file' => 'Silakan pilih file gambar cover e-book atau masukkan URL gambar.']);
+        }
+
+        $product->update(['ebook_cover_image' => $newEbookCover]);
+        $this->syncChildEbookCovers($product, $newEbookCover, $previousEbookCover);
+
+        return back()->with('success', "Cover khusus E-Book untuk \"{$product->title}\" berhasil diperbarui! Cover buku cetak fisik tetap terpisah.");
+    }
+
     public function storePart(Request $request, int $id)
     {
         $parent = Product::findOrFail($id);
@@ -1221,7 +1348,7 @@ class AdminController extends Controller
             'author' => $parent->author,
             'price' => (int) $request->input('price'),
             'stock' => 9999,
-            'cover_image' => $parent->cover_image,
+            'cover_image' => $parent->effective_ebook_cover,
             'synopsis' => $request->filled('synopsis') ? trim($request->input('synopsis')) : "Part serial digital untuk judul {$parent->title}",
             'content' => Product::sanitizeManuscriptContent($request->input('content')),
             'genre' => $parent->genre,

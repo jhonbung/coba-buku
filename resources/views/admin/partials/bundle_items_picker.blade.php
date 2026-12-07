@@ -77,7 +77,7 @@
                  {{ $isChecked ? 'checked' : '' }}
                  onchange="onBundleItemToggle(this)"
                  style="width: 17px; height: 17px; accent-color: var(--admin-gold); flex-shrink: 0;">
-          <img src="{{ asset($item->cover_image) }}" alt="{{ $item->title }}" style="width: 36px; height: 48px; object-fit: cover; border-radius: 4px; border: 1px solid #E2E8F0; flex-shrink: 0;" onerror="this.onerror=null; this.src='/images/mantra.svg';">
+          <img src="{{ asset($item->display_cover) }}" alt="{{ $item->title }}" style="width: 36px; height: 48px; object-fit: cover; border-radius: 4px; border: 1px solid #E2E8F0; flex-shrink: 0;" onerror="this.onerror=null; this.src='/images/mantra.svg';">
           <div style="min-width: 0; flex: 1;">
             <span style="display: inline-block; background: {{ $catMeta[1] }}; color: {{ $catMeta[2] }}; font-size: 0.62rem; font-weight: 700; padding: 1px 6px; border-radius: 3px; text-transform: uppercase;">
               {{ $catMeta[0] }}

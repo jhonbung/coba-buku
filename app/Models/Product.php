@@ -49,6 +49,7 @@ class Product extends Model
         'original_price',
         'stock',
         'cover_image',
+        'ebook_cover_image',
         'gallery_images',
         'synopsis',
         'content',
@@ -89,6 +90,57 @@ class Product extends Model
             }
         }
         return !empty($images) ? $images : ['/images/mantra.svg'];
+    }
+
+    public function getEffectiveEbookCoverAttribute(): string
+    {
+        if ($this->category === 'ebook') {
+            if (!empty($this->ebook_cover_image)) {
+                return $this->ebook_cover_image;
+            }
+
+            $parent = $this->relationLoaded('parent')
+                ? $this->parent
+                : ($this->parent_id ? $this->parent()->first() : null);
+
+            if ($parent && !empty($parent->ebook_cover_image)) {
+                return $parent->ebook_cover_image;
+            }
+
+            return $this->cover_image ?: ($parent?->cover_image ?: '/images/mantra.svg');
+        }
+
+        return !empty($this->ebook_cover_image)
+            ? $this->ebook_cover_image
+            : ($this->cover_image ?: '/images/mantra.svg');
+    }
+
+    public function hasCustomEbookCover(): bool
+    {
+        if ($this->category === 'ebook') {
+            $parent = $this->relationLoaded('parent')
+                ? $this->parent
+                : ($this->parent_id ? $this->parent()->first() : null);
+
+            if (!empty($this->ebook_cover_image)) {
+                return !$parent || $this->ebook_cover_image !== $parent->cover_image;
+            }
+
+            if ($parent && !empty($parent->ebook_cover_image)) {
+                return $parent->ebook_cover_image !== $parent->cover_image;
+            }
+
+            return $parent && !empty($this->cover_image) && $this->cover_image !== $parent->cover_image;
+        }
+
+        return !empty($this->ebook_cover_image) && $this->ebook_cover_image !== $this->cover_image;
+    }
+
+    public function getDisplayCoverAttribute(): string
+    {
+        return $this->category === 'ebook'
+            ? $this->effective_ebook_cover
+            : ($this->cover_image ?: '/images/mantra.svg');
     }
 
     public function parent()
@@ -263,7 +315,7 @@ class Product extends Model
             'series_name' => $this->series_name,
             'category' => $this->category,
             'price' => $this->price,
-            'cover_image' => $this->cover_image,
+            'cover_image' => $this->display_cover,
             'quantity' => $quantity,
             'weight_grams' => $weight,
             'has_physical' => $hasPhysical,

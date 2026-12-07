@@ -156,7 +156,7 @@
           
           <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 12px;">
             <div style="width: 60px; height: 80px; border-radius: 4px; overflow: hidden; background: #0E1A2B; border: 1px solid var(--champagne-gold); flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
-              <img src="{{ asset($product->cover_image) }}" alt="Foto 1" style="width: 100%; height: 100%; object-fit: contain;" onerror="this.onerror=null; this.src='/images/mantra.svg';">
+              <img src="{{ asset($product->display_cover) }}" alt="Foto 1" style="width: 100%; height: 100%; object-fit: contain;" onerror="this.onerror=null; this.src='/images/mantra.svg';">
             </div>
             <div style="font-size: 0.72rem; color: #16A34A; font-weight: 600;">
               <i class="fa-solid fa-circle-check"></i> Foto Utama Aktif
@@ -165,7 +165,12 @@
 
           <label style="display: block; font-size: 0.76rem; font-weight: 600; color: var(--ocean-navy); margin-bottom: 4px;">Ganti File Foto:</label>
           <input type="file" name="cover_image_file" accept="image/*" style="width: 100%; font-size: 0.8rem; margin-bottom: 8px;">
-          <input type="text" name="cover_image_url" value="{{ old('cover_image_url', $product->cover_image) }}" placeholder="Atau URL: /images/photo.jpg" style="width: 100%; padding: 6px 10px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.78rem;">
+          <input type="text" name="cover_image_url" value="{{ old('cover_image_url', $product->category === 'ebook' ? $product->effective_ebook_cover : $product->cover_image) }}" placeholder="Atau URL: /images/photo.jpg" style="width: 100%; padding: 6px 10px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.78rem;">
+          @if($product->category === 'ebook' && $product->parent_id)
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: #92400E; margin-top: 8px; cursor: pointer; font-weight: 600;">
+              <input type="checkbox" name="reset_ebook_cover" value="1"> Samakan kembali dgn cover e-book induk
+            </label>
+          @endif
         </div>
 
         <!-- Foto 2: Sudut Samping / Detail Bahan -->
@@ -214,6 +219,52 @@
           <input type="text" name="gallery_url_3" value="{{ old('gallery_url_3', $img3) }}" placeholder="Atau URL foto ketiga" style="width: 100%; padding: 6px 10px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.78rem;">
         </div>
       </div>
+
+      <!-- KONTROL TERPISAH: COVER KHUSUS E-BOOK DIGITAL (Hanya untuk Novel Induk) -->
+      @if(empty($product->parent_id))
+        <div id="box-separate-ebook-cover" style="margin-top: 22px; background: #EFF6FF; border: 1.5px solid #93C5FD; border-radius: 8px; padding: 18px 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+            <div>
+              <div style="font-size: 0.9rem; font-weight: 700; color: #1E3A8A; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-tablet-screen-button"></i> 2B. Cover Khusus E-Book Digital (Kontrol Terpisah dari Buku Fisik)
+              </div>
+              <p style="font-size: 0.76rem; color: #3B82F6; margin: 4px 0 0; line-height: 1.5;">
+                Cover di atas (Slot 1-3) hanya berlaku untuk <strong>Buku Cetak Fisik</strong>. Upload di kotak ini jika cover katalog <strong>E-Book & Serial Bab</strong> ingin tampil berbeda.
+              </p>
+            </div>
+            <a href="{{ route('admin.ebook_parts.hub') }}" style="background: #FFFFFF; color: #1D4ED8; border: 1px solid #BFDBFE; padding: 5px 12px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; text-decoration: none; white-space: nowrap;">
+              <i class="fa-solid fa-book-bookmark"></i> Kelola di Serial E-Book
+            </a>
+          </div>
+
+          <div style="display: flex; gap: 18px; align-items: center; flex-wrap: wrap;">
+            <div style="display: flex; gap: 12px; align-items: center; background: #FFFFFF; padding: 10px 14px; border-radius: 6px; border: 1px solid #BFDBFE;">
+              <div style="width: 58px; height: 80px; border-radius: 4px; overflow: hidden; background: #0E1A2B; border: 1.5px solid var(--champagne-gold); flex-shrink: 0;">
+                <img src="{{ asset($product->effective_ebook_cover) }}" alt="Cover E-Book" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='/images/mantra.svg';">
+              </div>
+              <div style="font-size: 0.74rem; line-height: 1.45;">
+                @if($product->hasCustomEbookCover())
+                  <span style="color: #065F46; font-weight: 700; display: block;"><i class="fa-solid fa-circle-check"></i> Cover E-Book Berbeda Aktif</span>
+                @else
+                  <span style="color: #92400E; font-weight: 700; display: block;"><i class="fa-solid fa-link"></i> Masih Pakai Cover Fisik</span>
+                @endif
+                <span style="color: #64748B;">Ditampilkan di halaman E-Book, detail bab & keranjang e-book.</span>
+              </div>
+            </div>
+
+            <div style="flex: 1; min-width: 240px;">
+              <label style="display: block; font-size: 0.76rem; font-weight: 700; color: #1E3A8A; margin-bottom: 4px;">Upload Cover E-Book Baru (Opsional):</label>
+              <input type="file" name="ebook_cover_image_file" accept="image/*" style="width: 100%; font-size: 0.8rem; margin-bottom: 8px;">
+              <input type="text" name="ebook_cover_image_url" value="{{ old('ebook_cover_image_url', $product->ebook_cover_image) }}" placeholder="Atau URL Cover E-Book: /images/ebook-cover.jpg" style="width: 100%; padding: 6px 10px; border: 1px solid #BFDBFE; border-radius: 4px; font-size: 0.78rem; background: #FFF;">
+              @if($product->hasCustomEbookCover())
+                <label style="display: flex; align-items: center; gap: 6px; font-size: 0.74rem; color: #92400E; margin-top: 8px; cursor: pointer; font-weight: 600;">
+                  <input type="checkbox" name="reset_ebook_cover" value="1"> Reset & samakan kembali dengan cover buku fisik
+                </label>
+              @endif
+            </div>
+          </div>
+        </div>
+      @endif
     </div>
 
     <!-- SECTION 3: SPESIFIKASI & DESKRIPSI -->
@@ -414,9 +465,13 @@
     const boxCollectors = document.getElementById('box-collectors-items');
     const boxSlot2 = document.getElementById('box-slot-2');
     const boxSlot3 = document.getElementById('box-slot-3');
+    const boxSeparateEbookCover = document.getElementById('box-separate-ebook-cover');
 
     if (secBundle) {
       secBundle.style.display = (cat === 'bundle') ? 'block' : 'none';
+    }
+    if (boxSeparateEbookCover) {
+      boxSeparateEbookCover.style.display = (cat === 'novel') ? 'block' : 'none';
     }
     if (secNovelSeries) {
       secNovelSeries.style.display = (cat === 'novel') ? 'block' : 'none';

@@ -136,6 +136,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('/ebook-parts', [AdminController::class, 'ebookPartsHub'])->name('ebook_parts.hub');
     Route::post('/manuscript/upload-image', [AdminController::class, 'uploadManuscriptImage'])->name('manuscript.upload_image');
     Route::get('/products/{id}/parts', [AdminController::class, 'parts'])->name('products.parts');
+    Route::post('/products/{id}/ebook-cover', [AdminController::class, 'updateEbookCover'])->name('products.ebook_cover');
     Route::post('/products/{id}/parts', [AdminController::class, 'storePart'])->name('products.parts.store');
     Route::delete('/products/parts/{part_id}', [AdminController::class, 'destroyPart'])->name('products.parts.destroy');
 

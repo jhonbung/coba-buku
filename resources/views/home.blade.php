@@ -525,7 +525,7 @@
       @foreach($newArrivals as $item)
         <div class="product-card">
           <div class="card-image-wrap">
-            <img src="{{ asset($item->cover_image) }}" alt="Cover {{ $item->title }}">
+            <img src="{{ asset($item->display_cover) }}" alt="Cover {{ $item->title }}">
             <span class="badge-series">{{ $item->subtitle ?? $item->series_name }}</span>
             @if($item->is_preorder)
               <span class="badge-preorder" style="background: #F59E0B; color: #0F172A; font-weight: 800; font-size: 0.65rem; padding: 4px 8px; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);" title="Estimasi Pengiriman 45 - 60 Hari">

@@ -167,6 +167,26 @@
           <input type="text" name="gallery_url_3" value="{{ old('gallery_url_3') }}" placeholder="Atau URL foto ketiga" style="width: 100%; padding: 6px 10px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.78rem;">
         </div>
       </div>
+
+      <!-- KONTROL TERPISAH: COVER KHUSUS E-BOOK DIGITAL (Saat Tambah Novel) -->
+      <div id="box-separate-ebook-cover" style="margin-top: 22px; background: #EFF6FF; border: 1.5px solid #93C5FD; border-radius: 8px; padding: 18px 20px;">
+        <div style="font-size: 0.9rem; font-weight: 700; color: #1E3A8A; display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+          <i class="fa-solid fa-tablet-screen-button"></i> 2B. Cover Khusus E-Book Digital (Terpisah dari Cover Buku Fisik)
+        </div>
+        <p style="font-size: 0.76rem; color: #3B82F6; margin: 0 0 12px; line-height: 1.5;">
+          Opsional: upload cover khusus untuk tampilan <strong>E-Book Digital</strong> agar berbeda dengan cover buku cetak fisik di atas (Slot 1-3).
+        </p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div>
+            <label style="display: block; font-size: 0.76rem; font-weight: 700; color: #1E3A8A; margin-bottom: 4px;">Upload File Cover E-Book:</label>
+            <input type="file" name="ebook_cover_image_file" accept="image/*" style="width: 100%; font-size: 0.8rem;">
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.76rem; font-weight: 700; color: #1E3A8A; margin-bottom: 4px;">Atau URL Cover E-Book:</label>
+            <input type="text" name="ebook_cover_image_url" value="{{ old('ebook_cover_image_url') }}" placeholder="Atau URL: /images/ebook-cover.jpg" style="width: 100%; padding: 7px 10px; border: 1px solid #BFDBFE; border-radius: 4px; font-size: 0.8rem; background: #FFF;">
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- SECTION 3: SPESIFIKASI & DESKRIPSI -->
@@ -353,9 +373,13 @@
     const boxCollectors = document.getElementById('box-collectors-items');
     const boxSlot2 = document.getElementById('box-slot-2');
     const boxSlot3 = document.getElementById('box-slot-3');
+    const boxSeparateEbookCover = document.getElementById('box-separate-ebook-cover');
 
     if (secBundle) {
       secBundle.style.display = (cat === 'bundle') ? 'block' : 'none';
+    }
+    if (boxSeparateEbookCover) {
+      boxSeparateEbookCover.style.display = (cat === 'novel') ? 'block' : 'none';
     }
     if (secNovelSeries) {
       secNovelSeries.style.display = (cat === 'novel') ? 'block' : 'none';

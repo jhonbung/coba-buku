@@ -41,7 +41,7 @@
         @endphp
         <div class="product-card novel-slide-card" style="border: 1.5px solid var(--soft-beige); background: var(--white); display: flex; flex-direction: column; justify-content: space-between; transition: all 0.25s ease;">
           <div class="card-image-wrap" style="aspect-ratio: 4/5;">
-            <img src="{{ asset($book->cover_image) }}" alt="Cover {{ $book->title }}">
+            <img src="{{ asset($book->effective_ebook_cover) }}" alt="Cover E-Book {{ $book->title }}">
             <span class="badge-series" style="background: var(--ocean-navy); color: var(--champagne-gold); font-weight: 700;">
               {{ $book->series_number ?? 'SERI NOTONEGORO' }}
             </span>

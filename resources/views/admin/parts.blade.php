@@ -31,7 +31,7 @@
 
   @if(isset($errors) && $errors->any())
     <div style="background: #FEE2E2; border: 1px solid #F87171; color: #B91C1C; padding: 14px 18px; border-radius: 6px; margin-bottom: 24px; font-size: 0.88rem;">
-      <strong><i class="fa-solid fa-triangle-exclamation"></i> Gagal menyimpan part:</strong>
+      <strong><i class="fa-solid fa-triangle-exclamation"></i> Gagal menyimpan data:</strong>
       <ul style="margin-left: 20px; margin-top: 6px;">
         @foreach($errors->all() as $err)
           <li>{{ $err }}</li>
@@ -39,6 +39,59 @@
       </ul>
     </div>
   @endif
+
+  <!-- KONTROL COVER KHUSUS E-BOOK (TERPISAH DARI COVER BUKU CETAK FISIK) -->
+  <div class="admin-card" style="padding: 22px 24px; margin-bottom: 24px; border: 1.5px solid var(--champagne-gold); background: #FFFCF7;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+      <div style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; padding: 10px 12px; border-radius: 8px; border: 1px solid #E2E8F0;">
+          <div style="text-align: center;">
+            <span style="display: block; font-size: 0.64rem; font-weight: 700; color: #64748B; text-transform: uppercase; margin-bottom: 4px;">Cover Fisik</span>
+            <img src="{{ asset($product->cover_image ?: '/images/mantra.svg') }}" alt="Cover Fisik" style="width: 44px; height: 62px; object-fit: cover; border-radius: 4px; border: 1px solid #CBD5E1;">
+          </div>
+          <i class="fa-solid fa-arrows-left-right" style="color: #94A3B8; font-size: 0.78rem;"></i>
+          <div style="text-align: center;">
+            <span style="display: block; font-size: 0.64rem; font-weight: 700; color: #1D4ED8; text-transform: uppercase; margin-bottom: 4px;">Cover E-Book</span>
+            <img src="{{ asset($product->effective_ebook_cover) }}" alt="Cover E-Book" style="width: 44px; height: 62px; object-fit: cover; border-radius: 4px; border: 2px solid var(--champagne-gold);">
+          </div>
+        </div>
+
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+            <h3 style="font-family: var(--font-display); font-size: 1.15rem; color: #0F172A; margin: 0;">
+              Kontrol Cover Khusus E-Book
+            </h3>
+            @if($product->hasCustomEbookCover())
+              <span style="font-size: 0.7rem; background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; padding: 2px 8px; border-radius: 999px; font-weight: 700;">
+                <i class="fa-solid fa-check"></i> Cover E-Book Berbeda dari Fisik
+              </span>
+            @else
+              <span style="font-size: 0.7rem; background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; padding: 2px 8px; border-radius: 999px; font-weight: 700;">
+                Masih Mengikuti Cover Fisik
+              </span>
+            @endif
+          </div>
+          <p style="margin: 0; font-size: 0.8rem; color: #64748B; max-width: 460px;">
+            Atur cover tampilan halaman E-Book & semua part di bawah agar berbeda dari cover buku cetak fisik.
+          </p>
+        </div>
+      </div>
+
+      <form action="{{ route('admin.products.ebook_cover', $product->id) }}" method="POST" enctype="multipart/form-data" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        @csrf
+        <input type="file" name="ebook_cover_image_file" accept="image/*" style="font-size: 0.78rem; padding: 7px 10px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFF; max-width: 220px;">
+        <input type="text" name="ebook_cover_image_url" value="{{ $product->ebook_cover_image }}" placeholder="Atau URL cover e-book..." style="font-size: 0.8rem; padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 6px; width: 190px; background: #FFF;">
+        <button type="submit" class="btn btn-gold" style="padding: 9px 16px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan Cover E-Book
+        </button>
+        @if($product->hasCustomEbookCover())
+          <button type="submit" name="reset_ebook_cover" value="1" onclick="return confirm('Samakan cover e-book dengan cover buku fisik?')" style="background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; padding: 9px 12px; border-radius: 6px; font-size: 0.76rem; font-weight: 700; cursor: pointer;">
+            Reset ke Fisik
+          </button>
+        @endif
+      </form>
+    </div>
+  </div>
 
   <div class="admin-split-layout">
     <!-- LEFT: List of Existing Parts -->

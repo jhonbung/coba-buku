@@ -20,7 +20,7 @@
     <!-- LEFT COLUMN: Book Cover & Digital Features -->
     <div class="product-detail-sticky">
       <div style="background: var(--ocean-navy-deep); padding: 24px; border-radius: var(--radius-md); border: 2px solid var(--champagne-gold); box-shadow: var(--shadow-lg); text-align: center; position: relative;">
-        <img src="{{ asset($book->cover_image) }}" alt="Cover E-Book {{ $book->title }}" style="max-height: 480px; max-width: 100%; margin: 0 auto; border-radius: var(--radius-sm); box-shadow: 0 10px 25px rgba(0,0,0,0.5); display: block;">
+        <img src="{{ asset($book->effective_ebook_cover) }}" alt="Cover E-Book {{ $book->title }}" style="max-height: 480px; max-width: 100%; margin: 0 auto; border-radius: var(--radius-sm); box-shadow: 0 10px 25px rgba(0,0,0,0.5); display: block;">
         
         <div style="position: absolute; top: 18px; left: 18px; background: rgba(23, 43, 73, 0.9); border: 1px solid var(--champagne-gold); color: var(--champagne-gold); padding: 4px 12px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px;">
           <i class="fa-solid fa-tablet-screen-button"></i> EDISI DIGITAL
@@ -329,7 +329,7 @@
           @foreach($otherEbooks as $other)
             <div class="product-card novel-slide-card" style="border: 1.5px solid var(--soft-beige); background: var(--white); display: flex; flex-direction: column; justify-content: space-between; transition: all 0.25s ease;" onmouseover="this.style.borderColor='var(--champagne-gold)'; this.style.transform='translateY(-4px)';" onmouseout="this.style.borderColor='var(--soft-beige)'; this.style.transform='none';">
               <div class="card-image-wrap" style="aspect-ratio: 4/5;">
-                <img src="{{ asset($other->cover_image) }}" alt="Cover {{ $other->title }}">
+                <img src="{{ asset($other->effective_ebook_cover) }}" alt="Cover E-Book {{ $other->title }}">
                 <span class="badge-series" style="background: var(--ocean-navy); color: var(--champagne-gold); font-weight: 700;">
                   {{ $other->series_number ?? 'SERI' }}
                 </span>
