@@ -71,10 +71,12 @@
         <div class="card-details">
           <span class="product-series">{{ $book->series_name }}</span>
           <h3 class="product-title">{{ $book->title }}</h3>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;">{{ $book->genre }}</p>
-          <a href="{{ route('novels.show', $book->slug) }}" class="btn-card btn-card-primary" style="margin-top: auto;">
-            Lihat Koleksi
-          </a>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 16px;">{{ $book->genre }}</p>
+          <div class="card-actions" style="margin-top: auto;">
+            <a href="{{ route('novels.show', $book->slug) }}" class="btn-card btn-card-primary">
+              Lihat Koleksi
+            </a>
+          </div>
         </div>
       </div>
     @endforeach

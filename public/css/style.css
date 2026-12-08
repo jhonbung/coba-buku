@@ -1122,6 +1122,11 @@ img {
   transition: transform 160ms var(--ease-out-strong), background 200ms ease, color 200ms ease, border-color 200ms ease;
 }
 
+.card-details > .btn-card {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
 .btn-card:active {
   transform: scale(0.96);
 }
