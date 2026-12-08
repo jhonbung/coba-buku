@@ -35,6 +35,9 @@
     overflow: hidden;
     user-select: none;
   }
+  .bv-carousel-frame.has-multiple {
+    padding: 24px 70px;
+  }
   .bv-carousel-viewport {
     overflow: hidden;
     width: 100%;
@@ -111,6 +114,9 @@
     .bv-carousel-frame {
       padding: 16px;
     }
+    .bv-carousel-frame.has-multiple {
+      padding: 16px 52px;
+    }
     .bv-carousel-arrow {
       width: 36px;
       height: 36px;
@@ -126,7 +132,7 @@
 </style>
 @endonce
 
-<div id="{{ $carouselId }}" class="bv-carousel-frame" data-total="{{ count($normalizedImages) }}" data-index="0">
+<div id="{{ $carouselId }}" class="bv-carousel-frame {{ $hasMultiple ? 'has-multiple' : '' }}" data-total="{{ count($normalizedImages) }}" data-index="0">
   @if($hasMultiple)
     <span class="bv-carousel-counter" id="{{ $carouselId }}-counter">1 / {{ count($normalizedImages) }}</span>
   @endif

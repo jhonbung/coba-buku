@@ -304,6 +304,8 @@
     .novel-slider-container {
       position: relative;
       width: 100%;
+      padding: 0 58px;
+      box-sizing: border-box;
     }
     .novel-slider-track {
       display: flex;
@@ -321,7 +323,7 @@
     }
     .novel-slide-card {
       flex: 0 0 calc(25% - 18px);
-      min-width: 250px;
+      min-width: 225px;
       max-width: 290px;
       scroll-snap-align: start;
     }
@@ -354,19 +356,22 @@
       transform: translateY(-50%) scale(0.95);
     }
     .slider-arrow-btn.prev {
-      left: -20px;
+      left: 0;
     }
     .slider-arrow-btn.next {
-      right: -20px;
+      right: 0;
     }
 
     @media (max-width: 992px) {
       .novel-group-container {
         padding: 28px 20px;
       }
+      .novel-slider-container {
+        padding: 0 50px;
+      }
       .novel-slide-card {
         flex: 0 0 calc(50% - 12px);
-        min-width: 240px;
+        min-width: 220px;
       }
       .slider-arrow-btn {
         width: 40px;
@@ -374,10 +379,10 @@
         font-size: 1rem;
       }
       .slider-arrow-btn.prev {
-        left: -10px;
+        left: 0;
       }
       .slider-arrow-btn.next {
-        right: -10px;
+        right: 0;
       }
       .hero-nav-btn {
         display: flex !important;
@@ -468,30 +473,33 @@
         margin-bottom: 32px !important;
         border-radius: 12px !important;
       }
+      .novel-slider-container {
+        padding: 0 44px !important;
+      }
       .novel-slider-track {
         gap: 14px !important;
-        padding: 6px 4px 18px !important;
+        padding: 6px 2px 18px !important;
         scroll-snap-type: x mandatory !important;
       }
       .novel-slide-card {
-        flex: 0 0 270px !important;
-        min-width: 270px !important;
-        max-width: 82vw !important;
+        flex: 0 0 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
         scroll-snap-align: center !important;
       }
       .slider-arrow-btn {
-        width: 38px !important;
-        height: 38px !important;
-        font-size: 0.92rem !important;
+        width: 34px !important;
+        height: 34px !important;
+        font-size: 0.88rem !important;
         top: 42% !important;
         background: rgba(255, 255, 255, 0.96) !important;
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25) !important;
       }
       .slider-arrow-btn.prev {
-        left: 2px !important;
+        left: 0 !important;
       }
       .slider-arrow-btn.next {
-        right: 2px !important;
+        right: 0 !important;
       }
       .novel-slider-container.dark-theme .slider-arrow-btn {
         background: rgba(23, 43, 73, 0.92) !important;
