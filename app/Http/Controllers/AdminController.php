@@ -259,6 +259,8 @@ class AdminController extends Controller
     public function updateOrderStatus(Request $request, string $order_number)
     {
         $order = Order::where('order_number', $order_number)->firstOrFail();
+        $previousStatus = strtolower((string) $order->order_status);
+        $previousTracking = (string) $order->tracking_number;
 
         $updateData = [
             'order_status' => $request->input('order_status', $order->order_status),
@@ -273,6 +275,12 @@ class AdminController extends Controller
         }
 
         $order->update($updateData);
+        $order->refresh();
+
+        $newStatus = strtolower((string) $order->order_status);
+        if ($newStatus === 'shipped' && ($previousStatus !== 'shipped' || ($request->filled('tracking_number') && $order->tracking_number !== $previousTracking))) {
+            \App\Services\OrderMailService::sendOrderShipped($order);
+        }
 
         return back()->with('success', "Status dan resi pesanan #{$order->order_number} berhasil diperbarui!");
     }

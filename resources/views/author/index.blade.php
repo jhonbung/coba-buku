@@ -1,6 +1,9 @@
 @extends('layouts.app')
 
 @section('title', 'About the Author — BIANCA VEANA')
+@section('meta_description', 'Mengenal Bianca Veana, penulis serial The Seven Notonegoro Series dan karya romansa eksklusif Bianca Veana Universe.')
+@section('og_title', 'Tentang Penulis Bianca Veana — Official Bookstore')
+@section('og_description', 'Mengenal Bianca Veana dan seluruh koleksi novel cetak serta e-book resmi Bianca Veana Universe.')
 
 @section('content')
 <div class="bv-page-banner">

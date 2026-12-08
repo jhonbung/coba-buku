@@ -3,8 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>@yield('title', 'BIANCA VEANA — Official Author & Luxury Bookstore')</title>
-  <meta name="description" content="Website resmi Bianca Veana Bookstore. Pusat penjualan novel cetak, e-book eksklusif, dan merchandise resmi The Seven Notonegoro Series.">
+  @php
+    $seoTitle = trim($__env->yieldContent('title')) ?: 'BIANCA VEANA — Official Author & Luxury Bookstore';
+    $seoDesc = trim($__env->yieldContent('meta_description')) ?: 'Website resmi Bianca Veana Bookstore. Pusat penjualan novel cetak, e-book eksklusif, dan merchandise resmi The Seven Notonegoro Series.';
+    $seoOgTitle = trim($__env->yieldContent('og_title')) ?: $seoTitle;
+    $seoOgDesc = trim($__env->yieldContent('og_description')) ?: $seoDesc;
+    $seoOgImageRaw = trim($__env->yieldContent('og_image')) ?: asset('images/hero-slide-1.jpg');
+    $seoOgImage = str_starts_with($seoOgImageRaw, 'http://') || str_starts_with($seoOgImageRaw, 'https://')
+      ? $seoOgImageRaw
+      : url($seoOgImageRaw);
+    $seoOgType = trim($__env->yieldContent('og_type')) ?: 'website';
+  @endphp
+  <title>{{ $seoTitle }}</title>
+  <meta name="description" content="{{ $seoDesc }}">
+  <link rel="canonical" href="{{ url()->current() }}">
+  <meta property="og:site_name" content="Bianca Veana Official Bookstore">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:type" content="{{ $seoOgType }}">
+  <meta property="og:url" content="{{ url()->current() }}">
+  <meta property="og:title" content="{{ $seoOgTitle }}">
+  <meta property="og:description" content="{{ $seoOgDesc }}">
+  <meta property="og:image" content="{{ $seoOgImage }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ $seoOgTitle }}">
+  <meta name="twitter:description" content="{{ $seoOgDesc }}">
+  <meta name="twitter:image" content="{{ $seoOgImage }}">
   <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1097,6 +1120,14 @@
     <div style="background: #FFF8E1; border-bottom: 1px solid #FFE082; color: #F57F17; padding: 14px 0; text-align: center; font-size: 0.92rem;">
       <div class="container">
         <i class="fa-solid fa-triangle-exclamation"></i> {{ session('warning') }}
+      </div>
+    </div>
+  @endif
+
+  @if(session('error'))
+    <div style="background: #FEE2E2; border-bottom: 1px solid #FCA5A5; color: #991B1B; padding: 14px 0; text-align: center; font-size: 0.92rem; font-weight: 600;">
+      <div class="container">
+        <i class="fa-solid fa-circle-xmark"></i> {{ session('error') }}
       </div>
     </div>
   @endif

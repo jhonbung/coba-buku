@@ -66,6 +66,9 @@
           <label for="password" style="font-size: 0.82rem; font-weight: 700; color: var(--ocean-navy); text-transform: uppercase; letter-spacing: 0.5px;">
             Kata Sandi *
           </label>
+          <a href="{{ route('password.request') }}" style="font-size: 0.78rem; color: var(--champagne-gold); font-weight: 600; text-decoration: none;" onmouseover="this.style.textDecoration='underline';" onmouseout="this.style.textDecoration='none';">
+            Lupa kata sandi?
+          </a>
         </div>
         <div style="position: relative;">
           <input type="password" id="password" name="password" required placeholder="Masukkan kata sandi Anda" style="width: 100%; padding: 12px 14px 12px 40px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.9rem; box-sizing: border-box; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--champagne-gold)';" onblur="this.style.borderColor='var(--soft-beige)';">

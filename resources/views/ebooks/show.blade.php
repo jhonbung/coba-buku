@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('title', 'E-Book & Bab Digital ' . $book->title . ' — Bianca Veana Official')
+@section('meta_description', Str::limit(strip_tags((string) $book->synopsis), 155))
+@section('og_title', 'E-Book ' . $book->title . ' — Bianca Veana Official')
+@section('og_description', Str::limit(strip_tags((string) $book->synopsis), 155))
+@section('og_image', asset($book->effective_ebook_cover))
+@section('og_type', 'book')
 
 @section('content')
 <!-- Breadcrumbs -->

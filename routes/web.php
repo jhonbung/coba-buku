@@ -43,6 +43,55 @@ Route::get('/bundles/{slug}', [BundleController::class, 'show'])->name('bundles.
 // 5. About the Author
 Route::get('/about-author', [AuthorController::class, 'index'])->name('author.index');
 
+// 5b. SEO Sitemap XML
+Route::get('/sitemap.xml', function () {
+    $products = \App\Models\Product::whereNull('parent_id')->orderBy('updated_at', 'desc')->get();
+    $urls = [
+        ['loc' => route('home'), 'lastmod' => now()->toAtomString(), 'priority' => '1.0'],
+        ['loc' => route('novels.index'), 'lastmod' => now()->toAtomString(), 'priority' => '0.9'],
+        ['loc' => route('ebooks.index'), 'lastmod' => now()->toAtomString(), 'priority' => '0.9'],
+        ['loc' => route('merchandise.index'), 'lastmod' => now()->toAtomString(), 'priority' => '0.8'],
+        ['loc' => route('bundles.index'), 'lastmod' => now()->toAtomString(), 'priority' => '0.8'],
+        ['loc' => route('author.index'), 'lastmod' => now()->toAtomString(), 'priority' => '0.7'],
+    ];
+
+    foreach ($products as $prod) {
+        $loc = match ($prod->category) {
+            'novel' => route('novels.show', $prod->slug),
+            'merchandise' => route('merchandise.show', $prod->slug),
+            'bundle' => route('bundles.show', $prod->slug),
+            default => null,
+        };
+        if ($loc) {
+            $urls[] = [
+                'loc' => $loc,
+                'lastmod' => optional($prod->updated_at)->toAtomString() ?? now()->toAtomString(),
+                'priority' => '0.8',
+            ];
+        }
+        if ($prod->category === 'novel' && $prod->subcategory === 'notonegoro') {
+            $urls[] = [
+                'loc' => route('ebooks.show', $prod->slug),
+                'lastmod' => optional($prod->updated_at)->toAtomString() ?? now()->toAtomString(),
+                'priority' => '0.8',
+            ];
+        }
+    }
+
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    foreach ($urls as $u) {
+        $xml .= "  <url>\n";
+        $xml .= '    <loc>' . e($u['loc']) . "</loc>\n";
+        $xml .= '    <lastmod>' . e($u['lastmod']) . "</lastmod>\n";
+        $xml .= '    <priority>' . e($u['priority']) . "</priority>\n";
+        $xml .= "  </url>\n";
+    }
+    $xml .= '</urlset>';
+
+    return response($xml, 200)->header('Content-Type', 'application/xml');
+})->name('sitemap');
+
 // 6. Shopping Cart
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
@@ -83,6 +132,10 @@ Route::post('/login', [CustomerAuthController::class, 'login'])->name('login.sub
 Route::get('/register', [CustomerAuthController::class, 'showRegisterForm'])->name('register');
 Route::post('/register', [CustomerAuthController::class, 'register'])->name('register.submit');
 Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
+Route::get('/forgot-password', [CustomerAuthController::class, 'showForgotPasswordForm'])->name('password.request');
+Route::post('/forgot-password', [CustomerAuthController::class, 'sendResetLinkEmail'])->name('password.email');
+Route::get('/reset-password/{token}', [CustomerAuthController::class, 'showResetPasswordForm'])->name('password.reset');
+Route::post('/reset-password', [CustomerAuthController::class, 'resetPassword'])->name('password.update');
 
 // Customer Account Protected
 Route::middleware('auth')->group(function () {

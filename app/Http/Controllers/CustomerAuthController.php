@@ -8,6 +8,9 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 
 class CustomerAuthController extends Controller
 {
@@ -112,6 +115,93 @@ class CustomerAuthController extends Controller
         session()->forget('cart');
 
         return redirect()->route('home')->with('success', 'Anda telah berhasil keluar dari akun pembaca.');
+    }
+
+    public function showForgotPasswordForm()
+    {
+        return view('auth.forgot-password');
+    }
+
+    public function sendResetLinkEmail(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+        ], [
+            'email.required' => 'Silakan masukkan alamat email akun Anda.',
+            'email.email' => 'Format alamat email tidak valid.',
+        ]);
+
+        $email = strtolower(trim($request->input('email')));
+        $user = User::where('email', $email)->first();
+
+        if ($user && $user->is_admin) {
+            return back()->withErrors([
+                'email' => 'Akun administrator tidak dapat di-reset melalui halaman pembaca.',
+            ]);
+        }
+
+        try {
+            $status = Password::sendResetLink(['email' => $email]);
+        } catch (\Throwable $e) {
+            Log::warning('Password reset email failed: ' . $e->getMessage());
+            return back()->withInput()->withErrors([
+                'email' => 'Server email sedang mengalami kendala. Silakan coba lagi beberapa saat atau hubungi Customer Care WhatsApp 0817752901.',
+            ]);
+        }
+
+        if ($status === Password::RESET_LINK_SENT) {
+            return back()->with('success', 'Tautan atur ulang kata sandi telah dikirim ke email Anda. Silakan periksa folder Inbox atau Spam.');
+        }
+
+        return back()->withInput()->withErrors([
+            'email' => 'Alamat email tersebut belum terdaftar di Bianca Veana Bookstore.',
+        ]);
+    }
+
+    public function showResetPasswordForm(Request $request, string $token)
+    {
+        return view('auth.reset-password', [
+            'token' => $token,
+            'email' => $request->query('email', ''),
+        ]);
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'token' => 'required',
+            'email' => 'required|email',
+            'password' => 'required|string|min:6|confirmed',
+        ], [
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.min' => 'Kata sandi minimal 6 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+        ]);
+
+        $credentials = [
+            'email' => strtolower(trim($request->input('email'))),
+            'password' => $request->input('password'),
+            'password_confirmation' => $request->input('password_confirmation'),
+            'token' => $request->input('token'),
+        ];
+
+        $status = Password::reset($credentials, function (User $user, string $password) {
+            $user->forceFill([
+                'password' => Hash::make($password),
+            ])->setRememberToken(Str::random(60));
+
+            $user->save();
+        });
+
+        if ($status === Password::PASSWORD_RESET) {
+            return redirect()->route('login')->with('success', 'Kata sandi Anda berhasil diperbarui! Silakan masuk dengan kata sandi baru.');
+        }
+
+        return back()->withInput($request->only('email'))->withErrors([
+            'email' => 'Tautan reset kata sandi sudah tidak valid atau kedaluwarsa. Silakan minta tautan baru.',
+        ]);
     }
 
     public function profile()

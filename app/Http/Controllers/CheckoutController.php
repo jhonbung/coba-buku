@@ -8,9 +8,11 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Services\DuitkuService;
+use App\Services\OrderMailService;
 use App\Services\ShippingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -42,6 +44,21 @@ class CheckoutController extends Controller
 
         if (empty($cart)) {
             return redirect()->route('novels.index')->with('warning', 'Keranjang belanja Anda masih kosong.');
+        }
+
+        // Pre-validate stock availability before rendering checkout
+        foreach ($cart as $item) {
+            $prodCheck = Product::find($item['id']);
+            if (!$prodCheck) {
+                return redirect()->route('cart.index')->with('error', "Produk \"{$item['title']}\" sudah tidak tersedia.");
+            }
+            if ($prodCheck->category !== 'ebook' && !$prodCheck->is_preorder && (int) $prodCheck->stock < (int) $item['quantity']) {
+                $avail = max(0, (int) $prodCheck->stock);
+                $msg = $avail === 0
+                    ? "Maaf, stok \"{$prodCheck->title}\" baru saja habis. Silakan hapus dari keranjang."
+                    : "Maaf, stok \"{$prodCheck->title}\" hanya tersisa {$avail} unit. Silakan kurangi jumlah di keranjang.";
+                return redirect()->route('cart.index')->with('error', $msg);
+            }
         }
 
         $subtotal = 0;
@@ -233,24 +250,6 @@ class CheckoutController extends Controller
         $courierName = $hasPhysicalItems ? $request->input('courier') : 'Digital Delivery (Email Langsung)';
         $shippingCost = $hasPhysicalItems ? (int) $request->input('shipping_cost', 10000) : 0;
 
-        // Hitung diskon voucher dari sesi jika ada
-        $appliedCoupon = session()->get('applied_coupon', null);
-        $couponCode = null;
-        $discountAmount = 0;
-
-        if ($appliedCoupon) {
-            $couponModel = Coupon::where('code', $appliedCoupon['code'])->first();
-            if ($couponModel && $couponModel->checkValidity($subtotal, $shippingCost)['valid']) {
-                $couponCode = $couponModel->code;
-                $discountAmount = $couponModel->calculateDiscount($subtotal, $shippingCost);
-                $couponModel->increment('usage_count');
-            }
-        }
-
-        $totalAmount = max(0, ($subtotal + $shippingCost) - $discountAmount);
-
-        $orderNumber = 'BV-' . date('Ymd') . '-' . strtoupper(Str::random(5));
-        
         $prov = $request->input('province', '');
         $rawCity = $request->input('city', '');
         $cityParts = explode('|', $rawCity);
@@ -258,57 +257,105 @@ class CheckoutController extends Controller
         $dist = $request->input('district', '');
         $fullLocation = $dist ? "{$cityName}, {$prov} (Kec. {$dist})" : "{$cityName}, {$prov}";
 
-        $order = Order::create([
-            'user_id' => $userId,
-            'order_number' => $orderNumber,
-            'customer_name' => $request->input('customer_name'),
-            'customer_email' => $request->input('customer_email'),
-            'customer_phone' => $request->input('customer_phone'),
-            'shipping_address' => $hasPhysicalItems 
-                ? $request->input('shipping_address') 
-                : 'Pengiriman Digital (Akses dikirim via Email & WhatsApp)',
-            'city' => $hasPhysicalItems ? $fullLocation : 'Online / Digital Delivery',
-            'postal_code' => $hasPhysicalItems ? $request->input('postal_code') : '-',
-            'courier' => $courierName,
-            'coupon_code' => $couponCode,
-            'discount_amount' => $discountAmount,
-            'shipping_cost' => $shippingCost,
-            'subtotal' => $subtotal,
-            'total_amount' => $totalAmount,
-            'payment_method' => $request->input('payment_method', 'Duitku Payment Gateway (QRIS / VA / E-Wallet)'),
-            'payment_status' => 'pending',
-            'order_status' => 'pending',
-            'tracking_number' => $hasPhysicalItems ? $orderNumber : 'DIGITAL-ACCESS',
-            'digital_delivered' => false,
-            'notes' => $request->input('notes'),
-        ]);
+        try {
+            $order = DB::transaction(function () use ($request, $cart, $subtotal, $hasPhysicalItems, $courierName, $shippingCost, $userId, $fullLocation) {
+                $lockedProducts = [];
+                foreach ($cart as $item) {
+                    $product = Product::where('id', $item['id'])->lockForUpdate()->first();
+                    if (!$product) {
+                        throw new \RuntimeException("Produk \"{$item['title']}\" sudah tidak tersedia.");
+                    }
 
-        foreach ($cart as $item) {
-            $product = Product::find($item['id']);
-            $accessUrl = null;
-            if ($product) {
-                if ($product->category === 'ebook') {
-                    $accessUrl = $product->digital_file_url;
-                } elseif ($product->category === 'bundle') {
-                    $bundleEbook = $product->getBundleEbooks()->first(fn ($eb) => !empty($eb->digital_file_url));
-                    $accessUrl = $bundleEbook?->digital_file_url;
+                    $qty = max(1, (int) $item['quantity']);
+                    if ($product->category !== 'ebook' && !$product->is_preorder && (int) $product->stock < $qty) {
+                        $avail = max(0, (int) $product->stock);
+                        $msg = $avail === 0
+                            ? "Maaf, stok \"{$product->title}\" baru saja habis. Silakan perbarui keranjang Anda."
+                            : "Maaf, stok \"{$product->title}\" hanya tersisa {$avail} unit. Silakan kurangi jumlah di keranjang.";
+                        throw new \RuntimeException($msg);
+                    }
+
+                    $lockedProducts[$item['id']] = $product;
                 }
-            }
 
-            OrderItem::create([
-                'order_id' => $order->id,
-                'product_id' => $item['id'],
-                'product_title' => $item['title'],
-                'price' => $item['price'],
-                'quantity' => $item['quantity'],
-                'subtotal' => $item['price'] * $item['quantity'],
-                'digital_access_url' => $accessUrl,
-            ]);
+                // Hitung diskon voucher dari sesi jika ada
+                $appliedCoupon = session()->get('applied_coupon', null);
+                $couponCode = null;
+                $discountAmount = 0;
 
-            // Deduct stock if physical
-            if ($product && $product->category !== 'ebook') {
-                $product->decrement('stock', $item['quantity']);
-            }
+                if ($appliedCoupon) {
+                    $couponModel = Coupon::where('code', $appliedCoupon['code'])->lockForUpdate()->first();
+                    if ($couponModel && $couponModel->checkValidity($subtotal, $shippingCost)['valid']) {
+                        $couponCode = $couponModel->code;
+                        $discountAmount = $couponModel->calculateDiscount($subtotal, $shippingCost);
+                        $couponModel->increment('usage_count');
+                    }
+                }
+
+                $totalAmount = max(0, ($subtotal + $shippingCost) - $discountAmount);
+                $orderNumber = 'BV-' . date('Ymd') . '-' . strtoupper(Str::random(5));
+
+                $order = Order::create([
+                    'user_id' => $userId,
+                    'order_number' => $orderNumber,
+                    'customer_name' => $request->input('customer_name'),
+                    'customer_email' => $request->input('customer_email'),
+                    'customer_phone' => $request->input('customer_phone'),
+                    'shipping_address' => $hasPhysicalItems
+                        ? $request->input('shipping_address')
+                        : 'Pengiriman Digital (Akses dikirim via Email & WhatsApp)',
+                    'city' => $hasPhysicalItems ? $fullLocation : 'Online / Digital Delivery',
+                    'postal_code' => $hasPhysicalItems ? $request->input('postal_code') : '-',
+                    'courier' => $courierName,
+                    'coupon_code' => $couponCode,
+                    'discount_amount' => $discountAmount,
+                    'shipping_cost' => $shippingCost,
+                    'subtotal' => $subtotal,
+                    'total_amount' => $totalAmount,
+                    'payment_method' => $request->input('payment_method', 'Duitku Payment Gateway (QRIS / VA / E-Wallet)'),
+                    'payment_status' => 'pending',
+                    'order_status' => 'pending',
+                    'tracking_number' => $hasPhysicalItems ? $orderNumber : 'DIGITAL-ACCESS',
+                    'digital_delivered' => false,
+                    'notes' => $request->input('notes'),
+                ]);
+
+                foreach ($cart as $item) {
+                    $product = $lockedProducts[$item['id']] ?? null;
+                    $qty = max(1, (int) $item['quantity']);
+                    $accessUrl = null;
+                    if ($product) {
+                        if ($product->category === 'ebook') {
+                            $accessUrl = $product->digital_file_url;
+                        } elseif ($product->category === 'bundle') {
+                            $bundleEbook = $product->getBundleEbooks()->first(fn ($eb) => !empty($eb->digital_file_url));
+                            $accessUrl = $bundleEbook?->digital_file_url;
+                        }
+                    }
+
+                    OrderItem::create([
+                        'order_id' => $order->id,
+                        'product_id' => $item['id'],
+                        'product_title' => $item['title'],
+                        'price' => $item['price'],
+                        'quantity' => $qty,
+                        'subtotal' => $item['price'] * $qty,
+                        'digital_access_url' => $accessUrl,
+                    ]);
+
+                    // Deduct stock safely if physical (never allow negative stock)
+                    if ($product && $product->category !== 'ebook') {
+                        $deduct = min($qty, max(0, (int) $product->stock));
+                        if ($deduct > 0) {
+                            $product->decrement('stock', $deduct);
+                        }
+                    }
+                }
+
+                return $order;
+            });
+        } catch (\RuntimeException $e) {
+            return redirect()->route('cart.index')->with('error', $e->getMessage());
         }
 
         // Generate Invoice Reference via Duitku POP
@@ -318,6 +365,8 @@ class CheckoutController extends Controller
         CartItem::where('user_id', $userId)->delete();
         session()->forget('cart');
         session()->forget('applied_coupon');
+
+        OrderMailService::sendOrderCreated($order);
 
         return redirect()->route('checkout.payment', ['order_number' => $order->order_number]);
     }
@@ -495,6 +544,7 @@ class CheckoutController extends Controller
      */
     protected function markOrderPaid(Order $order): void
     {
+        $wasAlreadyPaid = $order->payment_status === 'paid';
         $isDigital = str_contains($order->shipping_address, 'Digital') || $order->courier === 'Digital Delivery (Email Langsung)';
 
         $order->update([
@@ -502,6 +552,10 @@ class CheckoutController extends Controller
             'order_status' => $isDigital ? 'completed' : 'processing',
             'digital_delivered' => true,
         ]);
+
+        if (!$wasAlreadyPaid) {
+            OrderMailService::sendOrderPaid($order);
+        }
     }
 
     public function success(string $order_number)

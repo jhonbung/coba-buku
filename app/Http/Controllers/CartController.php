@@ -72,7 +72,20 @@ class CartController extends Controller
             'product_id' => $productId,
         ]);
 
-        $cartItem->quantity = ($cartItem->exists ? $cartItem->quantity : 0) + $quantity;
+        $desiredQty = ($cartItem->exists ? $cartItem->quantity : 0) + $quantity;
+        $stockError = $this->validateProductStock($product, $desiredQty);
+        if ($stockError !== null) {
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $stockError,
+                ], 422);
+            }
+
+            return back()->with('error', $stockError);
+        }
+
+        $cartItem->quantity = $desiredQty;
         $cartItem->save();
 
         $cart = $this->getUserCartArray($userId);
@@ -103,6 +116,12 @@ class CartController extends Controller
         $userId = Auth::guard('web')->id();
 
         if ($quantity > 0) {
+            $product = Product::findOrFail($productId);
+            $stockError = $this->validateProductStock($product, $quantity);
+            if ($stockError !== null) {
+                return redirect()->route('cart.index')->with('error', $stockError);
+            }
+
             CartItem::updateOrCreate(
                 ['user_id' => $userId, 'product_id' => $productId],
                 ['quantity' => $quantity]
@@ -168,5 +187,23 @@ class CartController extends Controller
         }
 
         return $cart;
+    }
+
+    private function validateProductStock(Product $product, int $desiredQty): ?string
+    {
+        if ($product->category === 'ebook' || $product->is_preorder) {
+            return null;
+        }
+
+        $available = (int) $product->stock;
+        if ($available <= 0) {
+            return "Maaf, stok \"{$product->title}\" saat ini sedang habis.";
+        }
+
+        if ($desiredQty > $available) {
+            return "Maaf, stok \"{$product->title}\" hanya tersisa {$available} unit.";
+        }
+
+        return null;
     }
 }

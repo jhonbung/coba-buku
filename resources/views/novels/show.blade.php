@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('title', $novel->title . ' — Bianca Veana Official')
+@section('meta_description', Str::limit(strip_tags((string) $novel->synopsis), 155))
+@section('og_title', $novel->title . ' (' . $novel->display_price_label . ') — Bianca Veana Official')
+@section('og_description', Str::limit(strip_tags((string) $novel->synopsis), 155))
+@section('og_image', asset($novel->cover_image ?: 'images/hero-slide-1.jpg'))
+@section('og_type', 'book')
 
 @push('styles')
 <style>

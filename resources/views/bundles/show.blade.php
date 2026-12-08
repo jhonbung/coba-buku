@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('title', $bundle->title . ' — Paket Bundle Resmi Bianca Veana')
+@section('meta_description', Str::limit(strip_tags((string) $bundle->synopsis), 155))
+@section('og_title', $bundle->title . ' (' . $bundle->formatted_price . ') — Paket Bundle Bianca Veana')
+@section('og_description', Str::limit(strip_tags((string) $bundle->synopsis), 155))
+@section('og_image', asset($bundle->cover_image ?: 'images/hero-slide-1.jpg'))
+@section('og_type', 'product')
 
 @section('content')
 @php

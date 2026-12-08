@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('title', $product->title . ' — Merchandise Resmi Bianca Veana')
+@section('meta_description', Str::limit(strip_tags((string) $product->synopsis), 155))
+@section('og_title', $product->title . ' (' . $product->formatted_price . ') — Merchandise Resmi Bianca Veana')
+@section('og_description', Str::limit(strip_tags((string) $product->synopsis), 155))
+@section('og_image', asset($product->cover_image ?: 'images/hero-slide-1.jpg'))
+@section('og_type', 'product')
 
 @section('content')
 <!-- Breadcrumbs -->
