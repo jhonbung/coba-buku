@@ -179,7 +179,7 @@
                   @endif
 
                   @if($totalOrders > 0)
-                    <a href="{{ route('admin.orders', ['search' => $c->email]) }}" style="font-size: 0.7rem; color: #2563EB; text-decoration: underline; font-weight: 600;">
+                    <a href="{{ route('admin.orders', ['user_id' => $c->id]) }}" style="font-size: 0.7rem; color: #2563EB; text-decoration: underline; font-weight: 600;">
                       Lihat Pesanan
                     </a>
                   @endif

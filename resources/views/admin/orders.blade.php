@@ -246,6 +246,17 @@
   </div>
 
   <!-- KONTROL TAB KATEGORI & PENCARIAN PESANAN -->
+  @if(!empty($filteredCustomer))
+    <div style="background: #EFF6FF; border: 1.5px solid #93C5FD; border-radius: 10px; padding: 12px 18px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div style="font-size: 0.85rem; color: #1E3A8A;">
+        <i class="fa-solid fa-user-check"></i> Menampilkan seluruh pesanan milik akun: <strong>{{ $filteredCustomer->name }}</strong> ({{ $filteredCustomer->email }}) — <strong>{{ $orders->total() }} Pesanan</strong>
+      </div>
+      <a href="{{ route('admin.orders') }}" style="background: #FFFFFF; color: #1D4ED8; border: 1px solid #BFDBFE; padding: 5px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; text-decoration: none;">
+        Tampilkan Semua Pesanan
+      </a>
+    </div>
+  @endif
+
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 14px;">
     
     <!-- Tab Filter Kategori -->

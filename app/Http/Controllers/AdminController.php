@@ -114,9 +114,18 @@ class AdminController extends Controller
         $selectedCategory = $request->query('category', 'all');
         $statusFilter = $request->query('status', 'all');
         $search = $request->query('search');
+        $userIdFilter = $request->query('user_id');
+        $filteredCustomer = $userIdFilter ? \App\Models\User::find($userIdFilter) : null;
 
         // Query base untuk pesanan
         $query = Order::with('items.product')->latest();
+
+        if ($filteredCustomer) {
+            $query->where(function ($q) use ($filteredCustomer) {
+                $q->where('user_id', $filteredCustomer->id)
+                  ->orWhereRaw('LOWER(customer_email) = ?', [strtolower((string) $filteredCustomer->email)]);
+            });
+        }
 
         // 1. Filter Tanggal (WIB)
         if ($startDate) {
@@ -142,7 +151,11 @@ class AdminController extends Controller
                   ->orWhere('customer_name', 'like', "%{$search}%")
                   ->orWhere('customer_phone', 'like', "%{$search}%")
                   ->orWhere('customer_email', 'like', "%{$search}%")
-                  ->orWhere('tracking_number', 'like', "%{$search}%");
+                  ->orWhere('tracking_number', 'like', "%{$search}%")
+                  ->orWhereHas('user', function ($uq) use ($search) {
+                      $uq->where('name', 'like', "%{$search}%")
+                         ->orWhere('email', 'like', "%{$search}%");
+                  });
             });
         }
 
@@ -244,6 +257,7 @@ class AdminController extends Controller
             'selectedCategory',
             'statusFilter',
             'search',
+            'filteredCustomer',
             'totalPeriodRevenue',
             'totalPeriodOrdersCount',
             'categoryBreakdown'

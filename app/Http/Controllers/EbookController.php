@@ -53,9 +53,12 @@ class EbookController extends Controller
         // 5. Cek kepemilikan part/e-book yang sudah DIBELI & LUNAS (payment_status = 'paid')
         $purchasedProductIds = [];
         if (auth()->guard('web')->check()) {
-            $purchasedProductIds = \App\Models\OrderItem::whereHas('order', function ($q) {
-                $q->where('user_id', auth()->guard('web')->id())
-                  ->where('payment_status', 'paid');
+            $webUser = auth()->guard('web')->user();
+            $purchasedProductIds = \App\Models\OrderItem::whereHas('order', function ($q) use ($webUser) {
+                $q->where(function ($oq) use ($webUser) {
+                    $oq->where('user_id', $webUser->id)
+                       ->orWhereRaw('LOWER(customer_email) = ?', [strtolower((string) $webUser->email)]);
+                })->where('payment_status', 'paid');
             })->pluck('product_id')->toArray();
         }
 
@@ -66,8 +69,13 @@ class EbookController extends Controller
                 ->where('payment_status', 'paid')
                 ->first();
             if ($paidOrder) {
-                $orderProductIds = $paidOrder->items->pluck('product_id')->toArray();
-                $purchasedProductIds = array_unique(array_merge($purchasedProductIds, $orderProductIds));
+                $belongsToOtherUser = $paidOrder->user_id
+                    && auth()->guard('web')->check()
+                    && (int) $paidOrder->user_id !== (int) auth()->guard('web')->id();
+                if (!$belongsToOtherUser) {
+                    $orderProductIds = $paidOrder->items->pluck('product_id')->toArray();
+                    $purchasedProductIds = array_unique(array_merge($purchasedProductIds, $orderProductIds));
+                }
             }
         }
 
@@ -169,37 +177,47 @@ class EbookController extends Controller
         }
 
         // Cari ID e-book lengkap dari buku ini (jika user membeli e-book lengkap, semua part otomatis terbuka)
+        // PENTING: Hanya ID produk berkategori 'ebook' yang sah membuka akses baca (pembelian buku cetak fisik tidak membuka e-book)
         $fullEditionPart = $allParts->first(function ($p) {
             return $p->subcategory === 'ebook' || empty($p->part_number);
         });
         $validProductIds = array_values(array_unique(array_filter([
-            $part->id, 
-            $parent->id, 
-            $fullEditionPart ? $fullEditionPart->id : null
+            $part->category === 'ebook' ? $part->id : null,
+            ($fullEditionPart && $fullEditionPart->category === 'ebook') ? $fullEditionPart->id : null,
         ])));
 
         // Cek jika ada parameter nomor pesanan (?order=BV-...) yang sudah lunas (paid)
         $orderNumber = $request->query('order');
-        if (!$hasAccess && $orderNumber) {
+        if (!$hasAccess && $orderNumber && !empty($validProductIds)) {
             $matchedOrder = \App\Models\Order::with('items')
                 ->where('order_number', $orderNumber)
                 ->where('payment_status', 'paid')
                 ->first();
 
             if ($matchedOrder) {
-                $ownedIds = Product::expandBundleProductIds($matchedOrder->items->pluck('product_id')->toArray());
-                $itemMatches = count(array_intersect($ownedIds, $validProductIds)) > 0;
-                if ($itemMatches) {
-                    $hasAccess = true;
-                    $order = $matchedOrder;
+                $belongsToOtherUser = $matchedOrder->user_id
+                    && auth()->guard('web')->check()
+                    && (int) $matchedOrder->user_id !== (int) auth()->guard('web')->id();
+
+                if (!$belongsToOtherUser) {
+                    $ownedIds = Product::expandBundleProductIds($matchedOrder->items->pluck('product_id')->toArray());
+                    $itemMatches = count(array_intersect($ownedIds, $validProductIds)) > 0;
+                    if ($itemMatches) {
+                        $hasAccess = true;
+                        $order = $matchedOrder;
+                    }
                 }
             }
         }
 
-        // Cek jika customer login memiliki pesanan berstatus paid untuk part ini, edisi lengkap, buku induk, atau paket bundle
-        if (!$hasAccess && auth()->guard('web')->check()) {
+        // Cek jika customer login memiliki pesanan berstatus paid untuk part e-book ini, full e-book, atau paket bundle berisi e-book
+        if (!$hasAccess && auth()->guard('web')->check() && !empty($validProductIds)) {
+            $webUser = auth()->guard('web')->user();
             $userOrders = \App\Models\Order::with('items')
-                ->where('user_id', auth()->guard('web')->id())
+                ->where(function ($q) use ($webUser) {
+                    $q->where('user_id', $webUser->id)
+                      ->orWhere('customer_email', $webUser->email);
+                })
                 ->where('payment_status', 'paid')
                 ->get();
 

@@ -112,9 +112,9 @@
 
   <!-- Ringkasan & Riwayat Transaksi Customer -->
   @php
-    $paidCount = (int) ($customer->paid_orders_count ?? 0);
-    $totalOrders = (int) ($customer->orders_count ?? 0);
-    $paidTotal = (int) ($customer->paid_total_amount ?? 0);
+    $paidCount = $customerOrders->where('payment_status', 'paid')->count();
+    $totalOrders = $customerOrders->count();
+    $paidTotal = (int) $customerOrders->where('payment_status', 'paid')->sum('total_amount');
   @endphp
   <div class="admin-card" style="padding: 28px 32px; margin-top: 24px;">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--admin-border-subtle);">
@@ -126,12 +126,12 @@
           Total {{ $paidCount }} transaksi lunas dari {{ $totalOrders }} pesanan • Total belanja: <strong style="color: #15803D;">Rp {{ number_format($paidTotal, 0, ',', '.') }}</strong>
         </span>
       </div>
-      <a href="{{ route('admin.orders', ['search' => $customer->email]) }}" class="btn btn-outline-gold" style="padding: 8px 14px; font-size: 0.8rem;">
+      <a href="{{ route('admin.orders', ['user_id' => $customer->id]) }}" class="btn btn-outline-gold" style="padding: 8px 14px; font-size: 0.8rem;">
         Lihat Semua di Menu Pesanan
       </a>
     </div>
 
-    @if($customer->orders->count() > 0)
+    @if($customerOrders->count() > 0)
       <div style="overflow-x: auto;">
         <table class="admin-table">
           <thead>
@@ -144,7 +144,7 @@
             </tr>
           </thead>
           <tbody>
-            @foreach($customer->orders as $ord)
+            @foreach($customerOrders as $ord)
               <tr>
                 <td>
                   <strong style="color: #0F172A; font-family: monospace;">#{{ $ord->order_number }}</strong>

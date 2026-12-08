@@ -151,7 +151,7 @@
 
             @php
               $purchasedProductIds = $purchasedProductIds ?? [];
-              $isFullPurchased = in_array($fullEdition->id, $purchasedProductIds) || in_array($book->id, $purchasedProductIds);
+              $isFullPurchased = in_array($fullEdition->id, $purchasedProductIds);
             @endphp
 
             @if($isFullPurchased)
@@ -197,7 +197,7 @@
           <div style="display: flex; flex-direction: column; gap: 18px;">
             @foreach($chapterParts as $part)
               @php
-                $isPartPurchased = in_array($part->id, $purchasedProductIds) || (!empty($fullEdition) && in_array($fullEdition->id, $purchasedProductIds)) || in_array($book->id, $purchasedProductIds);
+                $isPartPurchased = in_array($part->id, $purchasedProductIds) || (!empty($fullEdition) && in_array($fullEdition->id, $purchasedProductIds));
               @endphp
               <div class="ebook-part-card">
                 
