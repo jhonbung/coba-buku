@@ -110,6 +110,75 @@
     </form>
   </div>
 
+  <!-- Ringkasan & Riwayat Transaksi Customer -->
+  @php
+    $paidCount = (int) ($customer->paid_orders_count ?? 0);
+    $totalOrders = (int) ($customer->orders_count ?? 0);
+    $paidTotal = (int) ($customer->paid_total_amount ?? 0);
+  @endphp
+  <div class="admin-card" style="padding: 28px 32px; margin-top: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--admin-border-subtle);">
+      <div>
+        <h3 style="font-family: var(--font-display); font-size: 1.35rem; color: #0F172A; margin: 0 0 4px;">
+          Riwayat &amp; Status Transaksi Customer
+        </h3>
+        <span style="font-size: 0.82rem; color: #64748B;">
+          Total {{ $paidCount }} transaksi lunas dari {{ $totalOrders }} pesanan • Total belanja: <strong style="color: #15803D;">Rp {{ number_format($paidTotal, 0, ',', '.') }}</strong>
+        </span>
+      </div>
+      <a href="{{ route('admin.orders', ['search' => $customer->email]) }}" class="btn btn-outline-gold" style="padding: 8px 14px; font-size: 0.8rem;">
+        Lihat Semua di Menu Pesanan
+      </a>
+    </div>
+
+    @if($customer->orders->count() > 0)
+      <div style="overflow-x: auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Tanggal</th>
+              <th>Item Dibeli</th>
+              <th>Pembayaran</th>
+              <th style="text-align: right;">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach($customer->orders as $ord)
+              <tr>
+                <td>
+                  <strong style="color: #0F172A; font-family: monospace;">#{{ $ord->order_number }}</strong>
+                </td>
+                <td style="font-size: 0.8rem; color: #64748B;">
+                  {{ $ord->created_at->format('d/m/Y H:i') }}
+                </td>
+                <td style="font-size: 0.82rem; color: #334155;">
+                  {{ $ord->items->map(fn ($it) => $it->quantity . '× ' . $it->product_title)->implode(', ') ?: '-' }}
+                </td>
+                <td>
+                  @if($ord->payment_status === 'paid')
+                    <span style="background: #DCFCE7; color: #166534; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 4px;">Lunas</span>
+                  @elseif(in_array($ord->payment_status, ['expired', 'cancelled', 'failed']))
+                    <span style="background: #FEE2E2; color: #991B1B; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 4px;">{{ ucfirst($ord->payment_status) }}</span>
+                  @else
+                    <span style="background: #FEF3C7; color: #B45309; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 4px;">Pending</span>
+                  @endif
+                </td>
+                <td style="text-align: right; font-weight: 700; color: #0F172A;">
+                  {{ $ord->formatted_total }}
+                </td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    @else
+      <div style="background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 8px; padding: 22px; text-align: center; color: #64748B; font-size: 0.86rem;">
+        Akun customer ini belum pernah melakukan pesanan sama sekali.
+      </div>
+    @endif
+  </div>
+
 </div>
 @endsection
 

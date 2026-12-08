@@ -14,23 +14,81 @@ class AdminCustomerController extends Controller
     public function index(Request $request)
     {
         $search = $request->input('search');
+        $filter = $request->input('filter', 'all'); // all, paid, unpaid_only, never
+        $sort = $request->input('sort', 'latest'); // latest, top_spent, most_orders
 
-        $customers = User::where('is_admin', false)
+        $query = User::where('is_admin', false)
             ->withCount('orders')
+            ->withCount(['orders as paid_orders_count' => function ($q) {
+                $q->where('payment_status', 'paid');
+            }])
+            ->withCount(['orders as pending_orders_count' => function ($q) {
+                $q->where('payment_status', 'pending')->where('order_status', '!=', 'cancelled');
+            }])
+            ->withSum(['orders as paid_total_amount' => function ($q) {
+                $q->where('payment_status', 'paid');
+            }], 'total_amount')
+            ->withMax(['orders as last_paid_at' => function ($q) {
+                $q->where('payment_status', 'paid');
+            }], 'created_at')
+            ->withMax('orders as last_order_at', 'created_at')
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
                       ->orWhere('email', 'like', "%{$search}%")
                       ->orWhere('phone', 'like', "%{$search}%");
                 });
-            })
-            ->latest()
-            ->paginate(15)
-            ->withQueryString();
+            });
+
+        if ($filter === 'paid') {
+            $query->whereHas('orders', function ($q) {
+                $q->where('payment_status', 'paid');
+            });
+        } elseif ($filter === 'unpaid_only') {
+            $query->whereHas('orders')
+                ->whereDoesntHave('orders', function ($q) {
+                    $q->where('payment_status', 'paid');
+                });
+        } elseif ($filter === 'never') {
+            $query->whereDoesntHave('orders');
+        }
+
+        if ($sort === 'top_spent') {
+            $query->orderByRaw('COALESCE(paid_total_amount, 0) DESC')->latest();
+        } elseif ($sort === 'most_orders') {
+            $query->orderByDesc('paid_orders_count')->orderByRaw('COALESCE(paid_total_amount, 0) DESC');
+        } else {
+            $query->latest();
+        }
+
+        $customers = $query->paginate(15)->withQueryString();
 
         $totalCustomers = User::where('is_admin', false)->count();
+        $paidCustomersCount = User::where('is_admin', false)
+            ->whereHas('orders', fn ($q) => $q->where('payment_status', 'paid'))
+            ->count();
+        $unpaidOnlyCustomersCount = User::where('is_admin', false)
+            ->whereHas('orders')
+            ->whereDoesntHave('orders', fn ($q) => $q->where('payment_status', 'paid'))
+            ->count();
+        $neverOrderedCount = User::where('is_admin', false)
+            ->whereDoesntHave('orders')
+            ->count();
+        $totalCustomerRevenue = \App\Models\Order::where('payment_status', 'paid')
+            ->whereHas('user', fn ($q) => $q->where('is_admin', false))
+            ->sum('total_amount');
 
-        return view('admin.customers.index', compact('customers', 'search', 'totalCustomers'));
+        return view('admin.customers.index', compact(
+            'customers',
+            'search',
+            'filter',
+            'sort',
+            'totalCustomers',
+            'paidCustomersCount',
+            'unpaidOnlyCustomersCount',
+            'neverOrderedCount',
+            'totalCustomerRevenue'
+        ));
     }
 
     /**
@@ -39,8 +97,15 @@ class AdminCustomerController extends Controller
     public function edit(int $id)
     {
         $customer = User::where('is_admin', false)
+            ->withCount('orders')
+            ->withCount(['orders as paid_orders_count' => function ($q) {
+                $q->where('payment_status', 'paid');
+            }])
+            ->withSum(['orders as paid_total_amount' => function ($q) {
+                $q->where('payment_status', 'paid');
+            }], 'total_amount')
             ->with(['orders' => function ($q) {
-                $q->latest()->take(5);
+                $q->with('items')->latest()->take(10);
             }])
             ->findOrFail($id);
 
