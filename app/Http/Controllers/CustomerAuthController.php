@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class CustomerAuthController extends Controller
@@ -140,12 +142,39 @@ class CustomerAuthController extends Controller
             ]);
         }
 
+        if (!Schema::hasTable('password_reset_tokens')) {
+            try {
+                Schema::create('password_reset_tokens', function (Blueprint $table) {
+                    $table->string('email')->primary();
+                    $table->string('token');
+                    $table->timestamp('created_at')->nullable();
+                });
+            } catch (\Throwable $e) {
+                Log::warning('Could not create password_reset_tokens table: ' . $e->getMessage());
+            }
+        }
+
         try {
             $status = Password::sendResetLink(['email' => $email]);
         } catch (\Throwable $e) {
-            Log::warning('Password reset email failed: ' . $e->getMessage());
+            Log::error('Password reset email failed: ' . $e->getMessage());
+
+            $rawMsg = $e->getMessage();
+            $hint = 'Server email sedang mengalami kendala.';
+            if (stripos($rawMsg, '535') !== false || stripos($rawMsg, 'authenticate') !== false || stripos($rawMsg, 'Username and Password not accepted') !== false) {
+                $hint = 'Autentikasi SMTP ditolak (username/App Password email pengirim belum sesuai).';
+            } elseif (stripos($rawMsg, 'Connection') !== false || stripos($rawMsg, 'timed out') !== false || stripos($rawMsg, 'stream_socket_client') !== false || stripos($rawMsg, 'Unable to connect') !== false) {
+                $hint = 'Server hosting gagal tersambung ke host/port SMTP (periksa MAIL_HOST/MAIL_PORT atau firewall VPS).';
+            } elseif (stripos($rawMsg, 'scheme') !== false || stripos($rawMsg, 'DSN') !== false || stripos($rawMsg, 'Unsupported') !== false) {
+                $hint = 'Konfigurasi MAIL_SCHEME / MAIL_MAILER pada .env tidak valid.';
+            }
+
+            if (config('app.debug')) {
+                $hint .= ' Detail: ' . $rawMsg;
+            }
+
             return back()->withInput()->withErrors([
-                'email' => 'Server email sedang mengalami kendala. Silakan coba lagi beberapa saat atau hubungi Customer Care WhatsApp 0817752901.',
+                'email' => $hint . ' Silakan hubungi Customer Care WhatsApp 0817752901.',
             ]);
         }
 
