@@ -96,9 +96,13 @@
 
       <!-- Rating Snippet (Clickable to jump to reviews) -->
       <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 22px; flex-wrap: wrap;">
-        <a href="#reviews-section" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: #FFFBEB; border: 1px solid #FDE68A; padding: 4px 12px; border-radius: 999px; transition: transform 0.15s ease;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
-          <span style="color: #F59E0B; font-size: 0.88rem; font-weight: 700;"><i class="fa-solid fa-star"></i> {{ number_format($avgRating, 1) }}</span>
-          <span style="color: #92400E; font-size: 0.78rem; font-weight: 600;">({{ $totalReviews }} Ulasan)</span>
+        <a href="#reviews-section" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: {{ $totalReviews > 0 ? '#FFFBEB' : '#F8FAFC' }}; border: 1px solid {{ $totalReviews > 0 ? '#FDE68A' : '#E2E8F0' }}; padding: 4px 12px; border-radius: 999px; transition: transform 0.15s ease;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+          @if($totalReviews > 0)
+            <span style="color: #F59E0B; font-size: 0.88rem; font-weight: 700;"><i class="fa-solid fa-star"></i> {{ number_format($avgRating, 1) }}</span>
+            <span style="color: #92400E; font-size: 0.78rem; font-weight: 600;">({{ $totalReviews }} Ulasan)</span>
+          @else
+            <span style="color: #64748B; font-size: 0.78rem; font-weight: 600;"><i class="fa-regular fa-star"></i> Belum ada ulasan</span>
+          @endif
         </a>
         <span style="font-size: 0.75rem; color: #16A34A; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
           <i class="fa-solid fa-circle-check"></i> 100% Ulasan Pembeli Terverifikasi
@@ -146,7 +150,8 @@
 
           <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--soft-beige); padding-top: 16px; margin-top: 16px; flex-wrap: wrap; gap: 14px;">
             <div style="font-size: 0.78rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px;">
-              <i class="fa-solid fa-check-double" style="color: #10B981;"></i> Seluruh Bab Lengkap (Awal s/d Tamat) + Bonus Epilog Digital
+              <i class="fa-solid fa-check-double" style="color: #10B981;"></i>
+              <span>{{ $chapterParts->count() > 0 ? "Edisi Digital {$book->title} ({$chapterParts->count()} bab tersedia)" : "Edisi Digital {$book->title} — Baca di Web & PDF" }}</span>
             </div>
 
             @php
@@ -163,7 +168,7 @@
                   <i class="fa-solid fa-book-open-reader"></i> Baca E-Book Lengkap
                 </a>
               </div>
-            @else
+            @elseif((int) $fullEdition->price > 0)
               <form action="{{ route('cart.add') }}" method="POST" style="margin: 0;">
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $fullEdition->id }}">
@@ -172,8 +177,11 @@
                   <i class="fa-solid fa-cart-shopping"></i> Beli E-Book Lengkap Sekarang
                 </button>
               </form>
+            @else
+              <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">Harga Belum Tersedia</span>
             @endif
           </div>
+          @include('partials.payment_shipping_trust', ['isDigitalOnly' => true])
         </div>
       @endif
 
@@ -188,9 +196,14 @@
               Mulai membaca dari bab awal atau bab tertentu yang ingin Anda nikmati lebih dulu:
             </span>
           </div>
-          <span class="chapter-parts-badge">
-            <i class="fa-solid fa-tag"></i> Rp 15.000 / part
-          </span>
+          @php
+            $minChapterPrice = $chapterParts->min('price') ?: 0;
+          @endphp
+          @if($minChapterPrice > 0)
+            <span class="chapter-parts-badge">
+              <i class="fa-solid fa-tag"></i> Mulai Rp {{ number_format($minChapterPrice, 0, ',', '.') }} / part
+            </span>
+          @endif
         </div>
 
         @if($chapterParts->count() > 0)
@@ -255,7 +268,7 @@
                       <a href="{{ route('reader.show', $part->slug) }}" class="btn-part-read" style="background: linear-gradient(135deg, #15803D 0%, #166534 100%); color: #FFF; border: none; font-weight: 700; padding: 8px 18px;" title="Mulai Membaca Bab Ini di Web Reader">
                         <i class="fa-solid fa-book-open-reader"></i> <span>Baca Part Sekarang</span>
                       </a>
-                    @else
+                    @elseif((int) $part->price > 0)
                       <form action="{{ route('cart.add') }}" method="POST" class="part-buy-form">
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $part->id }}">
@@ -264,6 +277,8 @@
                           <i class="fa-solid fa-cart-shopping"></i> <span>Beli Part ({{ $part->formatted_price }})</span>
                         </button>
                       </form>
+                    @else
+                      <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Belum Tersedia</span>
                     @endif
                   </div>
                 </div>

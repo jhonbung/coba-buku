@@ -39,21 +39,35 @@
     <!-- Left: Score & Breakdown -->
     <div style="display: flex; gap: 32px; align-items: center; flex-wrap: wrap;">
       <div style="text-align: center; min-width: 130px;">
-        <div style="font-family: var(--font-display); font-size: 3.5rem; font-weight: 800; color: var(--ocean-navy); line-height: 1;">
-          {{ number_format($avgRating, 1) }}
-        </div>
-        <div style="color: #F59E0B; font-size: 1.15rem; margin: 8px 0 4px;">
-          @for($i = 1; $i <= 5; $i++)
-            @if($i <= round($avgRating))
-              <i class="fa-solid fa-star"></i>
-            @else
-              <i class="fa-regular fa-star" style="color: #D1D5DB;"></i>
-            @endif
-          @endfor
-        </div>
-        <div style="font-size: 0.78rem; color: var(--text-muted);">
-          Dari <strong>{{ $totalReviews }}</strong> ulasan
-        </div>
+        @if($totalReviews > 0)
+          <div style="font-family: var(--font-display); font-size: 3.5rem; font-weight: 800; color: var(--ocean-navy); line-height: 1;">
+            {{ number_format($avgRating, 1) }}
+          </div>
+          <div style="color: #F59E0B; font-size: 1.15rem; margin: 8px 0 4px;">
+            @for($i = 1; $i <= 5; $i++)
+              @if($i <= round($avgRating))
+                <i class="fa-solid fa-star"></i>
+              @else
+                <i class="fa-regular fa-star" style="color: #D1D5DB;"></i>
+              @endif
+            @endfor
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">
+            Dari <strong>{{ $totalReviews }}</strong> ulasan
+          </div>
+        @else
+          <div style="font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: var(--ocean-navy); line-height: 1.25; margin-bottom: 6px;">
+            Belum Ada Ulasan
+          </div>
+          <div style="color: #CBD5E1; font-size: 1.1rem; margin: 6px 0;">
+            @for($i = 1; $i <= 5; $i++)
+              <i class="fa-regular fa-star"></i>
+            @endfor
+          </div>
+          <div style="font-size: 0.76rem; color: var(--text-muted);">
+            Jadilah pembeli pertama yang mengulas
+          </div>
+        @endif
         <div style="margin-top: 6px; font-size: 0.72rem; color: #16A34A; font-weight: 700; background: #DCFCE7; padding: 3px 8px; border-radius: 4px; display: inline-block;">
           <i class="fa-solid fa-shield-check"></i> 100% Pembeli Asli
         </div>

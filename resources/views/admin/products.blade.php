@@ -132,6 +132,18 @@
                 <div>
                   <strong style="color: #0F172A; font-size: 0.95rem; display: block; line-height: 1.3; margin-bottom: 2px;">{{ $prod->title }}</strong>
                   <div style="font-size: 0.75rem; color: #64748B;">{{ $prod->author }}</div>
+                  <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px;">
+                    @if(!($prod->is_published ?? true))
+                      <span style="font-size: 0.65rem; background: #F1F5F9; color: #475569; padding: 2px 6px; border-radius: 4px; font-weight: 700; border: 1px solid #CBD5E1;">
+                        <i class="fa-solid fa-eye-slash"></i> DRAFT (Tersembunyi)
+                      </span>
+                    @endif
+                    @if((int) $prod->price <= 0 && $prod->novelSeries->count() === 0)
+                      <span style="font-size: 0.65rem; background: #FEE2E2; color: #991B1B; padding: 2px 6px; border-radius: 4px; font-weight: 700; border: 1px solid #FCA5A5;">
+                        <i class="fa-solid fa-triangle-exclamation"></i> HARGA RP 0 (Non-Aktif)
+                      </span>
+                    @endif
+                  </div>
                   @if($prod->category === 'novel' && $prod->novelSeries->count() > 0)
                     <div style="font-size: 0.72rem; color: #1D4ED8; margin-top: 5px; line-height: 1.45; background: #EFF6FF; border: 1px solid #BFDBFE; padding: 5px 8px; border-radius: 5px;">
                       <strong style="display: block; margin-bottom: 2px;">
@@ -213,6 +225,12 @@
                     <i class="fa-solid fa-layer-group"></i> Seri{{ $prod->novelSeries->count() > 0 ? ' (' . $prod->novelSeries->count() . ')' : '' }}
                   </a>
                 @endif
+                <form action="{{ route('admin.products.toggle_publish', $prod->id) }}" method="POST" style="display: inline; margin: 0;">
+                  @csrf
+                  <button type="submit" class="btn-tool-edit" style="border-color: {{ ($prod->is_published ?? true) ? '#BBF7D0' : '#CBD5E1' }}; background: {{ ($prod->is_published ?? true) ? '#F0FDF4' : '#F8FAFC' }}; color: {{ ($prod->is_published ?? true) ? '#15803D' : '#475569' }};" title="{{ ($prod->is_published ?? true) ? 'Klik untuk jadikan Draft (sembunyikan dari toko)' : 'Klik untuk Publikasikan ke toko' }}">
+                    <i class="fa-solid {{ ($prod->is_published ?? true) ? 'fa-eye' : 'fa-eye-slash' }}"></i> {{ ($prod->is_published ?? true) ? 'Live' : 'Draft' }}
+                  </button>
+                </form>
                 <a href="{{ route('admin.products.edit', $prod->id) }}" class="btn-tool-edit" title="Edit Lengkap">
                   <i class="fa-solid fa-pen-to-square"></i> Edit
                 </a>

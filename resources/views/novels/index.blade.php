@@ -112,15 +112,17 @@
             @foreach($notonegoroNovels as $book)
               <div class="product-card novel-slide-card" style="border: 1px solid var(--soft-beige); display: flex; flex-direction: column; justify-content: space-between;">
                 <div class="card-image-wrap" style="aspect-ratio: 4/5;">
-                  <img src="{{ asset($book->cover_image) }}" alt="Cover {{ $book->title }}">
-                  <span class="badge-series" style="background: var(--ocean-navy); color: var(--champagne-gold); font-weight: 700;">
-                    {{ $book->series_number ?? $book->subtitle }}
-                  </span>
-                  @if($book->is_preorder)
-                    <span class="badge-preorder" style="background: #F59E0B; color: #0F172A; font-weight: 800; font-size: 0.65rem; padding: 4px 8px; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);" title="Estimasi Pengiriman 45 - 60 Hari">
-                      <i class="fa-solid fa-clock"></i> PO 45-60 HARI
+                  <img src="{{ asset($book->cover_image) }}" alt="Cover {{ $book->title }}" loading="lazy">
+                  <div class="card-badge-bar">
+                    <span class="badge-series" style="background: var(--ocean-navy); color: var(--champagne-gold); font-weight: 700;">
+                      {{ $book->series_number ?? $book->subtitle }}
                     </span>
-                  @endif
+                    @if($book->is_preorder)
+                      <span class="badge-preorder" style="background: #F59E0B; color: #0F172A; font-weight: 800; font-size: 0.65rem; padding: 4px 8px; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);" title="Estimasi Pengiriman 45 - 60 Hari">
+                        <i class="fa-solid fa-clock"></i> PO 45-60 HARI
+                      </span>
+                    @endif
+                  </div>
                 </div>
                 <div class="card-details" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
                   <div>
@@ -371,13 +373,15 @@
         @foreach($novels as $novel)
           <div class="product-card" style="border: 1px solid var(--soft-beige); display: flex; flex-direction: column; justify-content: space-between;">
             <div class="card-image-wrap">
-              <img src="{{ asset($novel->cover_image) }}" alt="Cover {{ $novel->title }}">
-              <span class="badge-series">{{ $novel->series_number ?? $novel->subtitle }}</span>
-              @if($novel->is_preorder)
-                <span class="badge-preorder" style="background: #F59E0B; color: #0F172A; font-weight: 800; font-size: 0.65rem; padding: 4px 8px; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);" title="Estimasi Pengiriman 45 - 60 Hari">
-                  <i class="fa-solid fa-clock"></i> PO 45-60 HARI
-                </span>
-              @endif
+              <img src="{{ asset($novel->cover_image) }}" alt="Cover {{ $novel->title }}" loading="lazy">
+              <div class="card-badge-bar">
+                <span class="badge-series">{{ $novel->series_number ?? $novel->subtitle }}</span>
+                @if($novel->is_preorder)
+                  <span class="badge-preorder" style="background: #F59E0B; color: #0F172A; font-weight: 800; font-size: 0.65rem; padding: 4px 8px; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);" title="Estimasi Pengiriman 45 - 60 Hari">
+                    <i class="fa-solid fa-clock"></i> PO 45-60 HARI
+                  </span>
+                @endif
+              </div>
             </div>
             <div class="card-details" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
               <div>

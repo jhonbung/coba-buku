@@ -85,9 +85,13 @@
 
       <!-- Rating Snippet -->
       <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 22px; flex-wrap: wrap;">
-        <a href="#reviews-section" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: #FFFBEB; border: 1px solid #FDE68A; padding: 4px 12px; border-radius: 999px;">
-          <span style="color: #F59E0B; font-size: 0.88rem; font-weight: 700;"><i class="fa-solid fa-star"></i> {{ number_format($avgRating, 1) }}</span>
-          <span style="color: #92400E; font-size: 0.78rem; font-weight: 600;">({{ $totalReviews }} Ulasan)</span>
+        <a href="#reviews-section" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: {{ $totalReviews > 0 ? '#FFFBEB' : '#F8FAFC' }}; border: 1px solid {{ $totalReviews > 0 ? '#FDE68A' : '#E2E8F0' }}; padding: 4px 12px; border-radius: 999px;">
+          @if($totalReviews > 0)
+            <span style="color: #F59E0B; font-size: 0.88rem; font-weight: 700;"><i class="fa-solid fa-star"></i> {{ number_format($avgRating, 1) }}</span>
+            <span style="color: #92400E; font-size: 0.78rem; font-weight: 600;">({{ $totalReviews }} Ulasan)</span>
+          @else
+            <span style="color: #64748B; font-size: 0.78rem; font-weight: 600;"><i class="fa-regular fa-star"></i> Belum ada ulasan</span>
+          @endif
         </a>
         @if($bundle->is_preorder)
           <span style="background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; padding: 4px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;">
@@ -100,7 +104,7 @@
       <div style="background: var(--white); padding: 20px 28px; border-radius: var(--radius-md); border: 1px solid var(--soft-beige); margin-bottom: 24px;">
         <div style="display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap;">
           <span class="product-price-amount">
-            {{ $bundle->formatted_price }}
+            {{ $bundle->display_price_label }}
           </span>
           @if($normalTotal > $bundle->price)
             <span style="font-size: 1.15rem; color: #9AA5B8; text-decoration: line-through;">
@@ -209,17 +213,22 @@
         @endif
       </div>
 
-      @if($bundle->stock > 0)
+      @if((int) $bundle->price > 0 && ($bundle->is_preorder || (int) $bundle->stock > 0))
         <form action="{{ route('cart.add') }}" method="POST" style="background: var(--white); padding: 24px; border-radius: var(--radius-md); border: 1px solid var(--soft-beige);">
           @csrf
           <input type="hidden" name="product_id" value="{{ $bundle->id }}">
           <div style="display: flex; gap: 16px;">
-            <input type="number" name="quantity" value="1" min="1" max="{{ $bundle->stock }}" style="width: 70px; text-align: center; border: 1px solid var(--soft-beige); border-radius: var(--radius-sm); font-size: 1rem; font-weight: 600;">
+            <input type="number" name="quantity" value="1" min="1" max="{{ max(1, (int) $bundle->stock) }}" style="width: 70px; text-align: center; border: 1px solid var(--soft-beige); border-radius: var(--radius-sm); font-size: 1rem; font-weight: 600;">
             <button type="submit" class="btn btn-gold" style="flex: 1; padding: 14px 24px; font-weight: 700;">
               <i class="fa-solid fa-cart-shopping"></i> BELI PAKET BUNDLE INI
             </button>
           </div>
+          @include('partials.payment_shipping_trust', ['isDigitalOnly' => !$hasPhysical])
         </form>
+      @elseif((int) $bundle->price <= 0)
+        <div style="background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; padding: 18px 22px; border-radius: var(--radius-md); font-weight: 600; font-size: 0.9rem;">
+          <i class="fa-solid fa-circle-info"></i> Paket bundle ini belum memiliki harga aktif dan belum dapat dibeli saat ini.
+        </div>
       @endif
     </div>
   </div>

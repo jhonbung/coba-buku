@@ -40,19 +40,72 @@ Route::get('/merchandise/{slug}', [MerchandiseController::class, 'show'])->name(
 Route::get('/bundles', [BundleController::class, 'index'])->name('bundles.index');
 Route::get('/bundles/{slug}', [BundleController::class, 'show'])->name('bundles.show');
 
-// 5. About the Author
+// 5. About the Author, Reading Guide, Policies, FAQ & Global Search
 Route::get('/about-author', [AuthorController::class, 'index'])->name('author.index');
+
+Route::get('/mulai-membaca', function () {
+    $seriesBooks = \App\Models\Product::published()
+        ->whereNull('parent_id')
+        ->where('category', 'novel')
+        ->where('subcategory', 'notonegoro')
+        ->orderBy('order_index')
+        ->get();
+
+    $standaloneBooks = \App\Models\Product::published()
+        ->whereNull('parent_id')
+        ->where('category', 'novel')
+        ->where('subcategory', 'standalone')
+        ->orderBy('order_index')
+        ->get();
+
+    return view('guide.reading_order', compact('seriesBooks', 'standaloneBooks'));
+})->name('guide.reading_order');
+
+Route::get('/cari', function (\Illuminate\Http\Request $request) {
+    $q = trim((string) $request->input('q', ''));
+    $products = collect();
+
+    if ($q !== '') {
+        $products = \App\Models\Product::published()
+            ->whereNull('parent_id')
+            ->where('price', '>', 0)
+            ->where(function ($query) use ($q) {
+                $query->where('title', 'like', "%{$q}%")
+                      ->orWhere('series_name', 'like', "%{$q}%")
+                      ->orWhere('synopsis', 'like', "%{$q}%")
+                      ->orWhere('genre', 'like', "%{$q}%")
+                      ->orWhere('author', 'like', "%{$q}%");
+            })
+            ->orderBy('category')
+            ->orderBy('order_index')
+            ->get();
+    }
+
+    return view('search.index', compact('q', 'products'));
+})->name('search.global');
+
+Route::view('/syarat-ketentuan', 'policies.terms')->name('policy.terms');
+Route::view('/kebijakan-privasi', 'policies.privacy')->name('policy.privacy');
+Route::view('/pengiriman-pengembalian', 'policies.shipping')->name('policy.shipping');
+Route::view('/hak-cipta', 'policies.copyright')->name('policy.copyright');
+Route::view('/faq', 'policies.faq')->name('faq');
 
 // 5b. SEO Sitemap XML
 Route::get('/sitemap.xml', function () {
-    $products = \App\Models\Product::whereNull('parent_id')->orderBy('updated_at', 'desc')->get();
+    $products = \App\Models\Product::published()->whereNull('parent_id')->orderBy('updated_at', 'desc')->get();
     $urls = [
         ['loc' => route('home'), 'lastmod' => now()->toAtomString(), 'priority' => '1.0'],
         ['loc' => route('novels.index'), 'lastmod' => now()->toAtomString(), 'priority' => '0.9'],
         ['loc' => route('ebooks.index'), 'lastmod' => now()->toAtomString(), 'priority' => '0.9'],
         ['loc' => route('merchandise.index'), 'lastmod' => now()->toAtomString(), 'priority' => '0.8'],
         ['loc' => route('bundles.index'), 'lastmod' => now()->toAtomString(), 'priority' => '0.8'],
+        ['loc' => route('guide.reading_order'), 'lastmod' => now()->toAtomString(), 'priority' => '0.8'],
         ['loc' => route('author.index'), 'lastmod' => now()->toAtomString(), 'priority' => '0.7'],
+        ['loc' => route('faq'), 'lastmod' => now()->toAtomString(), 'priority' => '0.6'],
+        ['loc' => route('policy.terms'), 'lastmod' => now()->toAtomString(), 'priority' => '0.5'],
+        ['loc' => route('policy.privacy'), 'lastmod' => now()->toAtomString(), 'priority' => '0.5'],
+        ['loc' => route('policy.shipping'), 'lastmod' => now()->toAtomString(), 'priority' => '0.5'],
+        ['loc' => route('policy.copyright'), 'lastmod' => now()->toAtomString(), 'priority' => '0.5'],
     ];
 
     foreach ($products as $prod) {
@@ -170,6 +223,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::put('/products/{id}', [AdminController::class, 'updateProduct'])->name('products.update');
     Route::delete('/products/{id}', [AdminController::class, 'destroyProduct'])->name('products.destroy');
     Route::post('/products/{id}/stock', [AdminController::class, 'updateStock'])->name('products.stock');
+    Route::post('/products/{id}/toggle-publish', [AdminController::class, 'togglePublish'])->name('products.toggle_publish');
 
     // Paket Bundle Control & Monitoring
     Route::get('/bundles', [AdminController::class, 'bundles'])->name('bundles.index');

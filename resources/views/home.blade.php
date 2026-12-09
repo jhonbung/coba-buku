@@ -19,29 +19,29 @@
       <div class="container hero-slide-inner">
         <div class="hero-content">
           <div class="hero-badge" style="display: inline-flex; align-items: center; gap: 8px;">
-            <img src="{{ asset('images/logo.png') }}" alt="Logo" style="height: 18px; width: auto; object-fit: contain;"> OFFICIAL AUTHOR WEBSITE & BOOKSTORE
+            <img src="{{ asset('images/logo.png') }}" alt="Logo" style="height: 18px; width: auto; object-fit: contain;"> WEBSITE &amp; TOKO BUKU RESMI PENULIS
           </div>
           <h1 class="hero-title">
-            WELCOME TO THE UNIVERSE OF <span class="gold-gradient-text">BIANCA VEANA</span>
+            SELAMAT DATANG DI SEMESTA <span class="gold-gradient-text">BIANCA VEANA</span>
           </h1>
           <p class="hero-tagline">
-            <span style="display: block; font-style: italic; color: #F1E5D1; margin-bottom: 10px; font-family: var(--font-serif); font-size: 1.08rem;">Stories that stay with you long after the final page.</span>
-            Step into the world of the Notonegoro dynasty, where love defies fate, secrets lie beneath a legacy of power and prestige, and every story leaves a lasting impression.
+            <span style="display: block; font-style: italic; color: #F1E5D1; margin-bottom: 10px; font-family: var(--font-serif); font-size: 1.08rem;">Kisah yang terus membekas jauh setelah halaman terakhir ditutup.</span>
+            Masuki dunia keluarga Notonegoro—tempat cinta menantang takdir, rahasia tersimpan di balik kehormatan dan kekuasaan, dan setiap cerita meninggalkan jejak mendalam.
           </p>
           <div class="hero-cta-group">
             <a href="#notonegoro-series" class="btn btn-gold">
-              <i class="fa-solid fa-compass"></i> EXPLORE THE UNIVERSE
+              <i class="fa-solid fa-compass"></i> JELAJAHI SERI NOVEL
             </a>
-            <a href="{{ route('novels.index') }}" class="btn btn-outline-gold">
-              <i class="fa-solid fa-book-open"></i> BROWSE NOVELS
+            <a href="{{ route('guide.reading_order') }}" class="btn btn-outline-gold">
+              <i class="fa-solid fa-route"></i> PANDUAN URUTAN BACA
             </a>
           </div>
           <div class="hero-micro-meta">
-            <span><i class="fa-solid fa-feather-pointed"></i> Signature Series</span>
+            <span><i class="fa-solid fa-feather-pointed"></i> Karya Resmi Penulis</span>
             <span class="meta-dot">•</span>
-            <span><i class="fa-solid fa-gem"></i> Royal Collector's Edition</span>
+            <span><i class="fa-solid fa-gem"></i> Edisi Kolektor Eksklusif</span>
             <span class="meta-dot">•</span>
-            <span><i class="fa-solid fa-shield-halved"></i> 100% Original Book</span>
+            <span><i class="fa-solid fa-shield-halved"></i> 100% Buku Asli</span>
           </div>
         </div>
 
@@ -68,11 +68,11 @@
           <div class="hero-badge">
             <img src="{{ asset('images/logo.png') }}" alt="BV" style="height: 14px; width: auto; object-fit: contain; vertical-align: middle;"> ROMANCE & NOTONEGORO SERIES III
           </div>
-          <h1 class="hero-title fate-hero-title-wrap">
+          <h2 class="hero-title fate-hero-title-wrap">
             <img src="{{ asset('images/fate-hero-title.png') }}?v=1.1" 
                  alt="FATE" 
                  class="fate-hero-title-img">
-          </h1>
+          </h2>
           <div style="font-family: var(--font-serif); font-size: clamp(1.05rem, 2.2vw, 1.25rem); font-style: italic; color: #F1E5D1; letter-spacing: 0.5px; margin-bottom: 18px;">
             <span style="color: var(--champagne-gold);">—</span> Bound by Fate, Burned by Love <span style="color: var(--champagne-gold);">—</span>
           </div>
@@ -119,9 +119,9 @@
           <div class="hero-badge">
             <i class="fa-solid fa-heart"></i> EMOTIONAL ROMANCE & BEST SELLER
           </div>
-          <h1 class="hero-title">
+          <h2 class="hero-title">
             <span class="gold-gradient-text">HIERARCHY</span>
-          </h1>
+          </h2>
           <p class="hero-tagline">
             Ketika impian menjadi seorang ibu mempertemukan tiga hati dalam satu ikatan.
           </p>
@@ -165,11 +165,14 @@
     <i class="fa-solid fa-chevron-right"></i>
   </button>
 
-  <!-- Minimalist Modern Dots Indicator (Tanpa Tulisan Teks) -->
-  <div class="hero-minimal-dots" style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 25; display: flex; align-items: center; gap: 8px;">
+  <!-- Minimalist Modern Dots Indicator + Pause Control -->
+  <div class="hero-minimal-dots" style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 25; display: flex; align-items: center; gap: 10px;">
     @foreach([0, 1, 2] as $idx)
       <button type="button" class="hero-dot-btn {{ $idx === 0 ? 'active' : '' }}" data-target="{{ $idx }}" aria-label="Slide {{ $idx + 1 }}" style="width: {{ $idx === 0 ? '36px' : '14px' }}; height: 5px; border-radius: 4px; background: {{ $idx === 0 ? 'var(--champagne-gold, #C6A16B)' : 'rgba(255, 255, 255, 0.35)' }}; border: none; cursor: pointer; transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1); padding: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.3);"></button>
     @endforeach
+    <button type="button" id="hero-pause-btn" aria-label="Jeda putar otomatis slideshow" title="Jeda / Putar Slideshow" style="background: rgba(11, 21, 38, 0.72); border: 1px solid rgba(198, 161, 107, 0.45); color: #F1E5D1; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.68rem; cursor: pointer; margin-left: 4px;">
+      <i class="fa-solid fa-pause" id="hero-pause-icon"></i>
+    </button>
   </div>
 
 </section>
@@ -184,8 +187,8 @@
         <i class="fa-solid fa-book-bookmark"></i>
       </div>
       <div>
-        <div class="benefit-title">Original Books</div>
-        <div class="benefit-desc">Karya asli bertandatangan & edisi resmi Bianca Veana.</div>
+        <div class="benefit-title">Buku Cetak Asli</div>
+        <div class="benefit-desc">Karya asli bertandatangan &amp; edisi resmi Bianca Veana.</div>
       </div>
     </div>
 
@@ -194,8 +197,8 @@
         <i class="fa-solid fa-box-archive"></i>
       </div>
       <div>
-        <div class="benefit-title">Secure Packaging</div>
-        <div class="benefit-desc">Bubble wrap ekstra tebal & box khusus koleksi Anda.</div>
+        <div class="benefit-title">Kemasan Ekstra Aman</div>
+        <div class="benefit-desc">Bubble wrap berlapis tebal &amp; boks pelindung koleksi Anda.</div>
       </div>
     </div>
 
@@ -204,8 +207,8 @@
         <i class="fa-solid fa-truck-fast"></i>
       </div>
       <div>
-        <div class="benefit-title">Shipping Information</div>
-        <div class="benefit-desc">Nomor resi real-time & kirim ke seluruh Indonesia.</div>
+        <div class="benefit-title">Pengiriman Nasional</div>
+        <div class="benefit-desc">Nomor resi otomatis &amp; kirim ke seluruh Indonesia.</div>
       </div>
     </div>
 
@@ -214,7 +217,7 @@
         <i class="fa-solid fa-gem"></i>
       </div>
       <div>
-        <div class="benefit-title">Exclusive Merchandise</div>
+        <div class="benefit-title">Merchandise Eksklusif</div>
         <div class="benefit-desc">Aksesoris resmi terbatas bertema novel favorit Anda.</div>
       </div>
     </div>
@@ -245,14 +248,16 @@
       <div class="novel-slider-track" id="track-home-notonegoro">
         @foreach($notonegoroSeries as $book)
           <div class="product-card novel-slide-card">
-            <div class="card-image-wrap">
-              <img src="{{ asset($book->cover_image) }}" alt="Cover {{ $book->title }}">
-              <span class="badge-series">{{ $book->subtitle }}</span>
-              @if($book->is_preorder)
-                <span class="badge-preorder" style="background: #F59E0B; color: #0F172A; font-weight: 800; font-size: 0.65rem; padding: 4px 8px; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);" title="Estimasi Pengiriman 45 - 60 Hari">
-                  <i class="fa-solid fa-clock"></i> PO 45-60 HARI
-                </span>
-              @endif
+            <div class="card-image-wrap" style="aspect-ratio: 4/5;">
+              <img src="{{ asset($book->cover_image) }}" alt="Cover {{ $book->title }}" loading="lazy">
+              <div class="card-badge-bar">
+                <span class="badge-series">{{ $book->subtitle }}</span>
+                @if($book->is_preorder)
+                  <span class="badge-preorder" style="background: #F59E0B; color: #0F172A; font-weight: 800; font-size: 0.65rem; padding: 4px 8px; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);" title="Estimasi Pengiriman 45 - 60 Hari">
+                    <i class="fa-solid fa-clock"></i> PO 45-60 HARI
+                  </span>
+                @endif
+              </div>
             </div>
             <div class="card-details">
               <span class="product-series">{{ $book->series_name }}</span>
@@ -443,8 +448,8 @@
       <a href="{{ route('novels.index') }}" class="category-banner" style="background: linear-gradient(135deg, #172B49 0%, #203A5E 100%);">
         <div class="category-content">
           <div class="category-number">01.</div>
-          <h3 class="category-name">PRINTED NOVELS</h3>
-          <p class="category-desc">Physical books for your collection with luxury finishing.</p>
+          <h3 class="category-name">NOVEL CETAK FISIK</h3>
+          <p class="category-desc">Edisi buku cetak resmi lengkap dengan pembatas buku &amp; kemasan kolektor.</p>
           <span class="category-arrow">Jelajahi Novel Cetak <i class="fa-solid fa-arrow-right"></i></span>
         </div>
       </a>
@@ -453,8 +458,8 @@
       <a href="{{ route('ebooks.index') }}" class="category-banner" style="background: linear-gradient(135deg, #1E2D44 0%, #2A4870 100%);">
         <div class="category-content">
           <div class="category-number">02.</div>
-          <h3 class="category-name">E-BOOKS</h3>
-          <p class="category-desc">Read anytime, anywhere. Instant access via email & Google Drive.</p>
+          <h3 class="category-name">E-BOOK &amp; SERIAL BAB</h3>
+          <p class="category-desc">Baca langsung di Web Reader atau akses tautan Google Drive instan bebas ongkir.</p>
           <span class="category-arrow">Akses E-Book Digital <i class="fa-solid fa-arrow-right"></i></span>
         </div>
       </a>
@@ -463,9 +468,9 @@
       <a href="{{ route('merchandise.index') }}" class="category-banner" style="background: linear-gradient(135deg, #142033 0%, #30263B 100%);">
         <div class="category-content">
           <div class="category-number">03.</div>
-          <h3 class="category-name">MERCHANDISE</h3>
-          <p class="category-desc">Exclusive items for true readers of Bianca Veana Universe.</p>
-          <span class="category-arrow">Koleksi Merchandise <i class="fa-solid fa-arrow-right"></i></span>
+          <h3 class="category-name">MERCHANDISE RESMI</h3>
+          <p class="category-desc">Koleksi cenderamata eksklusif terbatas dari semesta Bianca Veana Universe.</p>
+          <span class="category-arrow">Lihat Merchandise <i class="fa-solid fa-arrow-right"></i></span>
         </div>
       </a>
     </div>
@@ -506,68 +511,100 @@
 </section>
 
 <!-- ==========================================================================
-     NEW ARRIVALS / PRE-ORDER HIGHLIGHT
+     TESTIMONI PEMBACA TERVERIFIKASI & NOTIFIKASI RILIS / PRE-ORDER
      ========================================================================== -->
 <section class="section">
   <div class="container">
-    <div class="bv-royal-panel" style="padding: 40px 32px;">
+    <div class="bv-royal-panel" style="padding: 40px 32px; margin-bottom: 36px;">
       @include('partials.royal_ornament', ['variant' => 'card'])
-      <div class="section-header" style="margin-bottom: 34px;">
-        <span class="section-tag">EXCLUSIVE PRE-ORDER & ARRIVALS</span>
-        <h2 class="section-title">PELUNCURAN NOVEL FATE @include('partials.royal_ornament', ['variant' => 'flourish'])</h2>
+      <div class="section-header" style="margin-bottom: 28px;">
+        <span class="section-tag">SUARA PEMBACA ASLI</span>
+        <h2 class="section-title">ULASAN PEMBACA TERVERIFIKASI @include('partials.royal_ornament', ['variant' => 'flourish'])</h2>
         <p class="section-subtitle">
-          Babak baru dalam semesta Bianca Veana. Pre-Order sekarang untuk mendapatkan bonus photocard hologram & pembatas buku logam royal swan.
+          @if(isset($reviews) && $reviews->count() > 0)
+            Kesan jujur dari {{ $verifiedReadersCount > 0 ? $verifiedReadersCount . ' lebih ' : '' }}pembeli asli yang telah menyelesaikan pesanan di Bianca Veana Bookstore.
+          @else
+            Ulasan hanya dapat ditulis oleh pembeli asli yang telah menyelesaikan pembayaran — tanpa testimoni fiktif.
+          @endif
         </p>
         <div class="section-divider"></div>
       </div>
 
-      <div class="series-grid">
-      @foreach($newArrivals as $item)
-        <div class="product-card">
-          <div class="card-image-wrap">
-            <img src="{{ asset($item->display_cover) }}" alt="Cover {{ $item->title }}">
-            <span class="badge-series">{{ $item->subtitle ?? $item->series_name }}</span>
-            @if($item->is_preorder)
-              <span class="badge-preorder" style="background: #F59E0B; color: #0F172A; font-weight: 800; font-size: 0.65rem; padding: 4px 8px; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);" title="Estimasi Pengiriman 45 - 60 Hari">
-                <i class="fa-solid fa-clock"></i> PO 45-60 HARI
-              </span>
-            @endif
-          </div>
-          <div class="card-details">
-            <span class="product-series">{{ $item->series_name }}</span>
-            <h3 class="product-title">{{ $item->title }}</h3>
-            @if($item->is_preorder)
-              <div style="margin-top: 3px; margin-bottom: 4px;">
-                <span style="background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; padding: 2px 7px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
-                  <i class="fa-solid fa-clock-rotate-left"></i> PO: 45 - 60 Hari
-                </span>
+      @if(isset($reviews) && $reviews->count() > 0)
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
+          @foreach($reviews->take(3) as $rev)
+            <div style="background: #FFFDF9; border: 1px solid var(--soft-beige); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                  <div style="color: #F59E0B; font-size: 0.85rem;">
+                    @for($i = 1; $i <= 5; $i++)
+                      <i class="{{ $i <= $rev->rating ? 'fa-solid' : 'fa-regular' }} fa-star"></i>
+                    @endfor
+                  </div>
+                  <span style="font-size: 0.68rem; background: #DCFCE7; color: #15803D; padding: 2px 8px; border-radius: 999px; font-weight: 700;">
+                    <i class="fa-solid fa-circle-check"></i> Pembeli Asli
+                  </span>
+                </div>
+                <p style="font-size: 0.86rem; color: var(--text-dark); line-height: 1.65; margin: 0;">
+                  "{{ Str::limit($rev->comment, 160) }}"
+                </p>
               </div>
-            @endif
-            <span class="product-author">Author {{ $item->author }}</span>
-            <div class="product-price-row">
-              <span class="price-current">{{ $item->display_price_label }}</span>
-              @if(!$item->hasNovelSeries() && $item->original_price)
-                <span class="price-original">{{ $item->formatted_original_price }}</span>
-              @endif
+              <div style="border-top: 1px dashed var(--soft-beige); padding-top: 10px; font-size: 0.78rem; color: var(--text-muted);">
+                <strong style="color: var(--ocean-navy);">{{ $rev->reviewer_name }}</strong>
+                @if($rev->book_title)
+                  · <span>{{ $rev->book_title }}</span>
+                @endif
+              </div>
             </div>
-            <div class="card-actions">
-              <a href="{{ $item->category === 'novel' ? route('novels.show', $item->slug) : ($item->category === 'ebook' ? route('ebooks.index') : route('merchandise.show', $item->slug)) }}" class="btn-card btn-card-primary">
-                {{ $item->hasNovelSeries() ? 'Pilih Seri' : 'Lihat Detail' }}
-              </a>
-              @if(!$item->hasNovelSeries())
-                <form action="{{ route('cart.add') }}" method="POST" style="display: inline;">
-                  @csrf
-                  <input type="hidden" name="product_id" value="{{ $item->id }}">
-                  <input type="hidden" name="quantity" value="1">
-                  <button type="submit" class="btn-wishlist" title="Tambah ke Keranjang">
-                    <i class="fa-solid fa-cart-plus"></i>
-                  </button>
-                </form>
-              @endif
+          @endforeach
+        </div>
+      @else
+        <div style="background: #FFFDF9; border: 1px dashed var(--champagne-gold); border-radius: 10px; padding: 24px; text-align: center; max-width: 680px; margin: 0 auto;">
+          <div style="font-size: 0.92rem; color: var(--ocean-navy); font-weight: 600; margin-bottom: 6px;">
+            {{ $publishedWorksCount ?? 0 }} Koleksi Resmi Tersedia &bull; 100% Transaksi Resmi via Duitku
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 16px; line-height: 1.6;">
+            Belum ada ulasan pembaca yang diterbitkan. Setiap pembeli yang telah menyelesaikan transaksi dapat menuliskan ulasan jujur langsung di halaman produk yang dibeli.
+          </p>
+          <a href="{{ route('guide.reading_order') }}" class="btn btn-outline-gold" style="padding: 9px 18px; font-size: 0.82rem; font-weight: 700;">
+            <i class="fa-solid fa-compass"></i> Bingung Mulai dari Mana? Cek Urutan Baca
+          </a>
+        </div>
+      @endif
+    </div>
+
+    <!-- RILIS & PRE-ORDER ALERT OPT-IN -->
+    <div id="release-notify" style="background: linear-gradient(135deg, #0D1B2E 0%, #172B49 100%); color: #FFF8F0; border-radius: var(--radius-lg); border: 1.5px solid var(--champagne-gold); padding: 38px 32px; box-shadow: var(--shadow-lg);">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px; align-items: center;">
+        <div>
+          <span style="font-size: 0.74rem; letter-spacing: 2px; text-transform: uppercase; color: var(--champagne-gold); font-weight: 700; display: block; margin-bottom: 8px;">
+            <i class="fa-solid fa-bell"></i> KABAR RILIS &amp; PRE-ORDER EKSKLUSIF
+          </span>
+          <h2 style="font-family: var(--font-serif); font-size: clamp(1.5rem, 3vw, 2rem); color: #FFFFFF; margin: 0 0 10px;">
+            Dapatkan Notifikasi Novel Baru &amp; Bab Lanjutan
+          </h2>
+          <p style="color: #CBD5E1; font-size: 0.9rem; line-height: 1.65; margin: 0;">
+            Masukkan email Anda untuk menerima pemberitahuan resmi saat pembukaan Pre-Order edisi terbatas, rilis bab e-book terbaru, dan promo bundle hemat.
+          </p>
+        </div>
+
+        <div>
+          @if(session('newsletter_success'))
+            <div style="background: rgba(22, 163, 74, 0.2); border: 1px solid #4ADE80; color: #DCFCE7; padding: 12px 16px; border-radius: 8px; font-size: 0.86rem; margin-bottom: 12px;">
+              <i class="fa-solid fa-circle-check"></i> {{ session('newsletter_success') }}
             </div>
+          @endif
+          <form action="{{ route('newsletter.subscribe') }}" method="POST" style="display: flex; gap: 10px; flex-wrap: wrap;">
+            @csrf
+            <input type="email" name="email" required placeholder="Masukkan email aktif Anda..." style="flex: 1; min-width: 210px; padding: 13px 16px; border-radius: 6px; border: 1.5px solid rgba(216, 183, 126, 0.55); background: rgba(255, 255, 255, 0.1); color: #FFFFFF; font-size: 0.9rem;">
+            <button type="submit" class="btn btn-gold" style="padding: 13px 22px; font-weight: 700; white-space: nowrap;">
+              <i class="fa-solid fa-paper-plane"></i> Kabari Saya
+            </button>
+          </form>
+          <div style="font-size: 0.74rem; color: #94A3B8; margin-top: 8px;">
+            Tanpa spam. Kami hanya mengirim info rilis karya resmi &amp; kode voucher pembaca.
           </div>
         </div>
-      @endforeach
       </div>
     </div>
   </div>
@@ -593,7 +630,10 @@
 
     let currentSlide = 0;
     let autoplayTimer = null;
+    let isPaused = false;
     const SLIDE_DURATION = 4500; // 4.5 detik per slide secara otomatis
+    const pauseBtn = document.getElementById('hero-pause-btn');
+    const pauseIcon = document.getElementById('hero-pause-icon');
 
     function updateDots(index) {
       dotBtns.forEach((dot, i) => {
@@ -654,7 +694,31 @@
 
     function resetAutoplay() {
       stopAutoplay();
-      startAutoplay();
+      if (!isPaused) {
+        startAutoplay();
+      }
+    }
+
+    if (pauseBtn) {
+      pauseBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        isPaused = !isPaused;
+        if (isPaused) {
+          stopAutoplay();
+          if (pauseIcon) {
+            pauseIcon.classList.remove('fa-pause');
+            pauseIcon.classList.add('fa-play');
+          }
+          pauseBtn.setAttribute('aria-label', 'Lanjutkan putar otomatis slideshow');
+        } else {
+          startAutoplay();
+          if (pauseIcon) {
+            pauseIcon.classList.remove('fa-play');
+            pauseIcon.classList.add('fa-pause');
+          }
+          pauseBtn.setAttribute('aria-label', 'Jeda putar otomatis slideshow');
+        }
+      });
     }
 
     // Button event listeners

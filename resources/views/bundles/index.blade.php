@@ -95,7 +95,7 @@
               </div>
 
               <div class="product-price-row" style="margin-top: 0; margin-bottom: 12px;">
-                <span class="price-current">{{ $bundle->formatted_price }}</span>
+                <span class="price-current">{{ $bundle->display_price_label }}</span>
                 @if($normalTotal > $bundle->price)
                   <span class="price-original">Rp {{ number_format($normalTotal, 0, ',', '.') }}</span>
                 @endif
@@ -105,7 +105,7 @@
                 <a href="{{ route('bundles.show', $bundle->slug) }}" class="btn-card btn-card-primary">
                   Lihat Isi Paket
                 </a>
-                @if($bundle->stock > 0)
+                @if((int) $bundle->price > 0 && ($bundle->is_preorder || (int) $bundle->stock > 0))
                   <form action="{{ route('cart.add') }}" method="POST" style="display: inline;">
                     @csrf
                     <input type="hidden" name="product_id" value="{{ $bundle->id }}">

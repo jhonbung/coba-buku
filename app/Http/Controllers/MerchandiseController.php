@@ -10,6 +10,8 @@ class MerchandiseController extends Controller
     public function index()
     {
         $merchandise = Product::where('category', 'merchandise')
+            ->published()
+            ->where('price', '>', 0)
             ->orderBy('order_index')
             ->get();
 
@@ -19,10 +21,13 @@ class MerchandiseController extends Controller
     public function show(string $slug)
     {
         $product = Product::where('category', 'merchandise')
+            ->published()
             ->where('slug', $slug)
             ->firstOrFail();
 
         $relatedProducts = Product::where('category', 'merchandise')
+            ->published()
+            ->where('price', '>', 0)
             ->where('id', '!=', $product->id)
             ->take(3)
             ->get();
@@ -32,8 +37,8 @@ class MerchandiseController extends Controller
             ->latest()
             ->get();
 
-        $avgRating = $reviews->count() > 0 ? round($reviews->avg('rating'), 1) : 5.0;
         $totalReviews = $reviews->count();
+        $avgRating = $totalReviews > 0 ? round($reviews->avg('rating'), 1) : 0;
         $starBreakdown = [
             5 => $reviews->where('rating', 5)->count(),
             4 => $reviews->where('rating', 4)->count(),

@@ -11,6 +11,7 @@ class NovelController extends Controller
     {
         // STRICTLY PHYSICAL NOVELS ONLY (Top-level titles; inner sub-series live inside each novel)
         $query = Product::where('category', 'novel')
+            ->published()
             ->whereNull('parent_id')
             ->with('novelSeries');
 
@@ -60,6 +61,7 @@ class NovelController extends Controller
 
         // Preload grouped physical series for seamless browsing
         $notonegoroNovels = Product::where('category', 'novel')
+            ->published()
             ->whereNull('parent_id')
             ->with('novelSeries')
             ->where(function ($q) {
@@ -70,6 +72,7 @@ class NovelController extends Controller
             ->get();
 
         $standaloneNovels = Product::where('category', 'novel')
+            ->published()
             ->whereNull('parent_id')
             ->with('novelSeries')
             ->where(function ($q) {
@@ -80,6 +83,7 @@ class NovelController extends Controller
             ->get();
 
         $limitedNovels = Product::where('category', 'novel')
+            ->published()
             ->whereNull('parent_id')
             ->with('novelSeries')
             ->where(function ($q) {
@@ -99,18 +103,18 @@ class NovelController extends Controller
 
     public function show(Request $request, string $slug)
     {
-        $requestedProduct = Product::where('slug', $slug)->firstOrFail();
+        $requestedProduct = Product::published()->where('slug', $slug)->firstOrFail();
 
         // Jika slug yang diakses adalah sub-seri dari sebuah novel, tampilkan halaman novel induk dengan sub-seri tersebut terpilih
         if ($requestedProduct->parent_id && $requestedProduct->category === 'novel') {
-            $novel = Product::with('novelSeries')->findOrFail($requestedProduct->parent_id);
+            $novel = Product::published()->with('novelSeries')->findOrFail($requestedProduct->parent_id);
             $preselectedId = $requestedProduct->id;
         } else {
             $novel = $requestedProduct->load('novelSeries');
             $preselectedId = null;
         }
 
-        $novelSeries = $novel->novelSeries;
+        $novelSeries = $novel->novelSeries->filter(fn ($opt) => $opt->is_published ?? true)->values();
         $selectedSeries = null;
 
         if ($novelSeries->isNotEmpty()) {
@@ -136,6 +140,7 @@ class NovelController extends Controller
         $seriesSiblings = $novel->series_siblings;
 
         $relatedNovels = Product::where('category', 'novel')
+            ->published()
             ->whereNull('parent_id')
             ->with('novelSeries')
             ->where('id', '!=', $novel->id)
@@ -156,8 +161,8 @@ class NovelController extends Controller
             ->latest()
             ->get();
 
-        $avgRating = $reviews->count() > 0 ? round($reviews->avg('rating'), 1) : 5.0;
         $totalReviews = $reviews->count();
+        $avgRating = $totalReviews > 0 ? round($reviews->avg('rating'), 1) : 0;
         $starBreakdown = [
             5 => $reviews->where('rating', 5)->count(),
             4 => $reviews->where('rating', 4)->count(),

@@ -11,6 +11,7 @@ class EbookController extends Controller
     {
         // 1 judul tampilan luar (Mantra, Hierarchy, Fate, Serenity)
         $ebookTitles = Product::with('ebookParts')
+            ->published()
             ->whereNull('parent_id')
             ->where('category', 'novel')
             ->where('subcategory', 'notonegoro')
@@ -23,17 +24,17 @@ class EbookController extends Controller
     public function show(Request $request, string $slug)
     {
         // 1. Cari produk berdasarkan slug
-        $item = Product::where('slug', $slug)->firstOrFail();
+        $item = Product::published()->where('slug', $slug)->firstOrFail();
 
         // 2. Jika slug yang diakses adalah bagian digital dari sebuah buku, gunakan parent-nya sebagai fokus utama
         if ($item->parent_id) {
-            $book = Product::with('ebookParts')->findOrFail($item->parent_id);
+            $book = Product::published()->with('ebookParts')->findOrFail($item->parent_id);
         } else {
             $book = $item->load('ebookParts');
         }
 
-        // 3. Pisahkan antara Full E-Book Complete Edition dan Serial Bab Digital (Parts)
-        $allParts = $book->ebookParts;
+        // 3. Pisahkan antara Full E-Book Complete Edition dan Serial Bab Digital (Parts) yang dipublikasikan
+        $allParts = $book->ebookParts->filter(fn ($p) => ($p->is_published ?? true) && (int) $p->price > 0)->values();
         $fullEdition = $allParts->first(function ($p) {
             return $p->subcategory === 'ebook' || empty($p->part_number);
         });
@@ -43,7 +44,8 @@ class EbookController extends Controller
         })->sortBy('part_number');
 
         // 4. Koleksi judul e-book lainnya di Bianca Veana Universe
-        $otherEbooks = Product::whereNull('parent_id')
+        $otherEbooks = Product::published()
+            ->whereNull('parent_id')
             ->where('category', 'novel')
             ->where('subcategory', 'notonegoro')
             ->where('id', '!=', $book->id)
@@ -62,20 +64,30 @@ class EbookController extends Controller
             })->pluck('product_id')->toArray();
         }
 
-        // Cek parameter ?order=BV-... HANYA jika akun pembeli yang sedang login adalah pemilik sah pesanan tersebut
-        if ($request->filled('order') && auth()->guard('web')->check()) {
-            $webUser = auth()->guard('web')->user();
-            $paidOrder = \App\Models\Order::with('items')
-                ->where('order_number', $request->query('order'))
-                ->where('payment_status', 'paid')
-                ->where(function ($q) use ($webUser) {
-                    $q->where('user_id', $webUser->id)
-                      ->orWhereRaw('LOWER(customer_email) = ?', [strtolower((string) $webUser->email)]);
-                })
-                ->first();
-            if ($paidOrder) {
-                $orderProductIds = $paidOrder->items->pluck('product_id')->toArray();
-                $purchasedProductIds = array_unique(array_merge($purchasedProductIds, $orderProductIds));
+        // Cek parameter ?order=BV-... untuk pemilik akun login ATAU pembeli tamu yang baru checkout di sesi ini
+        if ($request->filled('order')) {
+            $orderNumParam = (string) $request->query('order');
+            $guestOrders = session()->get('guest_order_numbers', []);
+            $isGuestSessionOrder = in_array($orderNumParam, is_array($guestOrders) ? $guestOrders : [], true);
+
+            if (auth()->guard('web')->check() || $isGuestSessionOrder) {
+                $paidOrderQuery = \App\Models\Order::with('items')
+                    ->where('order_number', $orderNumParam)
+                    ->where('payment_status', 'paid');
+
+                if (!$isGuestSessionOrder && auth()->guard('web')->check()) {
+                    $webUser = auth()->guard('web')->user();
+                    $paidOrderQuery->where(function ($q) use ($webUser) {
+                        $q->where('user_id', $webUser->id)
+                          ->orWhereRaw('LOWER(customer_email) = ?', [strtolower((string) $webUser->email)]);
+                    });
+                }
+
+                $paidOrder = $paidOrderQuery->first();
+                if ($paidOrder) {
+                    $orderProductIds = $paidOrder->items->pluck('product_id')->toArray();
+                    $purchasedProductIds = array_unique(array_merge($purchasedProductIds, $orderProductIds));
+                }
             }
         }
 
@@ -90,8 +102,8 @@ class EbookController extends Controller
             ->latest()
             ->get();
 
-        $avgRating = $reviews->count() > 0 ? round($reviews->avg('rating'), 1) : 5.0;
         $totalReviews = $reviews->count();
+        $avgRating = $totalReviews > 0 ? round($reviews->avg('rating'), 1) : 0;
         $starBreakdown = [
             5 => $reviews->where('rating', 5)->count(),
             4 => $reviews->where('rating', 4)->count(),
@@ -223,18 +235,24 @@ class EbookController extends Controller
             ($fullEditionPart && $fullEditionPart->category === 'ebook') ? $fullEditionPart->id : null,
         ])));
 
-        // Cek jika ada parameter nomor pesanan (?order=BV-...) HANYA untuk pemilik pesanan yang sedang login
+        // Cek jika ada parameter nomor pesanan (?order=BV-...) untuk pemilik login ATAU sesi tamu yang baru checkout
         $orderNumber = $request->query('order');
-        if (!$hasAccess && $orderNumber && !empty($validProductIds) && auth()->guard('web')->check()) {
-            $webUser = auth()->guard('web')->user();
-            $matchedOrder = \App\Models\Order::with('items')
+        $guestOrders = session()->get('guest_order_numbers', []);
+        $isGuestSessionOrder = $orderNumber && in_array($orderNumber, is_array($guestOrders) ? $guestOrders : [], true);
+        if (!$hasAccess && $orderNumber && !empty($validProductIds) && (auth()->guard('web')->check() || $isGuestSessionOrder)) {
+            $matchedOrderQuery = \App\Models\Order::with('items')
                 ->where('order_number', $orderNumber)
-                ->where('payment_status', 'paid')
-                ->where(function ($q) use ($webUser) {
+                ->where('payment_status', 'paid');
+
+            if (!$isGuestSessionOrder && auth()->guard('web')->check()) {
+                $webUser = auth()->guard('web')->user();
+                $matchedOrderQuery->where(function ($q) use ($webUser) {
                     $q->where('user_id', $webUser->id)
                       ->orWhereRaw('LOWER(customer_email) = ?', [strtolower((string) $webUser->email)]);
-                })
-                ->first();
+                });
+            }
+
+            $matchedOrder = $matchedOrderQuery->first();
 
             if ($matchedOrder) {
                 $ownedIds = Product::expandBundleProductIds($matchedOrder->items->pluck('product_id')->toArray());

@@ -32,7 +32,38 @@ class Product extends Model
             if ($product->weight_grams === null || $product->weight_grams === '') {
                 $product->weight_grams = ($product->category === 'ebook') ? 0 : 250;
             }
+            if ($product->is_published === null && self::hasPublishedColumn()) {
+                $product->is_published = true;
+            }
         });
+    }
+
+    public static function hasPublishedColumn(): bool
+    {
+        static $hasCol = null;
+        if ($hasCol === null) {
+            $hasCol = \Illuminate\Support\Facades\Schema::hasColumn('products', 'is_published');
+        }
+        return $hasCol;
+    }
+
+    public function scopePublished($query)
+    {
+        if (self::hasPublishedColumn()) {
+            $query->where('is_published', true);
+        }
+
+        return $query;
+    }
+
+    public function hasPurchasablePrice(): bool
+    {
+        if ($this->hasNovelSeries()) {
+            $series = $this->relationLoaded('novelSeries') ? $this->novelSeries : $this->novelSeries()->get();
+            return $series->contains(fn ($s) => (int) $s->price > 0);
+        }
+
+        return (int) $this->price > 0;
     }
 
     protected $fillable = [
@@ -64,6 +95,7 @@ class Product extends Model
         'digital_file_url',
         'is_featured',
         'is_preorder',
+        'is_published',
         'order_index',
     ];
 
@@ -72,6 +104,7 @@ class Product extends Model
         'gallery_images' => 'array',
         'is_featured' => 'boolean',
         'is_preorder' => 'boolean',
+        'is_published' => 'boolean',
         'price' => 'integer',
         'original_price' => 'integer',
     ];
@@ -205,10 +238,17 @@ class Product extends Model
         if ($this->hasNovelSeries()) {
             $min = $this->series_min_price;
             $max = $this->series_max_price;
+            if ($min <= 0 && $max <= 0) {
+                return 'Harga Segera Hadir';
+            }
             if ($min === $max) {
                 return 'Rp ' . number_format($min, 0, ',', '.');
             }
             return 'Mulai Rp ' . number_format($min, 0, ',', '.');
+        }
+
+        if ((int) $this->price <= 0) {
+            return 'Harga Segera Hadir';
         }
 
         return $this->formatted_price;

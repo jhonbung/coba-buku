@@ -336,6 +336,11 @@
 
     <!-- Checkboxes -->
     <div style="display: flex; gap: 30px; margin-bottom: 30px; padding: 16px 20px; background: #FAF7F2; border-radius: 6px; border: 1px solid var(--soft-beige); flex-wrap: wrap;">
+      <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.88rem; font-weight: 600; color: #15803D;">
+        <input type="checkbox" name="is_published" value="1" {{ old('is_published', true) ? 'checked' : '' }} style="width: 18px; height: 18px; accent-color: #15803D;">
+        <span>Publikasikan ke Toko (Live)</span>
+      </label>
+
       <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.88rem; font-weight: 600; color: var(--ocean-navy);">
         <input type="checkbox" name="is_featured" value="1" {{ old('is_featured') ? 'checked' : '' }} style="width: 18px; height: 18px; accent-color: var(--admin-gold);">
         <span>Tampilkan di Halaman Utama (Featured)</span>

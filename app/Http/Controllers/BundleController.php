@@ -13,7 +13,11 @@ class BundleController extends Controller
     {
         $hasBundleTable = Schema::hasTable('bundle_items');
 
-        $query = Product::where('category', 'bundle')->orderBy('order_index')->latest();
+        $query = Product::where('category', 'bundle')
+            ->published()
+            ->where('price', '>', 0)
+            ->orderBy('order_index')
+            ->latest();
         if ($hasBundleTable) {
             $query->with('bundleItems.product');
         }
@@ -27,14 +31,18 @@ class BundleController extends Controller
     {
         $hasBundleTable = Schema::hasTable('bundle_items');
 
-        $query = Product::where('category', 'bundle')->where('slug', $slug);
+        $query = Product::where('category', 'bundle')->published()->where('slug', $slug);
         if ($hasBundleTable) {
             $query->with('bundleItems.product');
         }
 
         $bundle = $query->firstOrFail();
 
-        $relatedBundlesQuery = Product::where('category', 'bundle')->where('id', '!=', $bundle->id)->take(3);
+        $relatedBundlesQuery = Product::where('category', 'bundle')
+            ->published()
+            ->where('price', '>', 0)
+            ->where('id', '!=', $bundle->id)
+            ->take(3);
         if ($hasBundleTable) {
             $relatedBundlesQuery->with('bundleItems.product');
         }
@@ -45,8 +53,8 @@ class BundleController extends Controller
             ->latest()
             ->get();
 
-        $avgRating = $reviews->count() > 0 ? round($reviews->avg('rating'), 1) : 5.0;
         $totalReviews = $reviews->count();
+        $avgRating = $totalReviews > 0 ? round($reviews->avg('rating'), 1) : 0;
         $starBreakdown = [
             5 => $reviews->where('rating', 5)->count(),
             4 => $reviews->where('rating', 4)->count(),

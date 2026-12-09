@@ -110,8 +110,11 @@
                     {{ $part->part_number ? 'P' . $part->part_number : 'FULL' }}
                   </div>
                   <div>
-                    <strong style="color: var(--ocean-navy); font-size: 0.95rem; display: block;">
-                      {{ $part->title }}
+                    <strong style="color: var(--ocean-navy); font-size: 0.95rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                      <span>{{ $part->title }}</span>
+                      @if(!($part->is_published ?? true))
+                        <span style="font-size: 0.68rem; background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; padding: 1px 7px; border-radius: 4px;">DRAFT</span>
+                      @endif
                     </strong>
                     @if($part->synopsis)
                       <div style="font-size: 0.78rem; color: #475569; margin: 4px 0 6px; line-height: 1.4; background: #F8FAFC; border-left: 3px solid var(--champagne-gold); padding: 4px 8px; border-radius: 0 4px 4px 0;">

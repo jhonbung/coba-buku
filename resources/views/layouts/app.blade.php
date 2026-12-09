@@ -228,7 +228,16 @@
       flex-shrink: 0;
     }
 
-    @media (max-width: 992px) {
+    @media (min-width: 1121px) and (max-width: 1400px) {
+      .brand-crest-img {
+        height: 52px !important;
+      }
+      .header-actions {
+        gap: 16px !important;
+      }
+    }
+
+    @media (max-width: 1120px) {
       .mobile-menu-btn {
         display: inline-flex !important;
       }
@@ -385,7 +394,7 @@
       right: 0;
     }
 
-    @media (max-width: 992px) {
+    @media (max-width: 1120px) {
       .novel-group-container {
         padding: 28px 20px;
       }
@@ -900,15 +909,16 @@
         <i class="fa-solid fa-bars"></i>
       </button>
 
-      <!-- Desktop Nav Menu (Hidden on mobile <= 992px) -->
+      <!-- Desktop Nav Menu (Hidden on mobile/tablet <= 1120px) -->
       <nav class="nav-desktop">
         <ul class="nav-menu">
-          <li><a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}">Home</a></li>
-          <li><a href="{{ route('novels.index') }}" class="nav-link {{ request()->routeIs('novels.*') ? 'active' : '' }}">Novels</a></li>
-          <li><a href="{{ route('ebooks.index') }}" class="nav-link {{ request()->routeIs('ebooks.*') ? 'active' : '' }}">E-Books</a></li>
+          <li><a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}">Beranda</a></li>
+          <li><a href="{{ route('novels.index') }}" class="nav-link {{ request()->routeIs('novels.*') ? 'active' : '' }}">Novel</a></li>
+          <li><a href="{{ route('ebooks.index') }}" class="nav-link {{ request()->routeIs('ebooks.*') ? 'active' : '' }}">E-Book</a></li>
           <li><a href="{{ route('merchandise.index') }}" class="nav-link {{ request()->routeIs('merchandise.*') ? 'active' : '' }}">Merchandise</a></li>
           <li><a href="{{ route('bundles.index') }}" class="nav-link {{ request()->routeIs('bundles.*') ? 'active' : '' }}">Bundle</a></li>
-          <li><a href="{{ route('author.index') }}" class="nav-link {{ request()->routeIs('author.*') ? 'active' : '' }}">About the Author</a></li>
+          <li><a href="{{ route('guide.reading_order') }}" class="nav-link {{ request()->routeIs('guide.*') ? 'active' : '' }}">Urutan Baca</a></li>
+          <li><a href="{{ route('author.index') }}" class="nav-link {{ request()->routeIs('author.*') ? 'active' : '' }}">Penulis</a></li>
         </ul>
       </nav>
 
@@ -917,7 +927,7 @@
         <a href="{{ route('home') }}" class="brand-link">
           <img src="{{ asset('images/logo.png') }}" alt="Bianca Veana Logo" class="brand-crest-img">
           <div class="brand-text-wrap">
-            <h1 class="brand-name">BIANCA VEANA</h1>
+            <span class="brand-name" style="display: block;">BIANCA VEANA</span>
             <div class="brand-tagline">OFFICIAL BOOKSTORE</div>
           </div>
         </a>
@@ -925,6 +935,9 @@
 
       <!-- Header Actions -->
       <div class="header-actions">
+        <button type="button" class="icon-btn" onclick="toggleGlobalSearchBar()" title="Cari Buku, E-Book, atau Merchandise" aria-label="Buka Pencarian">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
         <a href="{{ route('cart.index') }}" class="icon-btn" title="Keranjang Belanja" id="nav-cart-btn" style="width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; position: relative;">
           <i class="fa-solid fa-bag-shopping"></i>
           @php
@@ -1000,6 +1013,21 @@
         @endif
       </div>
     </div>
+
+    <!-- Collapsible Global Search Bar -->
+    <div id="globalSearchBar" style="display: none; background: #FFFDF9; border-top: 1px solid rgba(216, 183, 126, 0.45); padding: 12px 0;">
+      <div class="container">
+        <form action="{{ route('search.global') }}" method="GET" style="display: flex; gap: 10px; align-items: center; max-width: 680px; margin: 0 auto;">
+          <input type="text" id="globalSearchInput" name="q" value="{{ request('q') }}" placeholder="Cari judul novel, seri Notonegoro, e-book, merchandise, atau bundle..." style="flex: 1; padding: 10px 14px; border: 1.5px solid var(--champagne-gold); border-radius: 6px; font-size: 0.88rem; background: #FFFFFF; color: var(--ocean-navy);">
+          <button type="submit" class="btn btn-gold" style="padding: 10px 20px; font-size: 0.84rem; font-weight: 700; white-space: nowrap;">
+            <i class="fa-solid fa-magnifying-glass"></i> Cari
+          </button>
+          <button type="button" onclick="toggleGlobalSearchBar()" style="background: transparent; border: 1px solid #CBD5E1; color: #64748B; width: 38px; height: 38px; border-radius: 6px; cursor: pointer;" aria-label="Tutup Pencarian">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </form>
+      </div>
+    </div>
   </header>
 
   <!-- MOBILE NAVIGATION DRAWER & BACKDROP -->
@@ -1021,15 +1049,15 @@
     <nav class="mobile-drawer-nav">
       <a href="{{ route('home') }}" class="mobile-drawer-link {{ request()->routeIs('home') ? 'active' : '' }}" onclick="closeMobileNav()">
         <i class="fa-solid fa-house"></i>
-        <span>Home</span>
+        <span>Beranda</span>
       </a>
       <a href="{{ route('novels.index') }}" class="mobile-drawer-link {{ request()->routeIs('novels.*') ? 'active' : '' }}" onclick="closeMobileNav()">
         <i class="fa-solid fa-book-open"></i>
-        <span>Novels (Buku Fisik)</span>
+        <span>Novel Cetak Fisik</span>
       </a>
       <a href="{{ route('ebooks.index') }}" class="mobile-drawer-link {{ request()->routeIs('ebooks.*') ? 'active' : '' }}" onclick="closeMobileNav()">
         <i class="fa-solid fa-tablet-screen-button"></i>
-        <span>E-Books (Serial Digital)</span>
+        <span>E-Book &amp; Bab Digital</span>
       </a>
       <a href="{{ route('merchandise.index') }}" class="mobile-drawer-link {{ request()->routeIs('merchandise.*') ? 'active' : '' }}" onclick="closeMobileNav()">
         <img src="{{ asset('images/logo.png') }}" alt="BV" style="width: 18px; height: 18px; object-fit: contain;">
@@ -1039,9 +1067,17 @@
         <i class="fa-solid fa-boxes-packing"></i>
         <span>Paket Bundle</span>
       </a>
+      <a href="{{ route('guide.reading_order') }}" class="mobile-drawer-link {{ request()->routeIs('guide.*') ? 'active' : '' }}" onclick="closeMobileNav()">
+        <i class="fa-solid fa-compass"></i>
+        <span>Panduan Urutan Baca</span>
+      </a>
+      <a href="{{ route('faq') }}" class="mobile-drawer-link {{ request()->routeIs('faq') ? 'active' : '' }}" onclick="closeMobileNav()">
+        <i class="fa-solid fa-circle-question"></i>
+        <span>FAQ &amp; Bantuan</span>
+      </a>
       <a href="{{ route('author.index') }}" class="mobile-drawer-link {{ request()->routeIs('author.*') ? 'active' : '' }}" onclick="closeMobileNav()">
         <i class="fa-solid fa-feather-pointed"></i>
-        <span>About the Author</span>
+        <span>Tentang Penulis</span>
       </a>
     </nav>
 
@@ -1178,9 +1214,11 @@
         <div>
           <h4 class="footer-title">Kontak & Bantuan</h4>
           <ul class="footer-links">
-            <li><a href="{{ route('author.index') }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> About the Author</a></li>
-            <li><a href="javascript:void(0)" onclick="openModal('modal-shipping')"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> Shipping & Returns</a></li>
-            <li><a href="https://wa.me/62817752901" target="_blank"><i class="fa-solid fa-headset" style="color: var(--champagne-gold); font-size: 0.76rem; width: 14px; text-align: center; flex-shrink: 0;"></i> <span>CS: 0817752901</span></a></li>
+            <li><a href="{{ route('guide.reading_order') }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> Mulai dari Sini (Urutan Baca)</a></li>
+            <li><a href="{{ route('faq') }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> Tanya Jawab (FAQ)</a></li>
+            <li><a href="{{ route('author.index') }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> Tentang Penulis</a></li>
+            <li><a href="{{ route('policy.shipping') }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> Pengiriman &amp; Pengembalian</a></li>
+            <li><a href="https://wa.me/62817752901" target="_blank"><i class="fa-solid fa-headset" style="color: var(--champagne-gold); font-size: 0.76rem; width: 14px; text-align: center; flex-shrink: 0;"></i> <span>CS WhatsApp: 0817752901</span></a></li>
             <li><a href="mailto:biancanovelbook@gmail.com" style="white-space: nowrap;"><i class="fa-regular fa-envelope" style="color: var(--champagne-gold); font-size: 0.76rem; width: 14px; text-align: center; flex-shrink: 0;"></i> <span>biancanovelbook@gmail.com</span></a></li>
             <li style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.84rem; color: #B5C2D1; line-height: 1.5;"><i class="fa-solid fa-location-dot" style="color: var(--champagne-gold); font-size: 0.78rem; width: 14px; text-align: center; flex-shrink: 0; margin-top: 3px;"></i> <span>Jl. Lawu No. 284, Mega Metropolitan Cinere</span></li>
           </ul>
@@ -1190,13 +1228,13 @@
 
       <div class="footer-bottom">
         <div>
-          © 2026 <strong>BIANCA VEANA BOOKSTORE</strong>. All Rights Reserved. Hak Cipta Dilindungi Undang-Undang.
+          © 2026 <strong>BIANCA VEANA BOOKSTORE</strong>. Seluruh Hak Cipta Dilindungi Undang-Undang.
         </div>
         <div class="legal-links">
-          <a href="javascript:void(0)" onclick="openModal('modal-terms')">Terms & Conditions</a>
-          <a href="javascript:void(0)" onclick="openModal('modal-privacy')">Privacy Policy</a>
-          <a href="javascript:void(0)" onclick="openModal('modal-shipping')">Shipping & Returns</a>
-          <a href="javascript:void(0)" onclick="openModal('modal-copyright')">Copyright</a>
+          <a href="{{ route('policy.terms') }}">Syarat &amp; Ketentuan</a>
+          <a href="{{ route('policy.privacy') }}">Kebijakan Privasi</a>
+          <a href="{{ route('policy.shipping') }}">Pengiriman &amp; Pengembalian</a>
+          <a href="{{ route('policy.copyright') }}">Hak Cipta</a>
         </div>
       </div>
     </div>
@@ -1304,6 +1342,18 @@
         e.target.classList.remove('active');
       }
     });
+
+    // Toggle collapsible global search bar
+    function toggleGlobalSearchBar() {
+      const bar = document.getElementById('globalSearchBar');
+      const inp = document.getElementById('globalSearchInput');
+      if (!bar) return;
+      const show = bar.style.display === 'none' || bar.style.display === '';
+      bar.style.display = show ? 'block' : 'none';
+      if (show && inp) {
+        setTimeout(() => inp.focus(), 60);
+      }
+    }
 
     // Shared Password Visibility Toggle for auth/profile forms
     function togglePasswordField(inputId, btn) {

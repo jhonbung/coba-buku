@@ -34,20 +34,22 @@
             <i class="fa-solid fa-check"></i> Stok Tersedia ({{ $item->stock }} item)
           </div>
           <div class="product-price-row">
-            <span class="price-current">{{ $item->formatted_price }}</span>
+            <span class="price-current">{{ $item->display_price_label }}</span>
           </div>
           <div class="card-actions">
             <a href="{{ route('merchandise.show', $item->slug) }}" class="btn-card btn-card-primary">
               Lihat Detail
             </a>
-            <form action="{{ route('cart.add') }}" method="POST" style="display: inline;">
-              @csrf
-              <input type="hidden" name="product_id" value="{{ $item->id }}">
-              <input type="hidden" name="quantity" value="1">
-              <button type="submit" class="btn-wishlist" title="Tambah ke Keranjang">
-                <i class="fa-solid fa-cart-plus"></i>
-              </button>
-            </form>
+            @if((int) $item->price > 0 && (int) $item->stock > 0)
+              <form action="{{ route('cart.add') }}" method="POST" style="display: inline;">
+                @csrf
+                <input type="hidden" name="product_id" value="{{ $item->id }}">
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="btn-wishlist" title="Tambah ke Keranjang">
+                  <i class="fa-solid fa-cart-plus"></i>
+                </button>
+              </form>
+            @endif
           </div>
         </div>
       </div>

@@ -35,19 +35,23 @@
     <div class="novel-slider-track" id="track-ebooks">
       @foreach($ebookTitles as $book)
         @php
-          $parts = $book->ebookParts;
-          $chapterCount = $parts->whereNotNull('part_number')->count();
+          $parts = $book->ebookParts->filter(fn ($p) => ($p->is_published ?? true) && (int) $p->price > 0)->values();
+          $chaptersOnly = $parts->whereNotNull('part_number');
+          $chapterCount = $chaptersOnly->count();
           $hasFull = $parts->whereNull('part_number')->count() > 0;
+          $minPrice = $parts->min('price') ?: 0;
         @endphp
         <div class="product-card novel-slide-card" style="border: 1.5px solid var(--soft-beige); background: var(--white); display: flex; flex-direction: column; justify-content: space-between; transition: all 0.25s ease;">
           <div class="card-image-wrap" style="aspect-ratio: 4/5;">
-            <img src="{{ asset($book->effective_ebook_cover) }}" alt="Cover E-Book {{ $book->title }}">
-            <span class="badge-series" style="background: var(--ocean-navy); color: var(--champagne-gold); font-weight: 700;">
-              {{ $book->series_number ?? 'SERI NOTONEGORO' }}
-            </span>
-            @if($book->is_preorder)
-              <span class="badge-preorder">DIGITAL PRE-ORDER</span>
-            @endif
+            <img src="{{ asset($book->effective_ebook_cover) }}" alt="Cover E-Book {{ $book->title }}" loading="lazy">
+            <div class="card-badge-bar">
+              <span class="badge-series" style="background: var(--ocean-navy); color: var(--champagne-gold); font-weight: 700;">
+                {{ $book->series_number ?? 'SERI NOTONEGORO' }}
+              </span>
+              @if($book->is_preorder)
+                <span class="badge-preorder">DIGITAL PO</span>
+              @endif
+            </div>
           </div>
 
           <div class="card-details" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
@@ -68,9 +72,15 @@
                 <div style="font-size: 0.75rem; font-weight: 700; color: #1E40AF; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
                   <i class="fa-solid fa-tablet-screen-button" style="color: #2563EB;"></i> Pilihan Digital Tersedia:
                 </div>
-                <div style="font-size: 0.74rem; color: #3B82F6; line-height: 1.4;">
-                  • {{ $chapterCount > 0 ? $chapterCount . ' Part Serial Bab (Rp 15.000/part)' : 'Serial Bab' }}<br>
-                  • {{ $hasFull ? '1 E-Book Full Novel Lengkap' : 'Edisi Lengkap' }}
+                <div style="font-size: 0.74rem; color: #1E40AF; line-height: 1.45;">
+                  @if($chapterCount > 0)
+                    • {{ $chapterCount }} Part Serial Bab Tersedia<br>
+                  @endif
+                  @if($hasFull)
+                    • 1 E-Book Edisi Lengkap
+                  @elseif($chapterCount === 0)
+                    • Segera Hadir
+                  @endif
                 </div>
               </div>
             </div>
@@ -78,8 +88,12 @@
             <div>
               <div class="product-price-row" style="margin-bottom: 12px;">
                 <div>
-                  <span style="font-size: 0.72rem; color: var(--text-muted); display: block;">Mulai dari:</span>
-                  <span class="price-current" style="font-size: 1.15rem; color: #15803D;">Rp 15.000 <span style="font-size: 0.74rem; font-weight: 500; color: var(--text-muted);">/ part</span></span>
+                  <span style="font-size: 0.72rem; color: var(--text-muted); display: block;">{{ $minPrice > 0 ? 'Mulai dari:' : 'Status:' }}</span>
+                  @if($minPrice > 0)
+                    <span class="price-current" style="font-size: 1.15rem; color: #15803D;">Rp {{ number_format($minPrice, 0, ',', '.') }}</span>
+                  @else
+                    <span class="price-current" style="font-size: 0.98rem; color: var(--text-muted);">Segera Hadir</span>
+                  @endif
                 </div>
                 <span style="font-size: 0.68rem; font-weight: 700; color: #15803D; background: #DCFCE7; padding: 2px 6px; border-radius: 4px;">
                   <i class="fa-solid fa-check"></i> Bebas Ongkir

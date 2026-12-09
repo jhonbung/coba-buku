@@ -20,25 +20,21 @@ class CheckoutController extends Controller
 {
     public function index(ShippingService $shippingService)
     {
-        if (!Auth::guard('web')->check()) {
-            session()->put('url.intended', route('checkout.index'));
-            return redirect()->route('login')->with('warning', 'Silakan masuk ke akun Anda terlebih dahulu sebelum melanjutkan ke checkout.');
-        }
-
-        $userId = Auth::guard('web')->id();
-        $with = \Illuminate\Support\Facades\Schema::hasTable('bundle_items')
-            ? ['product.bundleItems.product']
-            : ['product'];
-        $dbCartItems = CartItem::with($with)->where('user_id', $userId)->get();
-
+        $userId = Auth::guard('web')->check() ? Auth::guard('web')->id() : null;
         $cart = [];
-        foreach ($dbCartItems as $item) {
-            if (!$item->product) continue;
-            $cart[$item->product->id] = $item->product->toCartItemArray((int) $item->quantity);
+
+        if ($userId) {
+            $with = \Illuminate\Support\Facades\Schema::hasTable('bundle_items')
+                ? ['product.bundleItems.product']
+                : ['product'];
+            $dbCartItems = CartItem::with($with)->where('user_id', $userId)->get();
+            foreach ($dbCartItems as $item) {
+                if (!$item->product) continue;
+                $cart[$item->product->id] = $item->product->toCartItemArray((int) $item->quantity);
+            }
         }
 
         if (empty($cart)) {
-            // Fallback ke session cart jika database kosong
             $cart = session()->get('cart', []);
         }
 
@@ -46,11 +42,11 @@ class CheckoutController extends Controller
             return redirect()->route('novels.index')->with('warning', 'Keranjang belanja Anda masih kosong.');
         }
 
-        // Pre-validate stock availability before rendering checkout
+        // Pre-validate published status, price > 0, and stock availability before rendering checkout
         foreach ($cart as $item) {
-            $prodCheck = Product::find($item['id']);
-            if (!$prodCheck) {
-                return redirect()->route('cart.index')->with('error', "Produk \"{$item['title']}\" sudah tidak tersedia.");
+            $prodCheck = Product::published()->find($item['id']);
+            if (!$prodCheck || (int) $prodCheck->price <= 0) {
+                return redirect()->route('cart.index')->with('error', "Produk \"{$item['title']}\" belum tersedia untuk checkout.");
             }
             if ($prodCheck->category !== 'ebook' && !$prodCheck->is_preorder && (int) $prodCheck->stock < (int) $item['quantity']) {
                 $avail = max(0, (int) $prodCheck->stock);
@@ -186,20 +182,18 @@ class CheckoutController extends Controller
 
     public function store(Request $request, DuitkuService $duitkuService, ShippingService $shippingService)
     {
-        if (!Auth::guard('web')->check()) {
-            return redirect()->route('login')->with('warning', 'Sesi login telah berakhir. Silakan login kembali.');
-        }
-
-        $userId = Auth::guard('web')->id();
-        $with = \Illuminate\Support\Facades\Schema::hasTable('bundle_items')
-            ? ['product.bundleItems.product']
-            : ['product'];
-        $dbCartItems = CartItem::with($with)->where('user_id', $userId)->get();
-
+        $userId = Auth::guard('web')->check() ? Auth::guard('web')->id() : null;
         $cart = [];
-        foreach ($dbCartItems as $item) {
-            if (!$item->product) continue;
-            $cart[$item->product->id] = $item->product->toCartItemArray((int) $item->quantity);
+
+        if ($userId) {
+            $with = \Illuminate\Support\Facades\Schema::hasTable('bundle_items')
+                ? ['product.bundleItems.product']
+                : ['product'];
+            $dbCartItems = CartItem::with($with)->where('user_id', $userId)->get();
+            foreach ($dbCartItems as $item) {
+                if (!$item->product) continue;
+                $cart[$item->product->id] = $item->product->toCartItemArray((int) $item->quantity);
+            }
         }
 
         if (empty($cart)) {
@@ -207,7 +201,7 @@ class CheckoutController extends Controller
         }
 
         if (empty($cart)) {
-            return redirect()->route('novels.index');
+            return redirect()->route('novels.index')->with('warning', 'Keranjang belanja Anda kosong.');
         }
 
         $subtotal = 0;
@@ -293,12 +287,17 @@ class CheckoutController extends Controller
         }
 
         try {
-            $order = DB::transaction(function () use ($request, $cart, $subtotal, $hasPhysicalItems, $courierName, $shippingCost, $userId, $fullLocation) {
+            $order = DB::transaction(function () use ($request, $cart, $hasPhysicalItems, $courierName, $shippingCost, $userId, $fullLocation) {
                 $lockedProducts = [];
+                $computedSubtotal = 0;
                 foreach ($cart as $item) {
                     $product = Product::where('id', $item['id'])->lockForUpdate()->first();
-                    if (!$product) {
+                    if (!$product || !($product->is_published ?? true)) {
                         throw new \RuntimeException("Produk \"{$item['title']}\" sudah tidak tersedia.");
+                    }
+
+                    if ((int) $product->price <= 0) {
+                        throw new \RuntimeException("Maaf, produk \"{$product->title}\" belum memiliki harga aktif dan tidak dapat di-checkout.");
                     }
 
                     $qty = max(1, (int) $item['quantity']);
@@ -311,7 +310,10 @@ class CheckoutController extends Controller
                     }
 
                     $lockedProducts[$item['id']] = $product;
+                    $computedSubtotal += ((int) $product->price) * $qty;
                 }
+
+                $subtotal = $computedSubtotal;
 
                 // Hitung diskon voucher dari sesi jika ada
                 $appliedCoupon = session()->get('applied_coupon', null);
@@ -368,13 +370,15 @@ class CheckoutController extends Controller
                         }
                     }
 
+                    $linePrice = $product ? (int) $product->price : (int) $item['price'];
+
                     OrderItem::create([
                         'order_id' => $order->id,
                         'product_id' => $item['id'],
-                        'product_title' => $item['title'],
-                        'price' => $item['price'],
+                        'product_title' => $product ? $product->title : $item['title'],
+                        'price' => $linePrice,
                         'quantity' => $qty,
-                        'subtotal' => $item['price'] * $qty,
+                        'subtotal' => $linePrice * $qty,
                         'digital_access_url' => $accessUrl,
                     ]);
 
@@ -397,7 +401,15 @@ class CheckoutController extends Controller
         $invoice = $duitkuService->createInvoice($order);
         $order->update(['snap_token' => $invoice['reference'] ?? null]);
 
-        CartItem::where('user_id', $userId)->delete();
+        if ($userId) {
+            CartItem::where('user_id', $userId)->delete();
+        } else {
+            $guestOrders = session()->get('guest_order_numbers', []);
+            if (!in_array($order->order_number, $guestOrders, true)) {
+                $guestOrders[] = $order->order_number;
+                session()->put('guest_order_numbers', $guestOrders);
+            }
+        }
         session()->forget('cart');
         session()->forget('applied_coupon');
 
@@ -693,6 +705,11 @@ class CheckoutController extends Controller
     protected function authorizeOrderAccess(Order $order, bool $strictAbort = false)
     {
         if (Auth::guard('admin')->check()) {
+            return null;
+        }
+
+        $guestOrders = session()->get('guest_order_numbers', []);
+        if (in_array($order->order_number, is_array($guestOrders) ? $guestOrders : [], true)) {
             return null;
         }
 

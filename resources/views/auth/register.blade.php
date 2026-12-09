@@ -42,8 +42,8 @@
           Nama Lengkap *
         </label>
         <div style="position: relative;">
-          <input type="text" id="name" name="name" value="{{ old('name') }}" required autofocus placeholder="contoh: Natasha Kahiyang" style="width: 100%; padding: 12px 14px 12px 40px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.9rem; box-sizing: border-box; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--champagne-gold)';" onblur="this.style.borderColor='var(--soft-beige)';">
-          <i class="fa-solid fa-user" style="position: absolute; left: 14px; top: 15px; color: #94A3B8; font-size: 0.95rem;"></i>
+          <input type="text" id="name" name="name" value="{{ old('name') }}" required autofocus placeholder="contoh: Natasha Kahiyang" style="width: 100%; padding: 12px 14px 12px 44px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.9rem; box-sizing: border-box; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--champagne-gold)';" onblur="this.style.borderColor='var(--soft-beige)';">
+          <i class="fa-solid fa-user" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 0.95rem; pointer-events: none;"></i>
         </div>
       </div>
 
@@ -52,8 +52,8 @@
           Alamat Email Aktif *
         </label>
         <div style="position: relative;">
-          <input type="email" id="email" name="email" value="{{ old('email') }}" required placeholder="contoh: pembaca@gmail.com" style="width: 100%; padding: 12px 14px 12px 40px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.9rem; box-sizing: border-box; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--champagne-gold)';" onblur="this.style.borderColor='var(--soft-beige)';">
-          <i class="fa-solid fa-envelope" style="position: absolute; left: 14px; top: 15px; color: #94A3B8; font-size: 0.95rem;"></i>
+          <input type="email" id="email" name="email" value="{{ old('email') }}" required placeholder="contoh: pembaca@gmail.com" style="width: 100%; padding: 12px 14px 12px 44px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.9rem; box-sizing: border-box; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--champagne-gold)';" onblur="this.style.borderColor='var(--soft-beige)';">
+          <i class="fa-solid fa-envelope" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 0.95rem; pointer-events: none;"></i>
         </div>
         <span style="font-size: 0.72rem; color: var(--text-muted); display: block; margin-top: 4px;">Tautan e-book digital dan konfirmasi invoice dikirim ke email ini.</span>
       </div>
@@ -63,8 +63,8 @@
           Nomor WhatsApp / Telepon *
         </label>
         <div style="position: relative;">
-          <input type="text" id="phone" name="phone" value="{{ old('phone') }}" required placeholder="contoh: 081234567890" style="width: 100%; padding: 12px 14px 12px 40px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.9rem; box-sizing: border-box; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--champagne-gold)';" onblur="this.style.borderColor='var(--soft-beige)';">
-          <i class="fa-brands fa-whatsapp" style="position: absolute; left: 14px; top: 15px; color: #16A34A; font-size: 1.05rem;"></i>
+          <input type="text" id="phone" name="phone" value="{{ old('phone') }}" required placeholder="contoh: 081234567890" style="width: 100%; padding: 12px 14px 12px 44px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.9rem; box-sizing: border-box; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--champagne-gold)';" onblur="this.style.borderColor='var(--soft-beige)';">
+          <i class="fa-brands fa-whatsapp" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #16A34A; font-size: 1.05rem; pointer-events: none;"></i>
         </div>
         <span style="font-size: 0.72rem; color: var(--text-muted); display: block; margin-top: 4px;">Digunakan kurir pengiriman novel fisik & notifikasi resi.</span>
       </div>
@@ -75,8 +75,8 @@
             Kata Sandi *
           </label>
           <div style="position: relative;">
-            <input type="password" id="password" name="password" required placeholder="Min. 6 karakter" style="width: 100%; padding: 12px 38px 12px 36px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.88rem; box-sizing: border-box;" onfocus="this.style.borderColor='var(--champagne-gold)';" onblur="this.style.borderColor='var(--soft-beige)';">
-            <i class="fa-solid fa-lock" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 0.9rem; pointer-events: none;"></i>
+            <input type="password" id="password" name="password" required placeholder="Min. 6 karakter" style="width: 100%; padding: 12px 38px 12px 42px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.88rem; box-sizing: border-box;" onfocus="this.style.borderColor='var(--champagne-gold)';" onblur="this.style.borderColor='var(--soft-beige)';">
+            <i class="fa-solid fa-lock" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 0.9rem; pointer-events: none;"></i>
             <button type="button" onclick="togglePasswordField('password', this)" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #94A3B8; cursor: pointer; padding: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem;">
               <i class="fa-regular fa-eye"></i>
             </button>
@@ -87,13 +87,22 @@
             Konfirmasi Sandi *
           </label>
           <div style="position: relative;">
-            <input type="password" id="password_confirmation" name="password_confirmation" required placeholder="Ulangi kata sandi" style="width: 100%; padding: 12px 38px 12px 36px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.88rem; box-sizing: border-box;" onfocus="this.style.borderColor='var(--champagne-gold)';" onblur="this.style.borderColor='var(--soft-beige)';">
-            <i class="fa-solid fa-circle-check" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 0.9rem; pointer-events: none;"></i>
+            <input type="password" id="password_confirmation" name="password_confirmation" required placeholder="Ulangi kata sandi" style="width: 100%; padding: 12px 38px 12px 42px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.88rem; box-sizing: border-box;" onfocus="this.style.borderColor='var(--champagne-gold)';" onblur="this.style.borderColor='var(--soft-beige)';">
+            <i class="fa-solid fa-circle-check" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 0.9rem; pointer-events: none;"></i>
             <button type="button" onclick="togglePasswordField('password_confirmation', this)" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #94A3B8; cursor: pointer; padding: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem;">
               <i class="fa-regular fa-eye"></i>
             </button>
           </div>
         </div>
+      </div>
+
+      <div style="margin-bottom: 22px;">
+        <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 0.8rem; color: var(--text-dark); line-height: 1.5;">
+          <input type="checkbox" name="agree_terms" value="1" {{ old('agree_terms') ? 'checked' : '' }} required style="margin-top: 3px; accent-color: var(--champagne-gold); flex-shrink: 0;">
+          <span>
+            Saya menyetujui <a href="{{ route('policy.terms') }}" target="_blank" style="color: var(--ocean-navy); font-weight: 700; text-decoration: underline;">Syarat &amp; Ketentuan</a> serta <a href="{{ route('policy.privacy') }}" target="_blank" style="color: var(--ocean-navy); font-weight: 700; text-decoration: underline;">Kebijakan Privasi</a> Bianca Veana Bookstore.
+          </span>
+        </label>
       </div>
 
       <button type="submit" class="btn btn-gold" style="width: 100%; padding: 14px; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.5px; border-radius: 6px; box-shadow: 0 4px 14px rgba(198, 161, 107, 0.35);">

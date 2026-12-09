@@ -147,7 +147,7 @@
   $activeDiscountPct = ($activeProduct->original_price && $activeProduct->original_price > $activeProduct->price)
     ? round((($activeProduct->original_price - $activeProduct->price) / $activeProduct->original_price) * 100)
     : 0;
-  $activeIsOutOfStock = !$activeProduct->is_preorder && (int) $activeProduct->stock <= 0;
+  $activeIsOutOfStock = (!$activeProduct->is_preorder && (int) $activeProduct->stock <= 0) || (int) $activeProduct->price <= 0;
   $activeCoverImage = $activeProduct->cover_image ?: $novel->cover_image;
 @endphp
 <!-- Breadcrumbs -->
@@ -205,9 +205,13 @@
 
       <!-- Rating Snippet (Clickable to jump to reviews) -->
       <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 22px; flex-wrap: wrap;">
-        <a href="#reviews-section" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: #FFFBEB; border: 1px solid #FDE68A; padding: 4px 12px; border-radius: 999px; transition: transform 0.15s ease;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
-          <span style="color: #F59E0B; font-size: 0.88rem; font-weight: 700;"><i class="fa-solid fa-star"></i> {{ number_format($avgRating, 1) }}</span>
-          <span style="color: #92400E; font-size: 0.78rem; font-weight: 600;">({{ $totalReviews }} Ulasan)</span>
+        <a href="#reviews-section" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: {{ $totalReviews > 0 ? '#FFFBEB' : '#F8FAFC' }}; border: 1px solid {{ $totalReviews > 0 ? '#FDE68A' : '#E2E8F0' }}; padding: 4px 12px; border-radius: 999px; transition: transform 0.15s ease;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+          @if($totalReviews > 0)
+            <span style="color: #F59E0B; font-size: 0.88rem; font-weight: 700;"><i class="fa-solid fa-star"></i> {{ number_format($avgRating, 1) }}</span>
+            <span style="color: #92400E; font-size: 0.78rem; font-weight: 600;">({{ $totalReviews }} Ulasan)</span>
+          @else
+            <span style="color: #64748B; font-size: 0.78rem; font-weight: 600;"><i class="fa-regular fa-star"></i> Belum ada ulasan</span>
+          @endif
         </a>
         <span style="font-size: 0.75rem; color: #16A34A; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
           <i class="fa-solid fa-circle-check"></i> 100% Ulasan Pembeli Terverifikasi
@@ -218,7 +222,7 @@
       <div style="background: var(--white); padding: 22px 28px; border-radius: var(--radius-md); border: 1.5px solid var(--champagne-gold); margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
         <div style="display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;">
           <span class="product-price-amount" id="novel-price-display">
-            {{ $activeProduct->formatted_price }}
+            {{ $activeProduct->display_price_label }}
           </span>
           <span id="novel-original-price-display" style="font-size: 1.15rem; color: #9AA5B8; text-decoration: line-through; {{ $activeProduct->original_price ? '' : 'display: none;' }}">
             {{ $activeProduct->formatted_original_price ?? '' }}
@@ -332,7 +336,9 @@
           </div>
 
           <button type="submit" id="add-to-cart-btn" class="btn btn-gold" {{ $activeIsOutOfStock ? 'disabled' : '' }} style="flex: 1; padding: 16px 28px; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(198, 161, 107, 0.4); {{ $activeIsOutOfStock ? 'opacity: 0.55; cursor: not-allowed;' : '' }}">
-            @if($activeIsOutOfStock)
+            @if((int) $activeProduct->price <= 0)
+              <i class="fa-solid fa-clock"></i> HARGA BELUM TERSEDIA
+            @elseif($activeIsOutOfStock)
               <i class="fa-solid fa-circle-xmark"></i> STOK HABIS
             @elseif($activeProduct->is_preorder)
               <i class="fa-solid fa-cart-shopping"></i> PRE-ORDER SEKARANG (ESTIMASI 45 - 60 HARI)
@@ -344,14 +350,55 @@
         <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 10px;">
           <i class="fa-solid fa-shield-halved" style="color: var(--champagne-gold);"></i> Setiap pembelian buku cetak fisik dikemas aman dengan bubble wrap berlapis tebal dan boks pelindung.
         </div>
+        @include('partials.payment_shipping_trust', ['isDigitalOnly' => false])
       </form>
 
-      <!-- Synopsis -->
+      <!-- Synopsis & Baca Cuplikan Bab 1 Gratis -->
+      @php
+        $sampleChapter = $novel->ebookParts->filter(fn ($p) => ($p->is_published ?? true))->sortBy('part_number')->first();
+        $sampleRawText = $sampleChapter && !empty($sampleChapter->content)
+          ? Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags((string) \App\Models\Product::sanitizeManuscriptContent($sampleChapter->content)))), 1200)
+          : $novel->synopsis;
+      @endphp
       <div style="margin-bottom: 32px;">
-        <h3 style="font-family: var(--font-serif); font-size: 1.3rem; color: var(--ocean-navy); margin-bottom: 12px;">Sinopsis Buku</h3>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+          <h3 style="font-family: var(--font-serif); font-size: 1.3rem; color: var(--ocean-navy); margin: 0;">Sinopsis Buku</h3>
+          <button type="button" onclick="openModal('modal-sample-chapter')" class="btn btn-outline-gold" style="padding: 7px 14px; font-size: 0.78rem; font-weight: 700;">
+            <i class="fa-solid fa-book-open-reader"></i> Baca Cuplikan Bab 1 Gratis
+          </button>
+        </div>
         <p style="font-size: 0.98rem; line-height: 1.9; color: var(--text-dark); background: var(--white); padding: 24px; border-radius: var(--radius-md); border: 1px solid var(--soft-beige);">
           {{ $novel->synopsis }}
         </p>
+      </div>
+
+      <!-- Modal Cuplikan Bab 1 Gratis -->
+      <div class="modal-overlay" id="modal-sample-chapter">
+        <div class="modal-dialog" style="max-width: 680px;">
+          <div class="modal-header">
+            <h3 class="modal-title">CUPLIKAN PEMBUKA: {{ strtoupper($novel->title) }}</h3>
+            <button type="button" class="modal-close" onclick="closeModal('modal-sample-chapter')">&times;</button>
+          </div>
+          <div class="modal-body" style="line-height: 1.9; font-size: 0.96rem; color: var(--text-dark);">
+            <div style="font-size: 0.76rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gold-text); font-weight: 700; margin-bottom: 10px;">
+              Pratinjau Pembaca Resmi (Gratis)
+            </div>
+            <p style="margin-bottom: 18px;">{{ $sampleRawText }}</p>
+            <div style="background: #FAF7F2; border: 1px solid var(--champagne-gold); border-radius: 8px; padding: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+              <div style="font-size: 0.84rem; color: var(--ocean-navy); font-weight: 600;">
+                Ingin melanjutkan kisah {{ $novel->title }} sampai tuntas?
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <a href="{{ route('ebooks.show', $novel->slug) }}" class="btn btn-gold" style="padding: 8px 16px; font-size: 0.8rem; font-weight: 700;">
+                  Lihat E-Book &amp; Serial Bab
+                </a>
+                <button type="button" onclick="closeModal('modal-sample-chapter')" class="btn btn-outline-gold" style="padding: 8px 14px; font-size: 0.8rem;">
+                  Tutup
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Collector's Edition Bonus Showcase -->
@@ -647,7 +694,8 @@
       poNotice.style.display = opt.is_preorder ? 'flex' : 'none';
     }
 
-    const isOutOfStock = !opt.is_preorder && opt.stock <= 0;
+    const hasZeroPrice = !opt.price || opt.price <= 0;
+    const isOutOfStock = (!opt.is_preorder && opt.stock <= 0) || hasZeroPrice;
     if (qtyInput) {
       const maxQty = Math.max(1, opt.stock);
       qtyInput.setAttribute('max', maxQty);
@@ -663,7 +711,9 @@
       submitBtn.disabled = isOutOfStock;
       submitBtn.style.opacity = isOutOfStock ? '0.55' : '1';
       submitBtn.style.cursor = isOutOfStock ? 'not-allowed' : 'pointer';
-      if (isOutOfStock) {
+      if (hasZeroPrice) {
+        submitBtn.innerHTML = '<i class="fa-solid fa-clock"></i> HARGA BELUM TERSEDIA';
+      } else if (isOutOfStock) {
         submitBtn.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> STOK HABIS';
       } else if (opt.is_preorder) {
         submitBtn.innerHTML = '<i class="fa-solid fa-cart-shopping"></i> PRE-ORDER SEKARANG (ESTIMASI 45 - 60 HARI)';

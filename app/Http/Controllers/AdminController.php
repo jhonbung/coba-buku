@@ -364,6 +364,19 @@ class AdminController extends Controller
         }
     }
 
+    protected function ensurePublishedColumn(): void
+    {
+        if (!Schema::hasColumn('products', 'is_published')) {
+            try {
+                Schema::table('products', function (Blueprint $table) {
+                    $table->boolean('is_published')->default(true)->after('is_preorder');
+                });
+            } catch (\Throwable $e) {
+                // Handled gracefully by column whitelist filter
+            }
+        }
+    }
+
     protected function storeUploadedProductImage(\Illuminate\Http\UploadedFile $file, string $title, string $prefix = ''): string
     {
         $targetDir = public_path('images');
@@ -444,6 +457,14 @@ class AdminController extends Controller
         $data['author'] = $request->input('author', 'Bianca Veana') ?: 'Bianca Veana';
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_preorder'] = $request->boolean('is_preorder');
+        $this->ensurePublishedColumn();
+        $data['is_published'] = $request->has('is_published') ? $request->boolean('is_published') : false;
+
+        if ($data['is_published'] && (int) $request->input('price', 0) <= 0 && !$request->boolean('has_novel_series_builder')) {
+            return back()->withInput()->withErrors([
+                'price' => 'Produk yang dipublikasikan tidak boleh berharga Rp 0. Isi harga yang benar atau matikan centang "Publikasikan ke Toko (Live)" untuk menyimpannya sebagai Draft.',
+            ]);
+        }
 
         // Normalize Bundle vs Merchandise vs Novel/E-Book fields
         if ($request->input('category') === 'bundle') {
@@ -631,6 +652,14 @@ class AdminController extends Controller
         $data['author'] = $request->input('author', 'Bianca Veana') ?: 'Bianca Veana';
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_preorder'] = $request->boolean('is_preorder');
+        $this->ensurePublishedColumn();
+        $data['is_published'] = $request->has('is_published') ? $request->boolean('is_published') : false;
+
+        if ($data['is_published'] && (int) $request->input('price', 0) <= 0 && !$request->boolean('has_novel_series_builder')) {
+            return back()->withInput()->withErrors([
+                'price' => 'Produk yang dipublikasikan tidak boleh berharga Rp 0. Isi harga yang benar atau matikan centang "Publikasikan ke Toko (Live)" untuk menyimpannya sebagai Draft.',
+            ]);
+        }
 
         // Normalize Bundle vs Merchandise vs Novel/E-Book fields
         if ($request->input('category') === 'bundle') {
@@ -958,12 +987,38 @@ class AdminController extends Controller
     public function updateStock(Request $request, int $id)
     {
         $product = Product::findOrFail($id);
-        $product->update([
+        $newPrice = max(0, (int) $request->input('price'));
+        $update = [
             'stock' => max(0, (int) $request->input('stock')),
-            'price' => max(0, (int) $request->input('price')),
-        ]);
+            'price' => $newPrice,
+        ];
+        if ($newPrice <= 0 && Product::hasPublishedColumn()) {
+            $update['is_published'] = false;
+        }
+        $product->update($update);
 
-        return back()->with('success', "Stok & harga {$product->title} berhasil diperbarui.");
+        $msg = "Stok & harga {$product->title} berhasil diperbarui.";
+        if ($newPrice <= 0) {
+            $msg .= ' Karena harga Rp 0, produk otomatis disetel ke Draft (disembunyikan dari pembeli).';
+        }
+
+        return back()->with('success', $msg);
+    }
+
+    public function togglePublish(int $id)
+    {
+        $this->ensurePublishedColumn();
+        $product = Product::findOrFail($id);
+        $nextState = !((bool) ($product->is_published ?? true));
+
+        if ($nextState && (int) $product->price <= 0 && !$product->hasNovelSeries()) {
+            return back()->with('error', "Produk \"{$product->title}\" masih berharga Rp 0. Isi harga terlebih dahulu sebelum mempublikasikannya ke toko.");
+        }
+
+        $product->update(['is_published' => $nextState]);
+        $statusLabel = $nextState ? 'Dipublikasikan (Live di Toko)' : 'Draft (Disembunyikan dari Pembeli)';
+
+        return back()->with('success', "Status \"{$product->title}\" diubah menjadi: {$statusLabel}.");
     }
 
     // ==========================================

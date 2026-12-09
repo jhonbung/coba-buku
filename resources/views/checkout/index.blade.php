@@ -30,6 +30,17 @@
     </div>
   @endif
 
+  @if(!Auth::guard('web')->check())
+    <div style="background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E3A8A; padding: 14px 18px; border-radius: 8px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 0.86rem;">
+      <div>
+        <strong><i class="fa-solid fa-bolt" style="color: #2563EB;"></i> Checkout Tamu Aktif:</strong> Anda dapat langsung memesan tanpa mendaftar akun. File e-book &amp; invoice tetap dikirim instan ke email Anda.
+      </div>
+      <a href="{{ route('login') }}" style="color: #1D4ED8; font-weight: 700; text-decoration: underline; white-space: nowrap;">
+        Sudah punya akun? Masuk
+      </a>
+    </div>
+  @endif
+
   <form action="{{ route('checkout.store') }}" method="POST">
     @csrf
     <div class="checkout-grid-layout">
@@ -64,18 +75,18 @@
             <div class="checkout-row-2col">
               <div>
                 <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 6px;">Nama Lengkap Pembeli *</label>
-                <input type="text" name="customer_name" value="{{ old('customer_name') }}" required placeholder="Contoh: Clara Maharani" style="width: 100%; padding: 12px 16px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.9rem;">
+                <input type="text" name="customer_name" value="{{ old('customer_name', auth('web')->user()->name ?? '') }}" required placeholder="Contoh: Clara Maharani" style="width: 100%; padding: 12px 16px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.9rem;">
               </div>
               <div>
                 <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 6px;">Nomor WhatsApp Aktif *</label>
-                <input type="text" name="customer_phone" value="{{ old('customer_phone') }}" required placeholder="Contoh: 081234567890" style="width: 100%; padding: 12px 16px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.9rem;">
+                <input type="text" name="customer_phone" value="{{ old('customer_phone', auth('web')->user()->phone ?? '') }}" required placeholder="Contoh: 081234567890" style="width: 100%; padding: 12px 16px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.9rem;">
               </div>
             </div>
             <div style="margin-bottom: 18px;">
               <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 6px;">
                 Alamat Email Aktif (Penerima File & Tautan E-Book) *
               </label>
-              <input type="email" name="customer_email" value="{{ old('customer_email') }}" required placeholder="email.anda@gmail.com" style="width: 100%; padding: 12px 16px; border: 1.5px solid var(--champagne-gold); border-radius: 4px; font-size: 0.95rem; background: #FFFDF9;">
+              <input type="email" name="customer_email" value="{{ old('customer_email', auth('web')->user()->email ?? '') }}" required placeholder="email.anda@gmail.com" style="width: 100%; padding: 12px 16px; border: 1.5px solid var(--champagne-gold); border-radius: 4px; font-size: 0.95rem; background: #FFFDF9;">
             </div>
             <div>
               <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 6px;">Catatan Khusus (Opsional)</label>
@@ -120,11 +131,11 @@
             <div class="checkout-row-2col">
               <div>
                 <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 6px;">Nama Lengkap *</label>
-                <input type="text" name="customer_name" value="{{ old('customer_name') }}" required placeholder="Contoh: Clara Maharani" style="width: 100%; padding: 12px 16px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.9rem;">
+                <input type="text" name="customer_name" value="{{ old('customer_name', auth('web')->user()->name ?? '') }}" required placeholder="Contoh: Clara Maharani" style="width: 100%; padding: 12px 16px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.9rem;">
               </div>
               <div>
                 <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 6px;">Nomor WhatsApp / Telepon *</label>
-                <input type="text" name="customer_phone" value="{{ old('customer_phone') }}" required placeholder="Contoh: 081234567890" style="width: 100%; padding: 12px 16px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.9rem;">
+                <input type="text" name="customer_phone" value="{{ old('customer_phone', auth('web')->user()->phone ?? '') }}" required placeholder="Contoh: 081234567890" style="width: 100%; padding: 12px 16px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.9rem;">
               </div>
             </div>
             <div>

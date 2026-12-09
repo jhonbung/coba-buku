@@ -1,10 +1,10 @@
 <!-- ==========================================
      FLOATING LIVE CHAT WIDGET (BIANCA VEANA)
      ========================================== -->
-<div id="bv-chat-widget" style="position: fixed; bottom: 28px; right: 28px; z-index: 9999; font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);">
+<div id="bv-chat-widget" style="position: fixed; bottom: 18px; right: 18px; z-index: 9999; font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);">
   
   <!-- 1. Floating Toggle Button -->
-  <button id="bv-chat-toggle-btn" onclick="toggleBvChat()" style="width: 58px; height: 58px; border-radius: 50%; background: var(--ocean-navy, #172B49); color: var(--champagne-gold, #C6A16B); border: 2px solid var(--champagne-gold, #C6A16B); box-shadow: 0 8px 25px rgba(23, 43, 73, 0.45); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.45rem; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); position: relative;" title="Live Chat Customer Care">
+  <button id="bv-chat-toggle-btn" onclick="toggleBvChat()" style="width: 52px; height: 52px; border-radius: 50%; background: var(--ocean-navy, #172B49); color: var(--champagne-gold, #C6A16B); border: 2px solid var(--champagne-gold, #C6A16B); box-shadow: 0 8px 25px rgba(23, 43, 73, 0.45); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); position: relative;" title="Bantuan & Customer Care" aria-label="Buka Bantuan & Customer Care">
     <i id="bv-chat-icon-open" class="fa-solid fa-comment-dots"></i>
     <i id="bv-chat-icon-close" class="fa-solid fa-xmark" style="display: none; font-size: 1.3rem;"></i>
     
@@ -60,20 +60,23 @@
       </div>
 
     @else
-      <!-- Guest Locked Screen (Must Login to Chat) -->
-      <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 24px; text-align: center; background: #FAF9F6;">
-        <div style="width: 58px; height: 58px; border-radius: 50%; background: #EFF6FF; color: #2563EB; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-bottom: 14px; border: 1px solid #BFDBFE;">
-          <i class="fa-solid fa-comments"></i>
+      <!-- Guest Quick Support (WhatsApp Langsung tanpa Login + Opsi Login Live Chat) -->
+      <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 26px 22px; text-align: center; background: #FAF9F6;">
+        <div style="width: 54px; height: 54px; border-radius: 50%; background: #DCFCE7; color: #15803D; display: flex; align-items: center; justify-content: center; font-size: 1.65rem; margin-bottom: 12px; border: 1px solid #BBF7D0;">
+          <i class="fa-brands fa-whatsapp"></i>
         </div>
-        <h4 style="font-family: var(--font-serif, serif); font-size: 1.15rem; color: var(--ocean-navy, #172B49); margin: 0 0 8px;">Masuk untuk Memulai Chat</h4>
-        <p style="font-size: 0.82rem; color: #64748B; margin: 0 0 20px; line-height: 1.5;">
-          Untuk kenyamanan dan menjaga riwayat konsultasi Anda, silakan login ke akun pembaca Anda terlebih dahulu.
+        <h4 style="font-family: var(--font-serif, serif); font-size: 1.15rem; color: var(--ocean-navy, #172B49); margin: 0 0 8px;">Butuh Bantuan Cepat?</h4>
+        <p style="font-size: 0.82rem; color: #64748B; margin: 0 0 18px; line-height: 1.5;">
+          Langsung hubungi Customer Care kami via WhatsApp tanpa perlu daftar akun, atau login untuk riwayat chat di web.
         </p>
-        <a href="{{ route('login') }}" class="btn btn-gold" style="width: 100%; padding: 10px; font-size: 0.85rem; font-weight: 700; border-radius: 8px; text-align: center; text-decoration: none; display: block; box-sizing: border-box;">
-          <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Akun Saya
+        <a href="https://wa.me/62817752901?text={{ urlencode('Halo Admin Bianca Veana, saya ingin bertanya tentang buku/pesanan.') }}" target="_blank" style="width: 100%; padding: 11px; font-size: 0.85rem; font-weight: 700; border-radius: 8px; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; background: #16A34A; color: #FFFFFF; margin-bottom: 10px;">
+          <i class="fa-brands fa-whatsapp" style="font-size: 1.05rem;"></i> Chat WhatsApp Langsung (Tanpa Login)
         </a>
-        <div style="margin-top: 14px; font-size: 0.78rem; color: #64748B;">
-          Belum punya akun? <a href="{{ route('register') }}" style="color: var(--ocean-navy, #172B49); font-weight: 700; text-decoration: underline;">Daftar di sini</a>
+        <a href="{{ route('login') }}" class="btn btn-gold" style="width: 100%; padding: 10px; font-size: 0.83rem; font-weight: 700; border-radius: 8px; text-align: center; text-decoration: none; display: block; box-sizing: border-box;">
+          <i class="fa-solid fa-right-to-bracket"></i> Masuk untuk Live Chat Web
+        </a>
+        <div style="margin-top: 12px; font-size: 0.76rem; color: #64748B;">
+          <a href="{{ route('faq') }}" style="color: var(--ocean-navy, #172B49); font-weight: 700; text-decoration: underline;">Baca FAQ Pengiriman &amp; E-Book</a>
         </div>
       </div>
     @endif
