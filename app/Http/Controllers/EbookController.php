@@ -62,20 +62,20 @@ class EbookController extends Controller
             })->pluck('product_id')->toArray();
         }
 
-        // Cek juga jika ada parameter ?order=BV-... yang sudah lunas
-        if ($request->filled('order')) {
+        // Cek parameter ?order=BV-... HANYA jika akun pembeli yang sedang login adalah pemilik sah pesanan tersebut
+        if ($request->filled('order') && auth()->guard('web')->check()) {
+            $webUser = auth()->guard('web')->user();
             $paidOrder = \App\Models\Order::with('items')
                 ->where('order_number', $request->query('order'))
                 ->where('payment_status', 'paid')
+                ->where(function ($q) use ($webUser) {
+                    $q->where('user_id', $webUser->id)
+                      ->orWhereRaw('LOWER(customer_email) = ?', [strtolower((string) $webUser->email)]);
+                })
                 ->first();
             if ($paidOrder) {
-                $belongsToOtherUser = $paidOrder->user_id
-                    && auth()->guard('web')->check()
-                    && (int) $paidOrder->user_id !== (int) auth()->guard('web')->id();
-                if (!$belongsToOtherUser) {
-                    $orderProductIds = $paidOrder->items->pluck('product_id')->toArray();
-                    $purchasedProductIds = array_unique(array_merge($purchasedProductIds, $orderProductIds));
-                }
+                $orderProductIds = $paidOrder->items->pluck('product_id')->toArray();
+                $purchasedProductIds = array_unique(array_merge($purchasedProductIds, $orderProductIds));
             }
         }
 
@@ -126,6 +126,43 @@ class EbookController extends Controller
     public function downloadDemo(int $id)
     {
         $ebook = Product::where('category', 'ebook')->findOrFail($id);
+
+        $isFreeDemo = (int) $ebook->price <= 0;
+        $hasPaidAccess = $isFreeDemo || auth()->guard('admin')->check();
+
+        if (!$hasPaidAccess && auth()->guard('web')->check()) {
+            $webUser = auth()->guard('web')->user();
+            $validIds = array_values(array_filter([
+                $ebook->id,
+                $ebook->parent_id
+                    ? Product::where('parent_id', $ebook->parent_id)
+                        ->where('category', 'ebook')
+                        ->where(fn ($q) => $q->where('subcategory', 'ebook')->orWhereNull('part_number'))
+                        ->value('id')
+                    : null,
+            ]));
+
+            $paidOrders = \App\Models\Order::with('items')
+                ->where(function ($q) use ($webUser) {
+                    $q->where('user_id', $webUser->id)
+                      ->orWhereRaw('LOWER(customer_email) = ?', [strtolower((string) $webUser->email)]);
+                })
+                ->where('payment_status', 'paid')
+                ->get();
+
+            foreach ($paidOrders as $pOrder) {
+                $ownedIds = Product::expandBundleProductIds($pOrder->items->pluck('product_id')->toArray());
+                if (count(array_intersect($ownedIds, $validIds)) > 0) {
+                    $hasPaidAccess = true;
+                    break;
+                }
+            }
+        }
+
+        if (!$hasPaidAccess) {
+            return redirect()->route('ebooks.index')
+                ->with('error', 'Akses unduhan terkunci. Silakan beli dan selesaikan pembayaran e-book ini terlebih dahulu.');
+        }
 
         if ($ebook->digital_file_url) {
             return redirect()->away($ebook->digital_file_url);
@@ -186,26 +223,25 @@ class EbookController extends Controller
             ($fullEditionPart && $fullEditionPart->category === 'ebook') ? $fullEditionPart->id : null,
         ])));
 
-        // Cek jika ada parameter nomor pesanan (?order=BV-...) yang sudah lunas (paid)
+        // Cek jika ada parameter nomor pesanan (?order=BV-...) HANYA untuk pemilik pesanan yang sedang login
         $orderNumber = $request->query('order');
-        if (!$hasAccess && $orderNumber && !empty($validProductIds)) {
+        if (!$hasAccess && $orderNumber && !empty($validProductIds) && auth()->guard('web')->check()) {
+            $webUser = auth()->guard('web')->user();
             $matchedOrder = \App\Models\Order::with('items')
                 ->where('order_number', $orderNumber)
                 ->where('payment_status', 'paid')
+                ->where(function ($q) use ($webUser) {
+                    $q->where('user_id', $webUser->id)
+                      ->orWhereRaw('LOWER(customer_email) = ?', [strtolower((string) $webUser->email)]);
+                })
                 ->first();
 
             if ($matchedOrder) {
-                $belongsToOtherUser = $matchedOrder->user_id
-                    && auth()->guard('web')->check()
-                    && (int) $matchedOrder->user_id !== (int) auth()->guard('web')->id();
-
-                if (!$belongsToOtherUser) {
-                    $ownedIds = Product::expandBundleProductIds($matchedOrder->items->pluck('product_id')->toArray());
-                    $itemMatches = count(array_intersect($ownedIds, $validProductIds)) > 0;
-                    if ($itemMatches) {
-                        $hasAccess = true;
-                        $order = $matchedOrder;
-                    }
+                $ownedIds = Product::expandBundleProductIds($matchedOrder->items->pluck('product_id')->toArray());
+                $itemMatches = count(array_intersect($ownedIds, $validProductIds)) > 0;
+                if ($itemMatches) {
+                    $hasAccess = true;
+                    $order = $matchedOrder;
                 }
             }
         }
@@ -216,7 +252,7 @@ class EbookController extends Controller
             $userOrders = \App\Models\Order::with('items')
                 ->where(function ($q) use ($webUser) {
                     $q->where('user_id', $webUser->id)
-                      ->orWhere('customer_email', $webUser->email);
+                      ->orWhereRaw('LOWER(customer_email) = ?', [strtolower((string) $webUser->email)]);
                 })
                 ->where('payment_status', 'paid')
                 ->get();

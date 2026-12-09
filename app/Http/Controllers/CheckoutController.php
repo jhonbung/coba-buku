@@ -184,7 +184,7 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function store(Request $request, DuitkuService $duitkuService)
+    public function store(Request $request, DuitkuService $duitkuService, ShippingService $shippingService)
     {
         if (!Auth::guard('web')->check()) {
             return redirect()->route('login')->with('warning', 'Sesi login telah berakhir. Silakan login kembali.');
@@ -211,6 +211,7 @@ class CheckoutController extends Controller
         }
 
         $subtotal = 0;
+        $totalWeight = 0;
         $hasPhysicalItems = false;
         $hasDigitalItems = false;
 
@@ -221,6 +222,7 @@ class CheckoutController extends Controller
                 : in_array($item['category'] ?? '', ['novel', 'merchandise'], true);
             if ($itemIsPhysical) {
                 $hasPhysicalItems = true;
+                $totalWeight += ($item['weight_grams'] ?? 350) * max(1, (int) ($item['quantity'] ?? 1));
             } else {
                 $hasDigitalItems = true;
             }
@@ -242,20 +244,53 @@ class CheckoutController extends Controller
             $rules['district'] = 'nullable|string|max:100';
             $rules['postal_code'] = 'required|string|max:10';
             $rules['courier'] = 'required|string';
-            $rules['shipping_cost'] = 'required|numeric|min:0';
         }
 
         $request->validate($rules);
 
-        $courierName = $hasPhysicalItems ? $request->input('courier') : 'Digital Delivery (Email Langsung)';
-        $shippingCost = $hasPhysicalItems ? (int) $request->input('shipping_cost', 10000) : 0;
-
-        $prov = $request->input('province', '');
-        $rawCity = $request->input('city', '');
+        $prov = trim((string) $request->input('province', ''));
+        $rawCity = trim((string) $request->input('city', ''));
         $cityParts = explode('|', $rawCity);
-        $cityName = count($cityParts) > 1 ? $cityParts[1] : $rawCity;
-        $dist = $request->input('district', '');
+        $cityName = count($cityParts) > 1 ? trim($cityParts[1]) : $rawCity;
+        $dist = trim((string) $request->input('district', ''));
         $fullLocation = $dist ? "{$cityName}, {$prov} (Kec. {$dist})" : "{$cityName}, {$prov}";
+
+        $courierName = 'Digital Delivery (Email Langsung)';
+        $shippingCost = 0;
+
+        if ($hasPhysicalItems) {
+            $selectedCourier = trim((string) $request->input('courier', ''));
+            $destinationId = (count($cityParts) > 1 && is_numeric($cityParts[0]))
+                ? (int) $cityParts[0]
+                : (int) $request->input('destination_id', 0);
+            if ($destinationId <= 0) {
+                $destinationId = $shippingService->resolveDestinationId($prov, $cityName);
+            }
+
+            $weightInKg = (int) ceil(max(1000, $totalWeight) / 1000);
+            $billingWeight = $weightInKg * 1000;
+            $rates = $shippingService->calculateCost($destinationId, $billingWeight, $prov, $cityName);
+
+            // Verifikasi tarif kurir di sisi server agar ongkos kirim tidak dapat dimanipulasi dari klien
+            $matchedRate = collect($rates)->first(fn ($rate) => ($rate['name'] ?? '') === $selectedCourier);
+            if (!$matchedRate) {
+                $selectedPrefix = trim(explode('—', $selectedCourier)[0]);
+                if ($selectedPrefix !== '') {
+                    $matchedRate = collect($rates)->first(
+                        fn ($rate) => str_starts_with((string) ($rate['name'] ?? ''), $selectedPrefix)
+                    );
+                }
+            }
+
+            if (!$matchedRate) {
+                return back()->withInput()->withErrors([
+                    'courier' => 'Pilihan kurir pengiriman tidak valid. Silakan pilih ulang layanan kurir yang tersedia.',
+                ]);
+            }
+
+            $courierName = (string) $matchedRate['name'];
+            $shippingCost = max(0, (int) ($matchedRate['cost'] ?? 0));
+        }
 
         try {
             $order = DB::transaction(function () use ($request, $cart, $subtotal, $hasPhysicalItems, $courierName, $shippingCost, $userId, $fullLocation) {
@@ -381,6 +416,10 @@ class CheckoutController extends Controller
             : ['items.product'];
         $order = Order::with($with)->where('order_number', $order_number)->firstOrFail();
 
+        if ($redirect = $this->authorizeOrderAccess($order)) {
+            return $redirect;
+        }
+
         // If already paid, redirect straight to invoice success
         if ($order->payment_status === 'paid') {
             return redirect()->route('checkout.success', ['order_number' => $order->order_number]);
@@ -434,6 +473,10 @@ class CheckoutController extends Controller
     {
         $order = Order::where('order_number', $order_number)->firstOrFail();
 
+        if ($redirect = $this->authorizeOrderAccess($order)) {
+            return $redirect;
+        }
+
         if ($order->payment_status === 'paid') {
             return redirect()->route('checkout.success', ['order_number' => $order->order_number]);
         }
@@ -456,6 +499,10 @@ class CheckoutController extends Controller
     public function finishPayment(Request $request, string $order_number, DuitkuService $duitkuService)
     {
         $order = Order::where('order_number', $order_number)->firstOrFail();
+
+        if ($redirect = $this->authorizeOrderAccess($order, true)) {
+            return $redirect;
+        }
 
         if ($order->payment_status === 'paid') {
             if ($request->wantsJson() || $request->isJson()) {
@@ -531,6 +578,13 @@ class CheckoutController extends Controller
         }
 
         if ($resultCode === '00') {
+            if ((int) $amount < (int) $order->total_amount) {
+                Log::warning("Duitku Underpaid Callback for Order {$merchantOrderId}", [
+                    'paid_amount' => $amount,
+                    'expected_amount' => $order->total_amount,
+                ]);
+                return response('Invalid Amount', 400);
+            }
             $this->markOrderPaid($order);
         } elseif (in_array($resultCode, ['01', '02'], true)) {
             $order->cancelOrder('expired');
@@ -565,6 +619,10 @@ class CheckoutController extends Controller
             : ['items.product'];
         $order = Order::with($with)->where('order_number', $order_number)->firstOrFail();
 
+        if ($redirect = $this->authorizeOrderAccess($order)) {
+            return $redirect;
+        }
+
         // 1. Cek jika pesanan sudah kedaluwarsa (24 jam)
         if ($order->is_expired) {
             $order->cancelOrder('expired');
@@ -586,6 +644,11 @@ class CheckoutController extends Controller
             ? ['items.product.bundleItems.product']
             : ['items.product'];
         $order = Order::with($with)->where('order_number', $order_number)->firstOrFail();
+
+        if ($redirect = $this->authorizeOrderAccess($order)) {
+            return $redirect;
+        }
+
         return view('admin.resi', compact('order'));
     }
 
@@ -599,11 +662,8 @@ class CheckoutController extends Controller
             : ['items.product'];
         $order = Order::with($with)->where('order_number', $order_number)->firstOrFail();
 
-        if (\Illuminate\Support\Facades\Auth::guard('web')->check()) {
-            $user = \Illuminate\Support\Facades\Auth::guard('web')->user();
-            if ($order->user_id && $order->user_id !== $user->id && $order->customer_email !== $user->email) {
-                abort(403, 'Akses tidak diizinkan.');
-            }
+        if ($redirect = $this->authorizeOrderAccess($order, true)) {
+            return $redirect;
         }
 
         if ($order->payment_status === 'paid') {
@@ -625,5 +685,36 @@ class CheckoutController extends Controller
         }
 
         return redirect()->route('home')->with('success', "Pesanan #{$order->order_number} berhasil dibatalkan.");
+    }
+
+    /**
+     * Verifikasi kepemilikan pesanan agar invoice, resi, pembayaran, dan pembatalan tidak dapat diakses pihak lain (anti-IDOR).
+     */
+    protected function authorizeOrderAccess(Order $order, bool $strictAbort = false)
+    {
+        if (Auth::guard('admin')->check()) {
+            return null;
+        }
+
+        if (!Auth::guard('web')->check()) {
+            if ($strictAbort || request()->wantsJson() || request()->isJson()) {
+                abort(403, 'Silakan masuk ke akun pemilik pesanan terlebih dahulu.');
+            }
+
+            return redirect()->guest(route('login'))
+                ->with('warning', 'Silakan masuk ke akun Anda terlebih dahulu untuk mengakses pesanan ini.');
+        }
+
+        $user = Auth::guard('web')->user();
+        $matchesUserId = $order->user_id && (int) $order->user_id === (int) $user->id;
+        $matchesEmail = !empty($user->email)
+            && !empty($order->customer_email)
+            && strtolower((string) $order->customer_email) === strtolower((string) $user->email);
+
+        if (!$matchesUserId && !$matchesEmail) {
+            abort(403, 'Anda tidak memiliki izin untuk mengakses pesanan ini.');
+        }
+
+        return null;
     }
 }

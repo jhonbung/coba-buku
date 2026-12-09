@@ -242,11 +242,11 @@ class DuitkuService
      */
     public function verifyCallbackSignature(string $merchantCode, string $amount, string $merchantOrderId, string $signature): bool
     {
-        if (empty($this->apiKey)) {
-            return true;
+        if (empty($this->apiKey) || empty($this->merchantCode)) {
+            return false;
         }
 
-        if (!empty($this->merchantCode) && $merchantCode !== $this->merchantCode) {
+        if ($merchantCode !== $this->merchantCode) {
             return false;
         }
 
