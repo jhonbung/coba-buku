@@ -971,7 +971,6 @@
           <li><a href="{{ route('ebooks.index') }}" class="nav-link {{ request()->routeIs('ebooks.*') ? 'active' : '' }}">E-Book</a></li>
           <li><a href="{{ route('merchandise.index') }}" class="nav-link {{ request()->routeIs('merchandise.*') ? 'active' : '' }}">Merchandise</a></li>
           <li><a href="{{ route('bundles.index') }}" class="nav-link {{ request()->routeIs('bundles.*') ? 'active' : '' }}">Bundle</a></li>
-          <li><a href="{{ route('guide.reading_order') }}" class="nav-link {{ request()->routeIs('guide.*') ? 'active' : '' }}">Urutan Baca</a></li>
           <li><a href="{{ route('author.index') }}" class="nav-link {{ request()->routeIs('author.*') ? 'active' : '' }}">Penulis</a></li>
         </ul>
       </nav>
@@ -1121,10 +1120,6 @@
         <i class="fa-solid fa-boxes-packing"></i>
         <span>Paket Bundle</span>
       </a>
-      <a href="{{ route('guide.reading_order') }}" class="mobile-drawer-link {{ request()->routeIs('guide.*') ? 'active' : '' }}" onclick="closeMobileNav()">
-        <i class="fa-solid fa-compass"></i>
-        <span>Panduan Urutan Baca</span>
-      </a>
       <a href="{{ route('faq') }}" class="mobile-drawer-link {{ request()->routeIs('faq') ? 'active' : '' }}" onclick="closeMobileNav()">
         <i class="fa-solid fa-circle-question"></i>
         <span>FAQ &amp; Bantuan</span>
@@ -1268,7 +1263,6 @@
         <div>
           <h4 class="footer-title">Kontak & Bantuan</h4>
           <ul class="footer-links">
-            <li><a href="{{ route('guide.reading_order') }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> Mulai dari Sini (Urutan Baca)</a></li>
             <li><a href="{{ route('faq') }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> Tanya Jawab (FAQ)</a></li>
             <li><a href="{{ route('author.index') }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> Tentang Penulis</a></li>
             <li><a href="{{ route('policy.shipping') }}"><i class="fa-solid fa-angle-right" style="color: var(--champagne-gold); font-size: 0.72rem;"></i> Pengiriman &amp; Pengembalian</a></li>

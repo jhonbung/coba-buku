@@ -32,8 +32,8 @@
             <a href="#notonegoro-series" class="btn btn-gold">
               <i class="fa-solid fa-compass"></i> JELAJAHI SERI NOVEL
             </a>
-            <a href="{{ route('guide.reading_order') }}" class="btn btn-outline-gold">
-              <i class="fa-solid fa-route"></i> PANDUAN URUTAN BACA
+            <a href="{{ route('novels.index') }}" class="btn btn-outline-gold">
+              <i class="fa-solid fa-book-open"></i> LIHAT NOVEL CETAK
             </a>
           </div>
           <div class="hero-micro-meta">
@@ -566,8 +566,8 @@
           <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 16px; line-height: 1.6;">
             Belum ada ulasan pembaca yang diterbitkan. Setiap pembeli yang telah menyelesaikan transaksi dapat menuliskan ulasan jujur langsung di halaman produk yang dibeli.
           </p>
-          <a href="{{ route('guide.reading_order') }}" class="btn btn-outline-gold" style="padding: 9px 18px; font-size: 0.82rem; font-weight: 700;">
-            <i class="fa-solid fa-compass"></i> Bingung Mulai dari Mana? Cek Urutan Baca
+          <a href="{{ route('novels.index') }}" class="btn btn-outline-gold" style="padding: 9px 18px; font-size: 0.82rem; font-weight: 700;">
+            <i class="fa-solid fa-book-open"></i> Jelajahi Katalog Novel
           </a>
         </div>
       @endif

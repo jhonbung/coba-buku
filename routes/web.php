@@ -43,24 +43,6 @@ Route::get('/bundles/{slug}', [BundleController::class, 'show'])->name('bundles.
 // 5. About the Author, Reading Guide, Policies, FAQ & Global Search
 Route::get('/about-author', [AuthorController::class, 'index'])->name('author.index');
 
-Route::get('/mulai-membaca', function () {
-    $seriesBooks = \App\Models\Product::published()
-        ->whereNull('parent_id')
-        ->where('category', 'novel')
-        ->where('subcategory', 'notonegoro')
-        ->orderBy('order_index')
-        ->get();
-
-    $standaloneBooks = \App\Models\Product::published()
-        ->whereNull('parent_id')
-        ->where('category', 'novel')
-        ->where('subcategory', 'standalone')
-        ->orderBy('order_index')
-        ->get();
-
-    return view('guide.reading_order', compact('seriesBooks', 'standaloneBooks'));
-})->name('guide.reading_order');
-
 Route::get('/cari', function (\Illuminate\Http\Request $request) {
     $q = trim((string) $request->input('q', ''));
     $products = collect();
@@ -99,7 +81,6 @@ Route::get('/sitemap.xml', function () {
         ['loc' => route('ebooks.index'), 'lastmod' => now()->toAtomString(), 'priority' => '0.9'],
         ['loc' => route('merchandise.index'), 'lastmod' => now()->toAtomString(), 'priority' => '0.8'],
         ['loc' => route('bundles.index'), 'lastmod' => now()->toAtomString(), 'priority' => '0.8'],
-        ['loc' => route('guide.reading_order'), 'lastmod' => now()->toAtomString(), 'priority' => '0.8'],
         ['loc' => route('author.index'), 'lastmod' => now()->toAtomString(), 'priority' => '0.7'],
         ['loc' => route('faq'), 'lastmod' => now()->toAtomString(), 'priority' => '0.6'],
         ['loc' => route('policy.terms'), 'lastmod' => now()->toAtomString(), 'priority' => '0.5'],
