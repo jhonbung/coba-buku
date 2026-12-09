@@ -35,11 +35,45 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ file_exists(public_path('css/style.css')) ? filemtime(public_path('css/style.css')) : time() }}">
   <style>
-    /* Header Action Spacing & Cart Badge Position (Cache-Proof) */
+    /* Header Layout, Action Spacing & Brand Non-Wrap (Cache-Proof) */
+    .site-header .header-inner {
+      max-width: 1320px !important;
+      padding: 12px 24px !important;
+      gap: 20px !important;
+    }
+    .nav-desktop {
+      flex-shrink: 0 !important;
+    }
+    .nav-menu {
+      gap: 16px !important;
+    }
+    .nav-link {
+      font-size: 0.78rem !important;
+      letter-spacing: 0.7px !important;
+      white-space: nowrap !important;
+    }
+    .brand-logo {
+      flex-shrink: 0 !important;
+    }
+    .brand-link {
+      gap: 12px !important;
+    }
+    .brand-name {
+      white-space: nowrap !important;
+      font-size: 1.45rem !important;
+      letter-spacing: 3px !important;
+      line-height: 1.1 !important;
+    }
+    .brand-tagline {
+      white-space: nowrap !important;
+      font-size: 0.58rem !important;
+      letter-spacing: 2.6px !important;
+    }
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 28px !important;
+      gap: 14px !important;
+      flex-shrink: 0 !important;
     }
     #nav-cart-btn {
       width: 38px !important;
@@ -70,8 +104,9 @@
     }
 
     .brand-crest-img {
-      height: 68px !important;
+      height: 54px !important;
       width: auto !important;
+      flex-shrink: 0 !important;
       object-fit: contain !important;
       filter: drop-shadow(0 2px 5px rgba(10, 25, 47, 0.12));
     }
@@ -228,12 +263,31 @@
       flex-shrink: 0;
     }
 
-    @media (min-width: 1121px) and (max-width: 1400px) {
+    @media (min-width: 1121px) and (max-width: 1360px) {
+      .site-header .header-inner {
+        padding: 10px 18px !important;
+        gap: 14px !important;
+      }
+      .nav-menu {
+        gap: 12px !important;
+      }
+      .nav-link {
+        font-size: 0.74rem !important;
+        letter-spacing: 0.45px !important;
+      }
       .brand-crest-img {
-        height: 52px !important;
+        height: 46px !important;
+      }
+      .brand-name {
+        font-size: 1.25rem !important;
+        letter-spacing: 2.2px !important;
+      }
+      .brand-tagline {
+        font-size: 0.52rem !important;
+        letter-spacing: 2px !important;
       }
       .header-actions {
-        gap: 16px !important;
+        gap: 10px !important;
       }
     }
 

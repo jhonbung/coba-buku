@@ -163,18 +163,17 @@ img {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 14px 24px;
+  gap: 20px;
+  padding: 12px 24px;
 }
 
 .nav-desktop {
-  min-width: 0;
-  flex-shrink: 1;
+  flex-shrink: 0;
 }
 
 .nav-menu {
   display: flex;
-  gap: 18px;
+  gap: 16px;
   list-style: none;
   flex-wrap: nowrap;
 }
@@ -213,19 +212,21 @@ img {
 .brand-logo {
   text-align: center;
   position: relative;
+  flex-shrink: 0;
 }
 
 .brand-link {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 12px;
   text-decoration: none;
 }
 
 .brand-crest-img {
-  height: 68px;
+  height: 54px;
   width: auto;
+  flex-shrink: 0;
   object-fit: contain;
   filter: drop-shadow(0 2px 5px rgba(10, 25, 47, 0.12));
   transition: transform 0.3s ease;
@@ -241,25 +242,28 @@ img {
 
 .brand-name {
   font-family: var(--font-serif);
-  font-size: 1.75rem;
+  font-size: 1.45rem;
   font-weight: 700;
-  letter-spacing: 5px;
+  letter-spacing: 3px;
   color: var(--ocean-navy);
-  margin-bottom: -4px;
+  margin-bottom: -2px;
+  white-space: nowrap;
 }
 
 .brand-tagline {
-  font-size: 0.65rem;
-  letter-spacing: 4px;
+  font-size: 0.58rem;
+  letter-spacing: 2.6px;
   text-transform: uppercase;
   color: var(--champagne-gold);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 14px;
+  flex-shrink: 0;
 }
 
 .icon-btn {
