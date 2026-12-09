@@ -163,25 +163,29 @@ img {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 24px;
   padding: 12px 24px;
 }
 
 .nav-desktop {
-  flex-shrink: 0;
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
 }
 
 .nav-menu {
   display: flex;
-  gap: 16px;
+  justify-content: center;
+  gap: 24px;
   list-style: none;
   flex-wrap: nowrap;
 }
 
 .nav-link {
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 500;
-  letter-spacing: 1px;
+  letter-spacing: 0.9px;
   text-transform: uppercase;
   color: var(--ocean-navy);
   position: relative;
@@ -219,12 +223,12 @@ img {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 14px;
   text-decoration: none;
 }
 
 .brand-crest-img {
-  height: 54px;
+  height: 64px;
   width: auto;
   flex-shrink: 0;
   object-fit: contain;
@@ -242,17 +246,17 @@ img {
 
 .brand-name {
   font-family: var(--font-serif);
-  font-size: 1.45rem;
+  font-size: 1.68rem;
   font-weight: 700;
-  letter-spacing: 3px;
+  letter-spacing: 3.2px;
   color: var(--ocean-navy);
   margin-bottom: -2px;
   white-space: nowrap;
 }
 
 .brand-tagline {
-  font-size: 0.58rem;
-  letter-spacing: 2.6px;
+  font-size: 0.62rem;
+  letter-spacing: 2.8px;
   text-transform: uppercase;
   color: var(--champagne-gold);
   font-weight: 600;
@@ -2424,25 +2428,25 @@ img {
 @media (min-width: 1121px) and (max-width: 1400px) {
   .header-inner {
     padding: 12px 24px;
-    gap: 14px;
+    gap: 18px;
   }
   .nav-menu {
-    gap: 13px;
+    gap: 18px;
   }
   .nav-link {
-    font-size: 0.76rem;
-    letter-spacing: 0.5px;
+    font-size: 0.78rem;
+    letter-spacing: 0.6px;
   }
   .brand-crest-img {
-    height: 54px !important;
+    height: 58px !important;
   }
   .brand-name {
-    font-size: 1.38rem;
-    letter-spacing: 3px;
+    font-size: 1.52rem;
+    letter-spacing: 2.6px;
   }
   .brand-tagline {
-    font-size: 0.56rem;
-    letter-spacing: 2.5px;
+    font-size: 0.58rem;
+    letter-spacing: 2.4px;
   }
   .hero-slide-inner {
     padding: 78px 76px 106px;

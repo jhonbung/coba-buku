@@ -35,39 +35,101 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ file_exists(public_path('css/style.css')) ? filemtime(public_path('css/style.css')) : time() }}">
   <style>
-    /* Header Layout, Action Spacing & Brand Non-Wrap (Cache-Proof) */
+    /* Header Layout, Action Spacing & Brand Sizing (Cache-Proof) */
     .site-header .header-inner {
-      max-width: 1320px !important;
+      max-width: 1240px !important;
       padding: 12px 24px !important;
-      gap: 20px !important;
+      gap: 24px !important;
+      justify-content: space-between !important;
     }
     .nav-desktop {
-      flex-shrink: 0 !important;
+      flex: 1 1 auto !important;
+      display: flex !important;
+      justify-content: center !important;
+      min-width: 0 !important;
     }
     .nav-menu {
-      gap: 16px !important;
+      gap: 24px !important;
+      justify-content: center !important;
     }
     .nav-link {
-      font-size: 0.78rem !important;
-      letter-spacing: 0.7px !important;
+      font-size: 0.82rem !important;
+      letter-spacing: 0.9px !important;
       white-space: nowrap !important;
     }
     .brand-logo {
       flex-shrink: 0 !important;
+      text-align: left !important;
     }
     .brand-link {
-      gap: 12px !important;
+      gap: 14px !important;
     }
     .brand-name {
       white-space: nowrap !important;
-      font-size: 1.45rem !important;
-      letter-spacing: 3px !important;
-      line-height: 1.1 !important;
+      font-size: 1.68rem !important;
+      letter-spacing: 3.2px !important;
+      line-height: 1.08 !important;
     }
     .brand-tagline {
       white-space: nowrap !important;
-      font-size: 0.58rem !important;
-      letter-spacing: 2.6px !important;
+      font-size: 0.62rem !important;
+      letter-spacing: 2.8px !important;
+    }
+    .brand-crest-img {
+      height: 64px !important;
+      width: auto !important;
+      flex-shrink: 0 !important;
+      object-fit: contain !important;
+      filter: drop-shadow(0 2px 5px rgba(10, 25, 47, 0.12));
+    }
+    @media (min-width: 1121px) and (max-width: 1280px) {
+      .site-header .header-inner {
+        gap: 18px !important;
+      }
+      .nav-menu {
+        gap: 18px !important;
+      }
+      .nav-link {
+        font-size: 0.78rem !important;
+        letter-spacing: 0.6px !important;
+      }
+      .brand-crest-img {
+        height: 58px !important;
+      }
+      .brand-name {
+        font-size: 1.52rem !important;
+        letter-spacing: 2.6px !important;
+      }
+      .brand-tagline {
+        font-size: 0.58rem !important;
+        letter-spacing: 2.4px !important;
+      }
+    }
+    @media (max-width: 1120px) {
+      .brand-logo {
+        flex: 1 !important;
+        text-align: center !important;
+      }
+      .brand-crest-img {
+        height: 54px !important;
+      }
+      .brand-name {
+        font-size: 1.4rem !important;
+        letter-spacing: 2.6px !important;
+      }
+    }
+    @media (max-width: 520px) {
+      .brand-crest-img {
+        height: 44px !important;
+      }
+      .brand-name {
+        font-size: 1.12rem !important;
+        letter-spacing: 1.6px !important;
+      }
+      .brand-tagline {
+        font-size: 0.5rem !important;
+        letter-spacing: 1.6px !important;
+      }
     }
     .header-actions {
       display: flex;
@@ -101,14 +163,6 @@
       justify-content: center !important;
       box-shadow: 0 2px 5px rgba(0,0,0,0.2) !important;
       pointer-events: none !important;
-    }
-
-    .brand-crest-img {
-      height: 54px !important;
-      width: auto !important;
-      flex-shrink: 0 !important;
-      object-fit: contain !important;
-      filter: drop-shadow(0 2px 5px rgba(10, 25, 47, 0.12));
     }
 
     /* Critical Mobile Header & Drawer CSS (Guaranteed cache-proof on all phones) */
@@ -963,6 +1017,17 @@
         <i class="fa-solid fa-bars"></i>
       </button>
 
+      <!-- Brand Logo -->
+      <div class="brand-logo">
+        <a href="{{ route('home') }}" class="brand-link">
+          <img src="{{ asset('images/logo.png') }}" alt="Bianca Veana Logo" class="brand-crest-img">
+          <div class="brand-text-wrap">
+            <span class="brand-name" style="display: block;">BIANCA VEANA</span>
+            <div class="brand-tagline">OFFICIAL BOOKSTORE</div>
+          </div>
+        </a>
+      </div>
+
       <!-- Desktop Nav Menu (Hidden on mobile/tablet <= 1120px) -->
       <nav class="nav-desktop">
         <ul class="nav-menu">
@@ -974,17 +1039,6 @@
           <li><a href="{{ route('author.index') }}" class="nav-link {{ request()->routeIs('author.*') ? 'active' : '' }}">Penulis</a></li>
         </ul>
       </nav>
-
-      <!-- Brand Logo -->
-      <div class="brand-logo">
-        <a href="{{ route('home') }}" class="brand-link">
-          <img src="{{ asset('images/logo.png') }}" alt="Bianca Veana Logo" class="brand-crest-img">
-          <div class="brand-text-wrap">
-            <span class="brand-name" style="display: block;">BIANCA VEANA</span>
-            <div class="brand-tagline">OFFICIAL BOOKSTORE</div>
-          </div>
-        </a>
-      </div>
 
       <!-- Header Actions -->
       <div class="header-actions">
