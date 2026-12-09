@@ -102,8 +102,18 @@
         <div style="background: var(--ivory); padding: 16px; border-radius: 6px; border: 1px solid var(--soft-beige); margin-bottom: 24px;">
           <strong style="font-size: 0.85rem; color: var(--ocean-navy); display: block; margin-bottom: 6px;">Ubah Kata Sandi (Kosongkan jika tidak ingin mengubah):</strong>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-            <input type="password" name="password" placeholder="Kata sandi baru (min. 6 karakter)" style="width: 100%; padding: 8px 12px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.85rem; box-sizing: border-box;">
-            <input type="password" name="password_confirmation" placeholder="Ulangi kata sandi baru" style="width: 100%; padding: 8px 12px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.85rem; box-sizing: border-box;">
+            <div style="position: relative;">
+              <input type="password" id="profile-password" name="password" placeholder="Kata sandi baru (min. 6 karakter)" style="width: 100%; padding: 8px 36px 8px 12px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.85rem; box-sizing: border-box;">
+              <button type="button" onclick="togglePasswordField('profile-password', this)" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #94A3B8; cursor: pointer; padding: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem;">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+            <div style="position: relative;">
+              <input type="password" id="profile-password-confirmation" name="password_confirmation" placeholder="Ulangi kata sandi baru" style="width: 100%; padding: 8px 36px 8px 12px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.85rem; box-sizing: border-box;">
+              <button type="button" onclick="togglePasswordField('profile-password-confirmation', this)" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #94A3B8; cursor: pointer; padding: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem;">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
           </div>
         </div>
 

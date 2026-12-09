@@ -1305,6 +1305,22 @@
       }
     });
 
+    // Shared Password Visibility Toggle for auth/profile forms
+    function togglePasswordField(inputId, btn) {
+      const field = document.getElementById(inputId);
+      if (!field || !btn) return;
+      const icon = btn.querySelector('i');
+      const show = field.type === 'password';
+      field.type = show ? 'text' : 'password';
+      if (icon) {
+        icon.classList.toggle('fa-eye', !show);
+        icon.classList.toggle('fa-eye-slash', show);
+      }
+      btn.style.color = show ? 'var(--champagne-gold, #C6A16B)' : '#94A3B8';
+      btn.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+      btn.title = show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
+    }
+
     // Global Novel Track Horizontal Slider Controller
     function slideNovelTrack(trackId, direction) {
       const track = document.getElementById(trackId);

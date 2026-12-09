@@ -71,8 +71,11 @@
           </a>
         </div>
         <div style="position: relative;">
-          <input type="password" id="password" name="password" required placeholder="Masukkan kata sandi Anda" style="width: 100%; padding: 12px 14px 12px 40px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.9rem; box-sizing: border-box; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--champagne-gold)';" onblur="this.style.borderColor='var(--soft-beige)';">
-          <i class="fa-solid fa-lock" style="position: absolute; left: 14px; top: 15px; color: #94A3B8; font-size: 0.95rem;"></i>
+          <input type="password" id="password" name="password" required placeholder="Masukkan kata sandi Anda" style="width: 100%; padding: 12px 44px 12px 40px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.9rem; box-sizing: border-box; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--champagne-gold)';" onblur="this.style.borderColor='var(--soft-beige)';">
+          <i class="fa-solid fa-lock" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 0.95rem; pointer-events: none;"></i>
+          <button type="button" onclick="togglePasswordField('password', this)" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #94A3B8; cursor: pointer; padding: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem;">
+            <i class="fa-regular fa-eye"></i>
+          </button>
         </div>
       </div>
 

@@ -75,8 +75,11 @@
             Kata Sandi *
           </label>
           <div style="position: relative;">
-            <input type="password" id="password" name="password" required placeholder="Min. 6 karakter" style="width: 100%; padding: 12px 12px 12px 36px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.88rem; box-sizing: border-box;" onfocus="this.style.borderColor='var(--champagne-gold)';" onblur="this.style.borderColor='var(--soft-beige)';">
-            <i class="fa-solid fa-lock" style="position: absolute; left: 12px; top: 15px; color: #94A3B8; font-size: 0.9rem;"></i>
+            <input type="password" id="password" name="password" required placeholder="Min. 6 karakter" style="width: 100%; padding: 12px 38px 12px 36px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.88rem; box-sizing: border-box;" onfocus="this.style.borderColor='var(--champagne-gold)';" onblur="this.style.borderColor='var(--soft-beige)';">
+            <i class="fa-solid fa-lock" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 0.9rem; pointer-events: none;"></i>
+            <button type="button" onclick="togglePasswordField('password', this)" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #94A3B8; cursor: pointer; padding: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem;">
+              <i class="fa-regular fa-eye"></i>
+            </button>
           </div>
         </div>
         <div>
@@ -84,8 +87,11 @@
             Konfirmasi Sandi *
           </label>
           <div style="position: relative;">
-            <input type="password" id="password_confirmation" name="password_confirmation" required placeholder="Ulangi kata sandi" style="width: 100%; padding: 12px 12px 12px 36px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.88rem; box-sizing: border-box;" onfocus="this.style.borderColor='var(--champagne-gold)';" onblur="this.style.borderColor='var(--soft-beige)';">
-            <i class="fa-solid fa-circle-check" style="position: absolute; left: 12px; top: 15px; color: #94A3B8; font-size: 0.9rem;"></i>
+            <input type="password" id="password_confirmation" name="password_confirmation" required placeholder="Ulangi kata sandi" style="width: 100%; padding: 12px 38px 12px 36px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.88rem; box-sizing: border-box;" onfocus="this.style.borderColor='var(--champagne-gold)';" onblur="this.style.borderColor='var(--soft-beige)';">
+            <i class="fa-solid fa-circle-check" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 0.9rem; pointer-events: none;"></i>
+            <button type="button" onclick="togglePasswordField('password_confirmation', this)" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #94A3B8; cursor: pointer; padding: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem;">
+              <i class="fa-regular fa-eye"></i>
+            </button>
           </div>
         </div>
       </div>

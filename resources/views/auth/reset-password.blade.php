@@ -41,14 +41,24 @@
         <label for="password" style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--ocean-navy); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">
           Kata Sandi Baru (Min. 6 Karakter) *
         </label>
-        <input type="password" id="password" name="password" required minlength="6" placeholder="Masukkan kata sandi baru" style="width: 100%; padding: 12px 14px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.9rem; box-sizing: border-box;">
+        <div style="position: relative;">
+          <input type="password" id="password" name="password" required minlength="6" placeholder="Masukkan kata sandi baru" style="width: 100%; padding: 12px 44px 12px 14px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.9rem; box-sizing: border-box;">
+          <button type="button" onclick="togglePasswordField('password', this)" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #94A3B8; cursor: pointer; padding: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem;">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
       </div>
 
       <div style="margin-bottom: 24px;">
         <label for="password_confirmation" style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--ocean-navy); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">
           Konfirmasi Kata Sandi Baru *
         </label>
-        <input type="password" id="password_confirmation" name="password_confirmation" required minlength="6" placeholder="Ulangi kata sandi baru" style="width: 100%; padding: 12px 14px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.9rem; box-sizing: border-box;">
+        <div style="position: relative;">
+          <input type="password" id="password_confirmation" name="password_confirmation" required minlength="6" placeholder="Ulangi kata sandi baru" style="width: 100%; padding: 12px 44px 12px 14px; border: 1.5px solid var(--soft-beige); border-radius: 6px; font-size: 0.9rem; box-sizing: border-box;">
+          <button type="button" onclick="togglePasswordField('password_confirmation', this)" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #94A3B8; cursor: pointer; padding: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem;">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
       </div>
 
       <button type="submit" class="btn btn-gold" style="width: 100%; padding: 14px; font-size: 0.92rem; font-weight: 700; letter-spacing: 0.5px; border-radius: 6px;">
