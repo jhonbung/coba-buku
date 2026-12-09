@@ -27,35 +27,41 @@
             : 0;
           $itemsList = $bundle->bundleItems ?? collect();
         @endphp
-        <div class="product-card" style="background: var(--white); display: flex; flex-direction: column;">
-          <div class="card-image-wrap" style="aspect-ratio: 1/1;">
-            <img src="{{ asset($bundle->cover_image) }}" alt="{{ $bundle->title }}">
-            <span class="badge-series">
-              <i class="fa-solid fa-gift"></i> {{ $itemsList->count() > 0 ? $itemsList->count() . ' Produk dalam Paket' : ($bundle->series_name ?: 'Paket Bundle') }}
-            </span>
-            @if($savingsPercent > 0)
-              <span style="position: absolute; top: 12px; right: 12px; background: #E11D48; color: #FFFFFF; padding: 4px 10px; border-radius: 4px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.5px; box-shadow: 0 2px 8px rgba(225, 29, 72, 0.35);">
-                HEMAT {{ $savingsPercent }}%
-              </span>
-            @endif
-          </div>
+        <div class="product-card" style="background: var(--white); display: flex; flex-direction: column; min-width: 0;">
+          <a href="{{ route('bundles.show', $bundle->slug) }}" class="card-image-wrap" style="aspect-ratio: 4/5; background: #FAF7F2; border: 1px solid #EFE5D5; display: block; margin-bottom: 14px;">
+            <img src="{{ asset($bundle->cover_image) }}" alt="{{ $bundle->title }}" style="width: 100%; height: 100%; object-fit: contain;">
+          </a>
 
-          <div class="card-details" style="display: flex; flex-direction: column; flex: 1;">
-            <span class="product-series">{{ $bundle->series_name ?: 'OFFICIAL BUNDLE' }}</span>
-            <h3 class="product-title">{{ $bundle->title }}</h3>
+          <div class="card-details" style="display: flex; flex-direction: column; flex: 1; min-width: 0;">
+            <!-- Badge Meta Bar (Tidak Menutupi Cover) -->
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;">
+              <span style="background: #172B49; color: #EBD4B2; padding: 4px 10px; border-radius: 5px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; display: inline-flex; align-items: center; gap: 5px;">
+                <i class="fa-solid fa-gift"></i> {{ $itemsList->count() > 0 ? $itemsList->count() . ' Produk dalam Paket' : 'Paket Bundle' }}
+              </span>
+              @if($savingsPercent > 0)
+                <span style="background: #FFE4E6; color: #BE123C; border: 1px solid #FECDD3; padding: 3px 9px; border-radius: 5px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.4px;">
+                  HEMAT {{ $savingsPercent }}%
+                </span>
+              @endif
+            </div>
+
+            <span class="product-series" style="margin-bottom: 4px;">{{ $bundle->series_name ?: 'OFFICIAL BUNDLE' }}</span>
+            <h3 class="product-title" style="font-size: 1.2rem; line-height: 1.3; margin-bottom: 8px;">
+              <a href="{{ route('bundles.show', $bundle->slug) }}" style="color: inherit; text-decoration: none;">{{ $bundle->title }}</a>
+            </h3>
 
             @if($bundle->synopsis)
-              <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.55;">
-                {{ Str::limit($bundle->synopsis, 110) }}
+              <p style="font-size: 0.83rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                {{ $bundle->synopsis }}
               </p>
             @endif
 
             @if($itemsList->count() > 0)
-              <div style="background: #FAF8F5; border: 1px solid var(--soft-beige); border-radius: 6px; padding: 10px 12px; margin-bottom: 14px;">
-                <div style="font-size: 0.7rem; text-transform: uppercase; font-weight: 700; color: var(--ocean-navy); letter-spacing: 0.6px; margin-bottom: 6px;">
+              <div style="background: #FAF8F5; border: 1px solid var(--soft-beige); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; min-width: 0;">
+                <div style="font-size: 0.69rem; text-transform: uppercase; font-weight: 700; color: var(--ocean-navy); letter-spacing: 0.6px; margin-bottom: 7px; display: flex; align-items: center; gap: 6px;">
                   <i class="fa-solid fa-layer-group" style="color: var(--champagne-gold);"></i> Isi Paket Bundle:
                 </div>
-                <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 5px;">
+                <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0;">
                   @foreach($itemsList->take(4) as $bItem)
                     @if($bItem->product)
                       @php
@@ -66,9 +72,9 @@
                           default => ['Item', '#F1F5F9', '#334155'],
                         };
                       @endphp
-                      <li style="font-size: 0.78rem; color: var(--ocean-navy); display: flex; align-items: center; gap: 6px;">
-                        <span style="background: {{ $catLabel[1] }}; color: {{ $catLabel[2] }}; font-size: 0.64rem; font-weight: 700; padding: 1px 6px; border-radius: 3px; flex-shrink: 0;">{{ $catLabel[0] }}</span>
-                        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $bItem->quantity }}× {{ $bItem->product->title }}</span>
+                      <li style="font-size: 0.77rem; color: var(--ocean-navy); display: flex; align-items: center; gap: 6px; min-width: 0;">
+                        <span style="background: {{ $catLabel[1] }}; color: {{ $catLabel[2] }}; font-size: 0.63rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; flex-shrink: 0;">{{ $catLabel[0] }}</span>
+                        <span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $bItem->quantity }}× {{ $bItem->product->title }}</span>
                       </li>
                     @endif
                   @endforeach
@@ -79,8 +85,8 @@
               </div>
             @endif
 
-            <div style="margin-top: auto;">
-              <div style="font-size: 0.8rem; color: {{ $bundle->stock > 0 ? '#15803D' : '#DC2626' }}; margin-bottom: 10px; font-weight: 600;">
+            <div style="margin-top: auto; padding-top: 8px; border-top: 1px dashed #ECE4D8;">
+              <div style="font-size: 0.78rem; color: {{ $bundle->stock > 0 ? '#15803D' : '#DC2626' }}; margin-bottom: 8px; font-weight: 600;">
                 @if($bundle->stock > 0)
                   <i class="fa-solid fa-check"></i> Stok Paket Tersedia ({{ $bundle->stock }} paket)
                 @else
@@ -88,10 +94,10 @@
                 @endif
               </div>
 
-              <div class="product-price-row">
+              <div class="product-price-row" style="margin-top: 0; margin-bottom: 12px;">
                 <span class="price-current">{{ $bundle->formatted_price }}</span>
                 @if($normalTotal > $bundle->price)
-                  <span class="price-old">Rp {{ number_format($normalTotal, 0, ',', '.') }}</span>
+                  <span class="price-original">Rp {{ number_format($normalTotal, 0, ',', '.') }}</span>
                 @endif
               </div>
 

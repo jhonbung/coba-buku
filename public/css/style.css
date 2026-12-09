@@ -872,7 +872,7 @@ img {
    ========================================================================== */
 .series-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 28px;
 }
 
@@ -968,6 +968,7 @@ img {
   position: relative;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   /* Emil: stagger animation — cards fade in on load */
   opacity: 0;
   animation: cardFadeIn 400ms var(--ease-out-strong) forwards;
@@ -1058,6 +1059,7 @@ img {
   display: flex;
   flex-direction: column;
   flex-grow: 1;
+  min-width: 0;
 }
 
 .product-series {
@@ -2366,7 +2368,7 @@ img {
 
 .merchandise-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 28px;
 }
 
@@ -2428,10 +2430,10 @@ img {
     grid-template-columns: repeat(2, 1fr);
   }
   .series-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .merchandise-grid {
-    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
   .standalone-grid {
     grid-template-columns: 1fr;
@@ -2819,11 +2821,11 @@ img {
     gap: 16px;
   }
   .series-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
   .merchandise-grid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 20px !important;
   }
   .footer-grid {
