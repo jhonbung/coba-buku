@@ -3,18 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
-use Illuminate\Http\Request;
+use App\Models\SiteSetting;
 
 class AuthorController extends Controller
 {
     public function index()
     {
-        $books = Product::where('category', 'novel')
-            ->published()
-            ->whereNull('parent_id')
-            ->orderBy('order_index')
-            ->get();
+        $author = SiteSetting::getAuthorPage();
 
-        return view('author.index', compact('books'));
+        $books = !empty($author['show_works'])
+            ? Product::where('category', 'novel')
+                ->published()
+                ->whereNull('parent_id')
+                ->orderBy('order_index')
+                ->get()
+            : collect();
+
+        return view('author.index', compact('books', 'author'));
     }
 }

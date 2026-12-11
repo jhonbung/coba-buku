@@ -696,6 +696,11 @@
           <span>Video Teaser</span>
         </a>
 
+        <a href="{{ route('admin.author.edit') }}" class="admin-nav-link {{ request()->routeIs('admin.author*') ? 'active' : '' }}">
+          <i class="fa-solid fa-feather-pointed"></i>
+          <span>Halaman Penulis</span>
+        </a>
+
         <div class="admin-nav-section-title" style="margin-top: 10px;">Akses Toko</div>
 
         <a href="{{ route('home') }}" target="_blank" class="admin-nav-link" style="color: #93C5FD;">

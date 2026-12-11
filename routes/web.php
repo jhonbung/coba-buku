@@ -252,4 +252,8 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::post('/reviews/{id}/reply', [AdminReviewController::class, 'reply'])->name('reviews.reply');
     Route::patch('/reviews/{id}/toggle', [AdminReviewController::class, 'toggleApproval'])->name('reviews.toggle');
     Route::delete('/reviews/{id}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
+
+    // 17. Author Page ("Tentang Penulis") Management
+    Route::get('/author-page', [AdminController::class, 'editAuthorPage'])->name('author.edit');
+    Route::put('/author-page', [AdminController::class, 'updateAuthorPage'])->name('author.update');
 });

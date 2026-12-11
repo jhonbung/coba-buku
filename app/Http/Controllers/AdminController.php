@@ -6,6 +6,7 @@ use App\Models\BundleItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\SiteSetting;
 use App\Models\TeaserVideo;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
@@ -1485,5 +1486,116 @@ class AdminController extends Controller
         return response()->json([
             'url' => '/images/' . $filename,
         ]);
+    }
+
+    // =========================================================================
+    // AUTHOR PAGE ("TENTANG PENULIS") CMS MANAGEMENT
+    // =========================================================================
+
+    public function editAuthorPage()
+    {
+        $author = SiteSetting::getAuthorPage();
+
+        return view('admin.author_edit', compact('author'));
+    }
+
+    public function updateAuthorPage(Request $request)
+    {
+        $validated = $request->validate([
+            'banner_badge' => 'required|string|max:80',
+            'banner_title' => 'required|string|max:120',
+            'banner_quote' => 'nullable|string|max:400',
+            'profile_image_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'profile_image_url' => 'nullable|string|max:500',
+            'reset_profile_image' => 'nullable|boolean',
+            'instagram_handle' => 'nullable|string|max:80',
+            'instagram_url' => 'nullable|string|max:300',
+            'tiktok_handle' => 'nullable|string|max:80',
+            'tiktok_url' => 'nullable|string|max:300',
+            'bio_tag' => 'required|string|max:80',
+            'bio_heading' => 'required|string|max:180',
+            'bio_content' => 'required|string|max:30000',
+            'works_tag' => 'nullable|string|max:80',
+            'works_title' => 'nullable|string|max:120',
+            'show_works' => 'nullable|boolean',
+        ]);
+
+        $current = SiteSetting::getAuthorPage();
+        $defaults = SiteSetting::defaultAuthorPage();
+        $profileImage = $current['profile_image'] ?? $defaults['profile_image'];
+
+        $deleteOldAuthorUpload = function (string $path) {
+            $normalized = '/' . ltrim($path, '/');
+            if (str_starts_with($normalized, '/images/author_profile_') && file_exists(public_path($normalized))) {
+                @unlink(public_path($normalized));
+            }
+        };
+
+        if ($request->boolean('reset_profile_image')) {
+            $deleteOldAuthorUpload((string) $profileImage);
+            $profileImage = $defaults['profile_image'];
+        } elseif ($request->hasFile('profile_image_file')) {
+            $deleteOldAuthorUpload((string) $profileImage);
+            $file = $request->file('profile_image_file');
+            $targetDir = public_path('images');
+            if (!is_dir($targetDir)) {
+                @mkdir($targetDir, 0755, true);
+            }
+            $filename = 'author_profile_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+            $file->move($targetDir, $filename);
+            $profileImage = 'images/' . $filename;
+        } elseif ($request->filled('profile_image_url')) {
+            $urlInput = trim((string) $request->input('profile_image_url'));
+            if (preg_match('/^(https?:\/\/|\/|images\/)/i', $urlInput)) {
+                $profileImage = ltrim($urlInput, '/');
+                if (str_starts_with($urlInput, 'http://') || str_starts_with($urlInput, 'https://')) {
+                    $profileImage = $urlInput;
+                }
+            }
+        }
+
+        $sanitizedBio = Product::sanitizeManuscriptContent($validated['bio_content']);
+
+        $payload = [
+            'page_title' => trim($validated['banner_title']) . ' — Official Author BIANCA VEANA',
+            'banner_badge' => trim($validated['banner_badge']),
+            'banner_title' => trim($validated['banner_title']),
+            'banner_quote' => trim((string) ($validated['banner_quote'] ?? '')),
+            'profile_image' => $profileImage,
+            'instagram_handle' => trim((string) ($validated['instagram_handle'] ?? '')),
+            'instagram_url' => $this->normalizeSafeExternalUrl($validated['instagram_url'] ?? null),
+            'tiktok_handle' => trim((string) ($validated['tiktok_handle'] ?? '')),
+            'tiktok_url' => $this->normalizeSafeExternalUrl($validated['tiktok_url'] ?? null),
+            'bio_tag' => trim($validated['bio_tag']),
+            'bio_heading' => trim($validated['bio_heading']),
+            'bio_content' => $sanitizedBio ?: $defaults['bio_content'],
+            'works_tag' => trim((string) ($validated['works_tag'] ?? '')) ?: $defaults['works_tag'],
+            'works_title' => trim((string) ($validated['works_title'] ?? '')) ?: $defaults['works_title'],
+            'show_works' => $request->boolean('show_works'),
+        ];
+
+        SiteSetting::setJson('author_page', $payload);
+
+        return redirect()
+            ->route('admin.author.edit')
+            ->with('success', 'Halaman Tentang Penulis (/about-author) berhasil diperbarui dan langsung aktif di website!');
+    }
+
+    protected function normalizeSafeExternalUrl(?string $raw): string
+    {
+        $url = trim((string) ($raw ?? ''));
+        if ($url === '') {
+            return '';
+        }
+
+        if (preg_match('/^(javascript|data|vbscript):/i', $url)) {
+            return '';
+        }
+
+        if (!preg_match('/^https?:\/\//i', $url)) {
+            $url = 'https://' . ltrim($url, '/');
+        }
+
+        return filter_var($url, FILTER_VALIDATE_URL) ? $url : '';
     }
 }
