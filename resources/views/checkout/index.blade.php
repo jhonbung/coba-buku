@@ -111,7 +111,7 @@
               <div>
                 <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: #64748B; letter-spacing: 0.5px;">Lokasi Gudang Asal Toko</div>
                 <div style="font-size: 0.85rem; font-weight: 700; color: #0F172A;">
-                  {{ $originDesc }}
+                  Jakarta Selatan
                 </div>
               </div>
             </div>
