@@ -79,8 +79,60 @@ class AdminCustomerController extends Controller
             })
             ->sum('total_amount');
 
+        // Hitung & muat daftar pembeli tamu (Guest Checkout — belum punya akun terdaftar)
+        $guestBaseQuery = Order::query()
+            ->whereNull('user_id')
+            ->whereNotNull('customer_email')
+            ->where('customer_email', '!=', '')
+            ->whereNotExists(function ($sub) {
+                $sub->select(DB::raw(1))
+                    ->from('users')
+                    ->where('users.is_admin', false)
+                    ->whereRaw('LOWER(orders.customer_email) = LOWER(users.email)');
+            });
+
+        $guestBuyersCount = (int) (clone $guestBaseQuery)
+            ->selectRaw('COUNT(DISTINCT LOWER(customer_email)) as agg')
+            ->value('agg');
+
+        $guestBuyers = null;
+        if ($filter === 'guest') {
+            $guestQuery = (clone $guestBaseQuery)
+                ->when($search, function ($q, $search) {
+                    $q->where(function ($w) use ($search) {
+                        $w->where('customer_name', 'like', "%{$search}%")
+                          ->orWhere('customer_email', 'like', "%{$search}%")
+                          ->orWhere('customer_phone', 'like', "%{$search}%");
+                    });
+                })
+                ->selectRaw('LOWER(customer_email) as email_key')
+                ->selectRaw('MAX(customer_email) as customer_email')
+                ->selectRaw('MAX(customer_name) as customer_name')
+                ->selectRaw('MAX(customer_phone) as customer_phone')
+                ->selectRaw('MAX(city) as city')
+                ->selectRaw('COUNT(*) as orders_count')
+                ->selectRaw("SUM(CASE WHEN payment_status = 'paid' THEN 1 ELSE 0 END) as paid_orders_count")
+                ->selectRaw("SUM(CASE WHEN payment_status = 'pending' AND order_status != 'cancelled' THEN 1 ELSE 0 END) as pending_orders_count")
+                ->selectRaw("COALESCE(SUM(CASE WHEN payment_status = 'paid' THEN total_amount ELSE 0 END), 0) as paid_total_amount")
+                ->selectRaw("MAX(CASE WHEN payment_status = 'paid' THEN created_at ELSE NULL END) as last_paid_at")
+                ->selectRaw('MAX(created_at) as last_order_at')
+                ->groupBy(DB::raw('LOWER(customer_email)'));
+
+            if ($sort === 'top_spent') {
+                $guestQuery->orderByDesc('paid_total_amount')->orderByDesc('last_order_at');
+            } elseif ($sort === 'most_orders') {
+                $guestQuery->orderByDesc('paid_orders_count')->orderByDesc('paid_total_amount');
+            } else {
+                $guestQuery->orderByDesc('last_order_at');
+            }
+
+            $guestBuyers = $guestQuery->paginate(15)->withQueryString();
+        }
+
         return view('admin.customers.index', compact(
             'customers',
+            'guestBuyers',
+            'guestBuyersCount',
             'search',
             'filter',
             'sort',

@@ -375,14 +375,30 @@
               </td>
 
               <td style="padding: 16px 20px; vertical-align: top; max-width: 250px;">
+                @php
+                  $linkedAccount = $order->user ?: ($usersByEmail[strtolower(trim((string) $order->customer_email))] ?? null);
+                @endphp
                 <strong style="color: #0F172A; font-size: 0.9rem;">{{ $order->customer_name }}</strong>
+                <div style="margin-top: 3px; margin-bottom: 3px;">
+                  @if($linkedAccount)
+                    <a href="{{ route('admin.customers.edit', $linkedAccount->id) }}" style="font-size: 0.68rem; background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; padding: 2px 7px; border-radius: 4px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; text-decoration: none;" title="Klik untuk lihat profil & riwayat akun customer ini">
+                      <i class="fa-solid fa-user-check"></i> Akun: {{ $linkedAccount->name }}
+                    </a>
+                  @else
+                    <span style="font-size: 0.68rem; background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; padding: 2px 7px; border-radius: 4px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;" title="Pembeli checkout langsung tanpa mendaftar akun">
+                      <i class="fa-solid fa-user-tag"></i> Pembeli Tamu (Tanpa Akun)
+                    </span>
+                  @endif
+                </div>
                 <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">
                   <i class="fa-brands fa-whatsapp" style="color: #16A34A;"></i> {{ $order->customer_phone }}
                 </div>
-                @if(str_contains($order->shipping_address, 'Digital') || $order->courier === 'Digital Delivery (Email Langsung)')
-                  <div style="font-size: 0.78rem; color: #1E40AF; margin-top: 4px; font-weight: 600;">
+                @if($order->customer_email)
+                  <div style="font-size: 0.76rem; color: #1E40AF; margin-top: 2px; font-weight: 600; word-break: break-all;">
                     <i class="fa-solid fa-envelope"></i> {{ $order->customer_email }}
                   </div>
+                @endif
+                @if(str_contains($order->shipping_address, 'Digital') || $order->courier === 'Digital Delivery (Email Langsung)')
                   <div style="font-size: 0.72rem; background: #DBEAFE; color: #1E40AF; display: inline-block; padding: 2px 8px; border-radius: 4px; margin-top: 6px; font-weight: 700;">
                     <i class="fa-solid fa-bolt"></i> Akses Digital Instan
                   </div>

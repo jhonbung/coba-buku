@@ -120,7 +120,7 @@ class AdminController extends Controller
         $filteredCustomer = $userIdFilter ? \App\Models\User::find($userIdFilter) : null;
 
         // Query base untuk pesanan
-        $query = Order::with('items.product')->latest();
+        $query = Order::with(['items.product', 'user'])->latest();
 
         if ($filteredCustomer) {
             $query->where(function ($q) use ($filteredCustomer) {
@@ -271,6 +271,20 @@ class AdminController extends Controller
         // Pagination pesanan dengan query string
         $orders = $query->paginate(15)->withQueryString();
 
+        // Cocokkan email pesanan yang user_id-nya kosong ke akun terdaftar (jika pembeli punya akun namun checkout tanpa login)
+        $orphanEmails = $orders->getCollection()
+            ->filter(fn ($o) => !$o->user && !empty($o->customer_email))
+            ->map(fn ($o) => strtolower(trim((string) $o->customer_email)))
+            ->unique()
+            ->values();
+
+        $usersByEmail = $orphanEmails->isNotEmpty()
+            ? \App\Models\User::where('is_admin', false)
+                ->whereIn(\Illuminate\Support\Facades\DB::raw('LOWER(email)'), $orphanEmails->all())
+                ->get()
+                ->keyBy(fn ($u) => strtolower(trim((string) $u->email)))
+            : collect();
+
         // Backfill channel/bank VA dari Duitku untuk pesanan lunas yang masih generik (maks. 3 per muat halaman)
         $duitkuService = app(DuitkuService::class);
         if ($duitkuService->isConfigured()) {
@@ -287,6 +301,7 @@ class AdminController extends Controller
 
         return view('admin.orders', compact(
             'orders',
+            'usersByEmail',
             'startDate',
             'endDate',
             'selectedCategory',

@@ -76,6 +76,7 @@
         'paid' => ['label' => "✓ Sudah Pernah Transaksi ({$paidCustomersCount})", 'activeBg' => '#15803D', 'activeColor' => '#FFF'],
         'unpaid_only' => ['label' => "⏳ Baru Checkout Belum Bayar ({$unpaidOnlyCustomersCount})", 'activeBg' => '#D97706', 'activeColor' => '#FFF'],
         'never' => ['label' => "Belum Pernah Order ({$neverOrderedCount})", 'activeBg' => '#475569', 'activeColor' => '#FFF'],
+        'guest' => ['label' => "👤 Pembeli Tamu / Tanpa Akun (" . ($guestBuyersCount ?? 0) . ")", 'activeBg' => '#4338CA', 'activeColor' => '#FFF'],
       ];
     @endphp
     @foreach($pills as $key => $pill)
@@ -96,6 +97,104 @@
 
   <!-- Customers Table Card -->
   <div class="admin-card">
+    @if($filter === 'guest')
+      <div style="padding: 14px 20px; background: #EEF2FF; border-bottom: 1px solid #C7D2FE; color: #3730A3; font-size: 0.84rem; display: flex; align-items: center; gap: 10px;">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>Menampilkan pembeli yang melakukan <strong>Checkout Tamu (tanpa mendaftar akun)</strong>, dikelompokkan berdasarkan email pemesanan.</span>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Pembeli Tamu &amp; Status</th>
+              <th>Kontak &amp; WhatsApp</th>
+              <th>Kota / Pengiriman</th>
+              <th style="text-align: center;">Riwayat Pesanan</th>
+              <th style="text-align: right;">Total Belanja Lunas</th>
+              <th>Order Terakhir</th>
+              <th style="text-align: center;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            @forelse($guestBuyers as $g)
+              @php
+                $gPaid = (int) ($g->paid_orders_count ?? 0);
+                $gTotal = (int) ($g->orders_count ?? 0);
+                $gPaidAmt = (int) ($g->paid_total_amount ?? 0);
+                $gLastOrder = $g->last_order_at ? \Carbon\Carbon::parse($g->last_order_at) : null;
+                $gLastPaid = $g->last_paid_at ? \Carbon\Carbon::parse($g->last_paid_at) : null;
+              @endphp
+              <tr>
+                <td>
+                  <div style="display: flex; align-items: flex-start; gap: 12px;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: #EEF2FF; color: #4338CA; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; border: 1.5px solid #C7D2FE; flex-shrink: 0;">
+                      {{ strtoupper(substr($g->customer_name ?: 'T', 0, 1)) }}
+                    </div>
+                    <div>
+                      <strong style="color: #0F172A; font-size: 0.92rem; display: block;">{{ $g->customer_name }}</strong>
+                      <span style="font-size: 0.78rem; color: #64748B; display: block;">{{ $g->customer_email }}</span>
+                      <span style="display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; padding: 2px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: {{ $gPaid > 0 ? '#DCFCE7' : '#FFFBEB' }}; border: 1px solid {{ $gPaid > 0 ? '#86EFAC' : '#FDE68A' }}; color: {{ $gPaid > 0 ? '#166534' : '#B45309' }};">
+                        <i class="fa-solid fa-user-tag" style="font-size: 0.66rem;"></i>
+                        {{ $gPaid > 0 ? "Pembeli Tamu ({$gPaid}× Lunas)" : "Tamu ({$gTotal} Belum Lunas)" }}
+                      </span>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  @if($g->customer_phone)
+                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $g->customer_phone) }}" target="_blank" style="color: #16A34A; text-decoration: none; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+                      <i class="fa-brands fa-whatsapp"></i> {{ $g->customer_phone }}
+                    </a>
+                  @else
+                    <span style="color: #94A3B8; font-size: 0.82rem;">-</span>
+                  @endif
+                </td>
+                <td>
+                  <span style="font-size: 0.82rem; color: #334155; display: block; max-width: 210px; line-height: 1.4;">
+                    {{ $g->city ?: '-' }}
+                  </span>
+                </td>
+                <td style="text-align: center;">
+                  <span style="background: {{ $gPaid > 0 ? '#DCFCE7' : '#FEF3C7' }}; color: {{ $gPaid > 0 ? '#166534' : '#B45309' }}; padding: 3px 10px; border-radius: 20px; font-weight: 700; font-size: 0.75rem;">
+                    {{ $gPaid > 0 ? "{$gPaid} Lunas" : "{$gTotal} Pesanan" }}
+                  </span>
+                </td>
+                <td style="text-align: right;">
+                  <strong style="display: block; font-size: 0.94rem; color: {{ $gPaidAmt > 0 ? '#15803D' : '#64748B' }};">
+                    Rp {{ number_format($gPaidAmt, 0, ',', '.') }}
+                  </strong>
+                  @if($gLastPaid)
+                    <span style="font-size: 0.7rem; color: #64748B; display: block; margin-top: 2px;">
+                      Terakhir lunas: {{ $gLastPaid->format('d/m/Y') }}
+                    </span>
+                  @endif
+                </td>
+                <td style="font-size: 0.82rem; color: #64748B;">
+                  {{ $gLastOrder ? $gLastOrder->format('d/m/Y') : '-' }}
+                </td>
+                <td style="text-align: center;">
+                  <a href="{{ route('admin.orders', ['search' => $g->customer_email]) }}" class="btn" style="padding: 6px 12px; background: #EEF2FF; color: #4338CA; border: 1px solid #C7D2FE; border-radius: 6px; font-size: 0.76rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
+                    <i class="fa-solid fa-receipt"></i> Lihat Pesanan
+                  </a>
+                </td>
+              </tr>
+            @empty
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 40px; color: #64748B;">
+                  <i class="fa-solid fa-user-tag" style="font-size: 2rem; color: #CBD5E1; margin-bottom: 10px; display: block;"></i>
+                  Tidak ada pembeli tamu sesuai pencarian ini.
+                </td>
+              </tr>
+            @endforelse
+          </tbody>
+        </table>
+      </div>
+      @if($guestBuyers && $guestBuyers->hasPages())
+        <div style="padding: 16px 24px; border-top: 1px solid var(--admin-border-subtle);">
+          {{ $guestBuyers->links() }}
+        </div>
+      @endif
+    @else
     <div style="overflow-x: auto;">
       <table class="admin-table">
         <thead>
@@ -245,6 +344,7 @@
       <div style="padding: 16px 24px; border-top: 1px solid var(--admin-border-subtle);">
         {{ $customers->links() }}
       </div>
+    @endif
     @endif
   </div>
 
