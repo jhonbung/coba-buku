@@ -147,9 +147,17 @@
       </div>
 
       <!-- Stock Status -->
-      <div style="margin-bottom: 24px; font-size: 0.88rem; color: #15803D;">
-        <i class="fa-solid fa-circle-check"></i> Stok Tersedia: <strong>{{ $product->stock }} buah</strong> siap dikirim
-      </div>
+      @if($product->is_preorder)
+        <div style="margin-bottom: 24px;">
+          <span style="color: #92400E; background: #FEF3C7; padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid #FDE68A;">
+            <i class="fa-solid fa-clock-rotate-left" style="color: #D97706;"></i> SISTEM PRE-ORDER (Estimasi Pengiriman {{ $product->preorder_estimate }})
+          </span>
+        </div>
+      @else
+        <div style="margin-bottom: 24px; font-size: 0.88rem; color: #15803D;">
+          <i class="fa-solid fa-circle-check"></i> Stok Tersedia: <strong>{{ $product->stock }} buah</strong> siap dikirim
+        </div>
+      @endif
 
       <!-- Add to Cart Form -->
       @if((int) $product->price > 0 && ($product->is_preorder || (int) $product->stock > 0))

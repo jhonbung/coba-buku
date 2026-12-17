@@ -67,7 +67,7 @@
                           @if(!empty($item['is_preorder']))
                             <div style="margin-top: 4px;">
                               <span style="background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;">
-                                <i class="fa-solid fa-clock-rotate-left"></i> PRE-ORDER (Estimasi 45 - 60 Hari)
+                                <i class="fa-solid fa-clock-rotate-left"></i> PRE-ORDER (Estimasi {{ $item['preorder_estimate'] ?? '45 - 60 Hari' }})
                               </span>
                             </div>
                           @endif
@@ -144,7 +144,7 @@
                     @if(!empty($item['is_preorder']))
                       <div style="margin-top: 3px;">
                         <span style="background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;">
-                          <i class="fa-solid fa-clock-rotate-left"></i> PRE-ORDER (45-60 Hari)
+                          <i class="fa-solid fa-clock-rotate-left"></i> PRE-ORDER ({{ $item['preorder_estimate'] ?? '45 - 60 Hari' }})
                         </span>
                       </div>
                     @endif

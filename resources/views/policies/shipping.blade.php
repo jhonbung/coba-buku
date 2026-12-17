@@ -18,8 +18,8 @@
     @include('partials.royal_ornament', ['variant' => 'card'])
     <h2 style="font-family: var(--font-serif); color: var(--ocean-navy); margin: 0 0 8px; font-size: 1.35rem;">1. Pengiriman Buku Fisik &amp; Merchandise</h2>
     <p>Pesanan fisik dikirim dari gudang resmi kami di <strong>Jl. Lawu No. 284, Mega Metropolitan Cinere, Kota Depok</strong> menggunakan ekspedisi <strong>JNE, SiCepat, dan J&amp;T Express</strong>. Setiap paket dilapisi bubble wrap tebal dan kardus pelindung.</p>
-    <h2 style="font-family: var(--font-serif); color: var(--ocean-navy); margin: 22px 0 8px; font-size: 1.35rem;">2. Estimasi Produk Pre-Order (PO 45–60 Hari)</h2>
-    <p>Produk bertanda <strong>Pre-Order (PO)</strong> diproduksi khusus secara eksklusif di percetakan dengan estimasi proses produksi dan pengiriman <strong>45 – 60 hari kerja</strong> sejak pembayaran terkonfirmasi.</p>
+    <h2 style="font-family: var(--font-serif); color: var(--ocean-navy); margin: 22px 0 8px; font-size: 1.35rem;">2. Estimasi Produk Pre-Order (PO)</h2>
+    <p>Produk bertanda <strong>Pre-Order (PO)</strong> diproduksi khusus secara eksklusif di percetakan dengan estimasi proses produksi dan pengiriman <strong>sesuai keterangan hari yang tertera pada masing-masing produk</strong> sejak pembayaran terkonfirmasi.</p>
     <h2 style="font-family: var(--font-serif); color: var(--ocean-navy); margin: 22px 0 8px; font-size: 1.35rem;">3. Pengiriman E-Book Digital (Instan &amp; Rp 0 Ongkir)</h2>
     <p>Pembelian e-book atau serial bab tidak dikenakan biaya pengiriman. Setelah pembayaran lunas, Anda langsung dapat membaca di <strong>Web Novel Reader</strong> dan menerima tautan Google Drive / PDF ke email yang didaftarkan saat checkout.</p>
     <h2 style="font-family: var(--font-serif); color: var(--ocean-navy); margin: 22px 0 8px; font-size: 1.35rem;">4. Ketentuan Penukaran &amp; Retur</h2>

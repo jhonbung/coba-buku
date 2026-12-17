@@ -43,7 +43,7 @@ class CheckoutController extends Controller
         }
 
         // Pre-validate published status, price > 0, and stock availability before rendering checkout
-        foreach ($cart as $item) {
+        foreach ($cart as $itemKey => $item) {
             $prodCheck = Product::published()->find($item['id']);
             if (!$prodCheck || (int) $prodCheck->price <= 0) {
                 return redirect()->route('cart.index')->with('error', "Produk \"{$item['title']}\" belum tersedia untuk checkout.");
@@ -55,6 +55,8 @@ class CheckoutController extends Controller
                     : "Maaf, stok \"{$prodCheck->title}\" hanya tersisa {$avail} unit. Silakan kurangi jumlah di keranjang.";
                 return redirect()->route('cart.index')->with('error', $msg);
             }
+            $cart[$itemKey]['is_preorder'] = (bool) $prodCheck->is_preorder;
+            $cart[$itemKey]['preorder_estimate'] = $prodCheck->preorder_estimate;
         }
 
         $subtotal = 0;
@@ -372,15 +374,24 @@ class CheckoutController extends Controller
 
                     $linePrice = $product ? (int) $product->price : (int) $item['price'];
 
-                    OrderItem::create([
+                    $itemCategory = $product ? $product->category : ($item['category'] ?? 'novel');
+
+                    $orderItemData = [
                         'order_id' => $order->id,
                         'product_id' => $item['id'],
                         'product_title' => $product ? $product->title : $item['title'],
+                        'category' => $itemCategory,
                         'price' => $linePrice,
                         'quantity' => $qty,
                         'subtotal' => $linePrice * $qty,
                         'digital_access_url' => $accessUrl,
-                    ]);
+                    ];
+
+                    if (!\Illuminate\Support\Facades\Schema::hasColumn('order_items', 'category')) {
+                        unset($orderItemData['category']);
+                    }
+
+                    OrderItem::create($orderItemData);
 
                     // Deduct stock safely if physical (never allow negative stock)
                     if ($product && $product->category !== 'ebook') {

@@ -9,6 +9,8 @@ class Product extends Model
 {
     use HasFactory;
 
+    public const DEFAULT_PREORDER_DAYS = '45 - 60';
+
     protected static function booted()
     {
         static::saving(function ($product) {
@@ -95,6 +97,7 @@ class Product extends Model
         'digital_file_url',
         'is_featured',
         'is_preorder',
+        'preorder_days',
         'is_published',
         'order_index',
     ];
@@ -360,6 +363,7 @@ class Product extends Model
             'weight_grams' => $weight,
             'has_physical' => $hasPhysical,
             'is_preorder' => (bool) $this->is_preorder,
+            'preorder_estimate' => $this->preorder_estimate,
             'bundle_items' => $bundleItemsSummary,
         ];
     }
@@ -389,6 +393,26 @@ class Product extends Model
     public function getFormattedOriginalPriceAttribute(): ?string
     {
         return $this->original_price ? 'Rp ' . number_format($this->original_price, 0, ',', '.') : null;
+    }
+
+    public static function formatPreorderEstimate(?string $days): string
+    {
+        $raw = trim((string) ($days ?? ''));
+        if ($raw === '') {
+            $raw = self::DEFAULT_PREORDER_DAYS;
+        }
+
+        return preg_match('/hari/i', $raw) ? $raw : ($raw . ' Hari');
+    }
+
+    public function getPreorderEstimateAttribute(): string
+    {
+        return self::formatPreorderEstimate($this->preorder_days);
+    }
+
+    public function getPreorderBadgeLabelAttribute(): string
+    {
+        return 'PO ' . strtoupper($this->preorder_estimate);
     }
 
     public function getBaseTitleAttribute(): string

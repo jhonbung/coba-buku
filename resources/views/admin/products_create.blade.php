@@ -346,10 +346,17 @@
         <span>Tampilkan di Halaman Utama (Featured)</span>
       </label>
 
-      <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.88rem; font-weight: 600; color: #B45309;" title="Menampilkan keterangan estimasi 45 - 60 hari pada katalog dan halaman produk customer">
-        <input type="checkbox" name="is_preorder" value="1" {{ old('is_preorder') ? 'checked' : '' }} style="width: 18px; height: 18px; accent-color: #B45309;">
-        <span>Status Pre-Order (PO) &mdash; <strong style="color: #78350F;">Keterangan 45 - 60 Hari di Customer</strong></span>
-      </label>
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.88rem; font-weight: 600; color: #B45309;">
+        <label style="display: inline-flex; align-items: center; gap: 10px; cursor: pointer;" title="Aktifkan status Pre-Order untuk produk ini">
+          <input type="checkbox" name="is_preorder" value="1" {{ old('is_preorder') ? 'checked' : '' }} style="width: 18px; height: 18px; accent-color: #B45309;">
+          <span>Status Pre-Order (PO) &mdash;</span>
+        </label>
+        <div style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <span style="color: #78350F;">Keterangan</span>
+          <input type="text" name="preorder_days" value="{{ old('preorder_days', '45 - 60') }}" maxlength="80" placeholder="45 - 60" style="width: 110px; padding: 5px 10px; border: 1.5px solid #F59E0B; border-radius: 5px; font-size: 0.86rem; font-weight: 700; color: #78350F; background: #FFFBEB; text-align: center;">
+          <span style="color: #78350F; font-weight: 700;">Hari di Customer</span>
+        </div>
+      </div>
     </div>
 
     <!-- Action Buttons -->

@@ -401,10 +401,11 @@
                 <ul style="list-style: none; font-size: 0.82rem; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px;">
                   @foreach($order->items as $it)
                     @php
-                      $itemCat = $it->product ? $it->product->category : 'novel';
+                      $itemCat = $it->resolveCategory($order);
                       $catBadge = match($itemCat) {
                         'ebook' => ['bg' => '#ECFDF5', 'border' => '#A7F3D0', 'color' => '#065F46', 'label' => 'E-BOOK', 'icon' => 'fa-book-bookmark'],
                         'merchandise' => ['bg' => '#FAF5FF', 'border' => '#E9D5FF', 'color' => '#6B21A8', 'label' => 'MERCH', 'icon' => ''],
+                        'bundle' => ['bg' => '#FFFBEB', 'border' => '#FDE68A', 'color' => '#92400E', 'label' => 'BUNDLE', 'icon' => 'fa-boxes-packing'],
                         default => ['bg' => '#EFF6FF', 'border' => '#BFDBFE', 'color' => '#1E40AF', 'label' => 'NOVEL', 'icon' => 'fa-book-open'],
                       };
                     @endphp
@@ -437,6 +438,7 @@
                       'processing' => ['bg' => '#DBEAFE', 'color' => '#1E40AF', 'label' => 'Sedang Dikemas'],
                       'shipped' => ['bg' => '#F3E8FF', 'color' => '#7E22CE', 'label' => 'Sedang Dikirim'],
                       'delivered' => ['bg' => '#DCFCE7', 'color' => '#15803D', 'label' => 'Selesai / Tiba'],
+                      'completed' => ['bg' => '#DCFCE7', 'color' => '#15803D', 'label' => 'Selesai (Digital)'],
                       'cancelled' => ['bg' => '#FEE2E2', 'color' => '#B91C1C', 'label' => 'Dibatalkan'],
                   ];
                   $st = $statusColors[strtolower($order->order_status)] ?? ['bg' => '#F1F5F9', 'color' => '#334155', 'label' => ucfirst($order->order_status)];

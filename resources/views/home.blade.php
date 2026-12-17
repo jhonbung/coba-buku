@@ -253,8 +253,8 @@
               <div class="card-badge-bar">
                 <span class="badge-series">{{ $book->subtitle }}</span>
                 @if($book->is_preorder)
-                  <span class="badge-preorder" style="background: #F59E0B; color: #0F172A; font-weight: 800; font-size: 0.65rem; padding: 4px 8px; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);" title="Estimasi Pengiriman 45 - 60 Hari">
-                    <i class="fa-solid fa-clock"></i> PO 45-60 HARI
+                  <span class="badge-preorder" style="background: #F59E0B; color: #0F172A; font-weight: 800; font-size: 0.65rem; padding: 4px 8px; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);" title="Estimasi Pengiriman {{ $book->preorder_estimate }}">
+                    <i class="fa-solid fa-clock"></i> {{ $book->preorder_badge_label }}
                   </span>
                 @endif
               </div>
@@ -265,7 +265,7 @@
               @if($book->is_preorder)
                 <div style="margin-top: 3px; margin-bottom: 4px;">
                   <span style="background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; padding: 2px 7px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
-                    <i class="fa-solid fa-clock-rotate-left"></i> PO: 45 - 60 Hari
+                    <i class="fa-solid fa-clock-rotate-left"></i> PO: {{ $book->preorder_estimate }}
                   </span>
                 </div>
               @endif

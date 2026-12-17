@@ -47,7 +47,7 @@
             <div class="card-badge-bar">
               <span class="badge-series">{{ $catLabel }}</span>
               @if($item->is_preorder)
-                <span class="badge-preorder">PRE-ORDER</span>
+                <span class="badge-preorder" title="Estimasi Pengiriman {{ $item->preorder_estimate }}">{{ $item->preorder_badge_label }}</span>
               @endif
             </div>
           </div>

@@ -13,6 +13,7 @@
         'weight_grams' => $oldRow['weight_grams'] ?? 350,
         'pages' => $oldRow['pages'] ?? '',
         'is_preorder' => !empty($oldRow['is_preorder']),
+        'preorder_days' => $oldRow['preorder_days'] ?? '',
         'synopsis' => $oldRow['synopsis'] ?? '',
         'cover_url' => $oldRow['cover_url'] ?? '',
       ];
@@ -29,6 +30,7 @@
         'weight_grams' => $sOpt->weight_grams ?: 350,
         'pages' => $sOpt->pages,
         'is_preorder' => (bool) $sOpt->is_preorder,
+        'preorder_days' => $sOpt->preorder_days ?: ($product->preorder_days ?: ''),
         'synopsis' => $sOpt->synopsis !== $product->synopsis ? $sOpt->synopsis : '',
         'cover_url' => $sOpt->cover_image,
       ];
@@ -120,11 +122,12 @@
               </div>
             </div>
           </div>
-          <div style="padding-bottom: 6px;">
-            <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 700; color: #92400E; background: #FEF3C7; padding: 8px 12px; border-radius: 6px; border: 1px solid #FDE68A;">
+          <div style="padding-bottom: 6px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.78rem; font-weight: 700; color: #92400E; background: #FEF3C7; padding: 7px 10px; border-radius: 6px; border: 1px solid #FDE68A;">
               <input type="checkbox" name="series_options[{{ $idx }}][is_preorder]" value="1" {{ $sRow['is_preorder'] ? 'checked' : '' }} style="width: 15px; height: 15px; accent-color: #B45309;">
-              <span>Pre-Order (PO)</span>
+              <span>PO</span>
             </label>
+            <input type="text" name="series_options[{{ $idx }}][preorder_days]" value="{{ $sRow['preorder_days'] ?? '' }}" maxlength="80" placeholder="45 - 60 Hari" title="Estimasi hari PO khusus seri ini" style="width: 96px; padding: 7px 8px; border: 1px solid #FDE68A; border-radius: 6px; font-size: 0.76rem; font-weight: 700; color: #78350F; background: #FFFBEB;">
           </div>
         </div>
 
@@ -167,6 +170,7 @@
     const coverUrl = prefill.cover_url ?? '';
     const synopsis = prefill.synopsis ?? '';
     const isPreorder = prefill.is_preorder ? 'checked' : '';
+    const preorderDays = prefill.preorder_days ?? '';
 
     const wrapper = document.createElement('div');
     wrapper.className = 'novel-series-row';
@@ -215,11 +219,12 @@
           <input type="file" name="series_cover_files[${i}]" accept="image/*" style="width: 100%; font-size: 0.72rem; margin-bottom: 4px;">
           <input type="text" name="series_options[${i}][cover_url]" value="${escapeSeriesHtml(coverUrl)}" placeholder="/images/... (kosongkan = ikut induk)" style="width: 100%; padding: 5px 8px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.74rem;">
         </div>
-        <div style="padding-bottom: 6px;">
-          <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 700; color: #92400E; background: #FEF3C7; padding: 8px 12px; border-radius: 6px; border: 1px solid #FDE68A;">
+        <div style="padding-bottom: 6px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+          <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.78rem; font-weight: 700; color: #92400E; background: #FEF3C7; padding: 7px 10px; border-radius: 6px; border: 1px solid #FDE68A;">
             <input type="checkbox" name="series_options[${i}][is_preorder]" value="1" ${isPreorder} style="width: 15px; height: 15px; accent-color: #B45309;">
-            <span>Pre-Order (PO)</span>
+            <span>PO</span>
           </label>
+          <input type="text" name="series_options[${i}][preorder_days]" value="${escapeSeriesHtml(preorderDays)}" maxlength="80" placeholder="45 - 60 Hari" title="Estimasi hari PO khusus seri ini" style="width: 96px; padding: 7px 8px; border: 1px solid #FDE68A; border-radius: 6px; font-size: 0.76rem; font-weight: 700; color: #78350F; background: #FFFBEB;">
         </div>
       </div>
       <div>
@@ -249,6 +254,7 @@
     const weightInput = document.getElementById('input_book_weight') || mainForm.querySelector('input[name="weight_grams"]');
     const pagesInput = mainForm.querySelector('input[name="pages"]');
     const preorderInput = mainForm.querySelector('input[name="is_preorder"]');
+    const preorderDaysInput = mainForm.querySelector('input[name="preorder_days"]');
     const coverUrlInput = mainForm.querySelector('input[name="cover_image_url"]');
 
     addNovelSeriesRow({
@@ -260,6 +266,7 @@
       pages: pagesInput ? pagesInput.value : '',
       cover_url: coverUrlInput ? coverUrlInput.value : '',
       is_preorder: preorderInput ? preorderInput.checked : false,
+      preorder_days: preorderDaysInput ? preorderDaysInput.value : '',
     });
   }
 

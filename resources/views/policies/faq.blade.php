@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'FAQ & Bantuan Pembeli — BIANCA VEANA')
-@section('meta_description', 'Pertanyaan yang sering diajukan seputar pemesanan novel fisik, timeline pre-order 45-60 hari, metode pembayaran, dan akses e-book Bianca Veana.')
+@section('meta_description', 'Pertanyaan yang sering diajukan seputar pemesanan novel fisik, estimasi pre-order, metode pembayaran, dan akses e-book Bianca Veana.')
 
 @section('content')
 <div class="bv-page-banner">
@@ -27,7 +27,7 @@
         ],
         [
           'q' => 'Berapa lama proses pengiriman produk Pre-Order (PO)?',
-          'a' => 'Produk bertanda Pre-Order diproduksi eksklusif sesuai pesanan dengan estimasi waktu 45 – 60 hari kerja setelah pembayaran terkonfirmasi. Nomor resi otomatis dikirimkan ke email Anda saat paket dikirim.'
+          'a' => 'Produk bertanda Pre-Order diproduksi eksklusif sesuai pesanan dengan estimasi waktu pengerjaan sesuai keterangan pada masing-masing halaman produk (umumnya berkisar 14 – 60 hari kerja tergantung edisi) setelah pembayaran terkonfirmasi. Nomor resi otomatis dikirimkan ke email Anda saat paket dikirim.'
         ],
         [
           'q' => 'Bagaimana cara mendapatkan e-book setelah membayar?',

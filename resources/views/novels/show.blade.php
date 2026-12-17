@@ -241,7 +241,7 @@
         <div id="novel-stock-status-wrap" style="display: inline-flex;">
           @if($activeProduct->is_preorder)
             <span style="color: #92400E; background: #FEF3C7; padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid #FDE68A; box-shadow: 0 1px 3px rgba(217, 119, 6, 0.1);">
-              <i class="fa-solid fa-clock-rotate-left" style="color: #D97706;"></i> SISTEM PRE-ORDER (Estimasi Pengiriman 45 - 60 Hari)
+              <i class="fa-solid fa-clock-rotate-left" style="color: #D97706;"></i> SISTEM PRE-ORDER (Estimasi Pengiriman {{ $activeProduct->preorder_estimate }})
             </span>
           @elseif($activeProduct->stock > 0)
             <span style="color: #15803D; background: #DCFCE7; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #86EFAC;">
@@ -324,7 +324,7 @@
           <i class="fa-solid fa-calendar-days" style="color: #D97706; font-size: 1.25rem; margin-top: 2px;"></i>
           <div style="font-size: 0.84rem; color: #92400E; line-height: 1.5;">
             <strong style="color: #78350F; font-size: 0.9rem; display: block; margin-bottom: 2px;">Keterangan Status Pre-Order (PO)</strong>
-            Buku ini sedang dalam tahap proses produksi percetakan eksklusif. Estimasi waktu proses produksi dan pengiriman pesanan Anda adalah sekitar <strong>45 - 60 hari kerja</strong> setelah pembayaran terkonfirmasi.
+            Buku ini sedang dalam tahap proses produksi percetakan eksklusif. Estimasi waktu proses produksi dan pengiriman pesanan Anda adalah sekitar <strong id="novel-preorder-days-text">{{ $activeProduct->preorder_estimate }}</strong> setelah pembayaran terkonfirmasi.
           </div>
         </div>
 
@@ -341,7 +341,7 @@
             @elseif($activeIsOutOfStock)
               <i class="fa-solid fa-circle-xmark"></i> STOK HABIS
             @elseif($activeProduct->is_preorder)
-              <i class="fa-solid fa-cart-shopping"></i> PRE-ORDER SEKARANG (ESTIMASI 45 - 60 HARI)
+              <i class="fa-solid fa-cart-shopping"></i> PRE-ORDER SEKARANG (ESTIMASI {{ strtoupper($activeProduct->preorder_estimate) }})
             @else
               <i class="fa-solid fa-cart-shopping"></i> TAMBAH NOVEL FISIK KE KERANJANG
             @endif
@@ -618,6 +618,7 @@
           : 0,
         'stock' => (int) $sOpt->stock,
         'is_preorder' => (bool) $sOpt->is_preorder,
+        'preorder_estimate' => $sOpt->preorder_estimate,
         'weight_grams' => (int) ($sOpt->weight_grams ?: $novel->weight_grams ?: 400),
         'pages' => (int) ($sOpt->pages ?: $novel->pages ?: 450),
         'cover_url' => asset($sOpt->cover_image ?: $novel->cover_image),
@@ -682,7 +683,7 @@
 
     if (stockWrap) {
       if (opt.is_preorder) {
-        stockWrap.innerHTML = '<span style="color: #92400E; background: #FEF3C7; padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid #FDE68A; box-shadow: 0 1px 3px rgba(217, 119, 6, 0.1);"><i class="fa-solid fa-clock-rotate-left" style="color: #D97706;"></i> SISTEM PRE-ORDER (Estimasi Pengiriman 45 - 60 Hari)</span>';
+        stockWrap.innerHTML = '<span style="color: #92400E; background: #FEF3C7; padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid #FDE68A; box-shadow: 0 1px 3px rgba(217, 119, 6, 0.1);"><i class="fa-solid fa-clock-rotate-left" style="color: #D97706;"></i> SISTEM PRE-ORDER (Estimasi Pengiriman ' + escapeNovelHtml(opt.preorder_estimate || '45 - 60 Hari') + ')</span>';
       } else if (opt.stock > 0) {
         stockWrap.innerHTML = '<span style="color: #15803D; background: #DCFCE7; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #86EFAC;"><i class="fa-solid fa-circle-check"></i> Stok Tersedia (' + opt.stock + ' eksemplar fisik siap kirim)</span>';
       } else {
@@ -692,6 +693,10 @@
 
     if (poNotice) {
       poNotice.style.display = opt.is_preorder ? 'flex' : 'none';
+      const poDaysEl = document.getElementById('novel-preorder-days-text');
+      if (poDaysEl) {
+        poDaysEl.textContent = opt.preorder_estimate || '45 - 60 Hari';
+      }
     }
 
     const hasZeroPrice = !opt.price || opt.price <= 0;
@@ -716,7 +721,8 @@
       } else if (isOutOfStock) {
         submitBtn.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> STOK HABIS';
       } else if (opt.is_preorder) {
-        submitBtn.innerHTML = '<i class="fa-solid fa-cart-shopping"></i> PRE-ORDER SEKARANG (ESTIMASI 45 - 60 HARI)';
+        const poUpper = escapeNovelHtml((opt.preorder_estimate || '45 - 60 HARI').toUpperCase());
+        submitBtn.innerHTML = '<i class="fa-solid fa-cart-shopping"></i> PRE-ORDER SEKARANG (ESTIMASI ' + poUpper + ')';
       } else {
         submitBtn.innerHTML = '<i class="fa-solid fa-cart-shopping"></i> TAMBAH NOVEL FISIK KE KERANJANG';
       }

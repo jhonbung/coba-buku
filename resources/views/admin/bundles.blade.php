@@ -155,7 +155,7 @@
 
                   @if($bundle->is_preorder)
                     <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: #FFEDD5; color: #9A3412;">
-                      ⏳ PRE-ORDER
+                      ⏳ PRE-ORDER ({{ $bundle->preorder_estimate }})
                     </span>
                   @endif
 
@@ -273,15 +273,19 @@
                 </div>
               </div>
 
-              <div style="display: flex; gap: 16px; margin-bottom: 12px; flex-wrap: wrap; font-size: 0.78rem;">
+              <div style="display: flex; gap: 14px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; font-size: 0.78rem;">
                 <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; color: #0F172A;">
                   <input type="checkbox" name="is_featured" value="1" {{ $bundle->is_featured ? 'checked' : '' }} style="accent-color: var(--admin-gold);">
                   Tampil di Beranda (Featured)
                 </label>
-                <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; color: #B45309;">
-                  <input type="checkbox" name="is_preorder" value="1" {{ $bundle->is_preorder ? 'checked' : '' }} style="accent-color: #B45309;">
-                  Status Pre-Order
-                </label>
+                <div style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; color: #B45309;">
+                    <input type="checkbox" name="is_preorder" value="1" {{ $bundle->is_preorder ? 'checked' : '' }} style="accent-color: #B45309;">
+                    Status Pre-Order
+                  </label>
+                  <input type="text" name="preorder_days" value="{{ $bundle->preorder_days ?: '45 - 60' }}" maxlength="80" placeholder="45 - 60" title="Jumlah hari estimasi Pre-Order" style="width: 78px; padding: 3px 7px; border: 1px solid #F59E0B; border-radius: 4px; font-size: 0.75rem; font-weight: 700; color: #92400E; background: #FFFBEB; text-align: center;">
+                  <span style="font-size: 0.74rem; font-weight: 600; color: #92400E;">Hari</span>
+                </div>
               </div>
 
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid #F1F5F9;">

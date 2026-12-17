@@ -25,7 +25,7 @@ class AdminController extends Controller
         // Breakdown Penjualan per Kategori (Buku Fisik, E-Book Digital, Merchandise)
         $paidOrderIds = Order::where('payment_status', 'paid')->pluck('id');
 
-        $paidItems = OrderItem::with('product')
+        $paidItems = OrderItem::with(['product', 'order'])
             ->whereIn('order_id', $paidOrderIds)
             ->get();
 
@@ -81,7 +81,7 @@ class AdminController extends Controller
         ];
 
         foreach ($paidItems as $item) {
-            $cat = $item->product ? $item->product->category : 'novel';
+            $cat = $item->resolveCategory();
             if (!isset($categorySales[$cat])) {
                 $cat = 'novel';
             }
@@ -160,10 +160,29 @@ class AdminController extends Controller
             });
         }
 
-        // 4. Filter Kategori Produk (Novel Fisik, Serial E-Book, Merchandise)
+        // 4. Filter Kategori Produk (Novel Fisik, Serial E-Book, Merchandise, Bundle)
         if ($selectedCategory && $selectedCategory !== 'all') {
-            $query->whereHas('items.product', function ($q) use ($selectedCategory) {
-                $q->where('category', $selectedCategory);
+            $hasOrderItemCatCol = Schema::hasColumn('order_items', 'category');
+            $query->where(function ($catQuery) use ($selectedCategory, $hasOrderItemCatCol) {
+                $catQuery->whereHas('items.product', function ($q) use ($selectedCategory) {
+                    $q->where('category', $selectedCategory);
+                });
+
+                if ($hasOrderItemCatCol) {
+                    $catQuery->orWhereHas('items', function ($q) use ($selectedCategory) {
+                        $q->where('category', $selectedCategory);
+                    });
+                }
+
+                if ($selectedCategory === 'ebook') {
+                    $catQuery->orWhere('courier', 'Digital Delivery (Email Langsung)')
+                        ->orWhere('shipping_address', 'like', '%Digital%')
+                        ->orWhereHas('items', function ($q) {
+                            $q->whereNotNull('digital_access_url')
+                              ->orWhere('product_title', 'like', '%— Part%')
+                              ->orWhere('product_title', 'like', '%E-Book%');
+                        });
+                }
             });
         }
 
@@ -235,7 +254,7 @@ class AdminController extends Controller
         foreach ($paidOrdersInPeriod as $pOrder) {
             $countedCatsInOrder = [];
             foreach ($pOrder->items as $item) {
-                $cat = $item->product ? $item->product->category : 'novel';
+                $cat = $item->resolveCategory($pOrder);
                 if (!isset($categoryBreakdown[$cat])) {
                     $cat = 'novel';
                 }
@@ -378,6 +397,25 @@ class AdminController extends Controller
         }
     }
 
+    protected function ensurePreorderDaysColumn(): void
+    {
+        if (!Schema::hasColumn('products', 'preorder_days')) {
+            try {
+                Schema::table('products', function (Blueprint $table) {
+                    $table->string('preorder_days', 80)->nullable()->after('is_preorder');
+                });
+            } catch (\Throwable $e) {
+                // Handled gracefully by column whitelist filter
+            }
+        }
+    }
+
+    protected function normalizePreorderDaysInput(?string $raw): ?string
+    {
+        $val = trim((string) ($raw ?? ''));
+        return $val !== '' ? mb_substr($val, 0, 80, 'UTF-8') : null;
+    }
+
     protected function storeUploadedProductImage(\Illuminate\Http\UploadedFile $file, string $title, string $prefix = ''): string
     {
         $targetDir = public_path('images');
@@ -427,6 +465,7 @@ class AdminController extends Controller
             'stock' => 'required|integer|min:0',
             'cover_image_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
             'ebook_cover_image_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
+            'preorder_days' => 'nullable|string|max:80',
             'series_options' => 'nullable|array',
             'series_options.*.name' => 'nullable|string|max:255',
             'series_options.*.price' => 'nullable|numeric|min:0',
@@ -458,6 +497,8 @@ class AdminController extends Controller
         $data['author'] = $request->input('author', 'Bianca Veana') ?: 'Bianca Veana';
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_preorder'] = $request->boolean('is_preorder');
+        $this->ensurePreorderDaysColumn();
+        $data['preorder_days'] = $this->normalizePreorderDaysInput($request->input('preorder_days'));
         $this->ensurePublishedColumn();
         $data['is_published'] = $request->has('is_published') ? $request->boolean('is_published') : false;
 
@@ -618,6 +659,7 @@ class AdminController extends Controller
             'stock' => 'required|integer|min:0',
             'cover_image_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
             'ebook_cover_image_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
+            'preorder_days' => 'nullable|string|max:80',
             'series_options' => 'nullable|array',
             'series_options.*.name' => 'nullable|string|max:255',
             'series_options.*.price' => 'nullable|numeric|min:0',
@@ -653,6 +695,8 @@ class AdminController extends Controller
         $data['author'] = $request->input('author', 'Bianca Veana') ?: 'Bianca Veana';
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_preorder'] = $request->boolean('is_preorder');
+        $this->ensurePreorderDaysColumn();
+        $data['preorder_days'] = $this->normalizePreorderDaysInput($request->input('preorder_days'));
         $this->ensurePublishedColumn();
         $data['is_published'] = $request->has('is_published') ? $request->boolean('is_published') : false;
 
@@ -953,6 +997,7 @@ class AdminController extends Controller
                 'isbn' => $novel->isbn,
                 'is_featured' => false,
                 'is_preorder' => !empty($row['is_preorder']),
+                'preorder_days' => $this->normalizePreorderDaysInput($row['preorder_days'] ?? null) ?: ($novel->preorder_days ?: null),
                 'order_index' => $orderPos,
             ];
 
@@ -1101,7 +1146,10 @@ class AdminController extends Controller
             'original_price' => 'nullable|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'weight_grams' => 'required|integer|min:0',
+            'preorder_days' => 'nullable|string|max:80',
         ]);
+
+        $this->ensurePreorderDaysColumn();
 
         $bundle->update([
             'price' => (int) $request->input('price'),
@@ -1110,6 +1158,7 @@ class AdminController extends Controller
             'weight_grams' => (int) $request->input('weight_grams'),
             'is_featured' => $request->boolean('is_featured'),
             'is_preorder' => $request->boolean('is_preorder'),
+            'preorder_days' => $this->normalizePreorderDaysInput($request->input('preorder_days')),
         ]);
 
         return back()->with('success', "Kontrol & stok paket bundle \"{$bundle->title}\" berhasil diperbarui.");

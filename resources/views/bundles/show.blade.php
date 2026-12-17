@@ -95,7 +95,7 @@
         </a>
         @if($bundle->is_preorder)
           <span style="background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; padding: 4px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;">
-            <i class="fa-solid fa-clock-rotate-left"></i> PRE-ORDER (45 - 60 Hari)
+            <i class="fa-solid fa-clock-rotate-left"></i> PRE-ORDER ({{ $bundle->preorder_estimate }})
           </span>
         @endif
       </div>
