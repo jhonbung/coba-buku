@@ -8,6 +8,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\SiteSetting;
 use App\Models\TeaserVideo;
+use App\Services\DuitkuService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -270,6 +271,20 @@ class AdminController extends Controller
         // Pagination pesanan dengan query string
         $orders = $query->paginate(15)->withQueryString();
 
+        // Backfill channel/bank VA dari Duitku untuk pesanan lunas yang masih generik (maks. 3 per muat halaman)
+        $duitkuService = app(DuitkuService::class);
+        if ($duitkuService->isConfigured()) {
+            $syncedAttempts = 0;
+            foreach ($orders as $ord) {
+                if ($syncedAttempts >= 3) {
+                    break;
+                }
+                if ($duitkuService->syncOrderPaymentMethod($ord)) {
+                    $syncedAttempts++;
+                }
+            }
+        }
+
         return view('admin.orders', compact(
             'orders',
             'startDate',
@@ -284,9 +299,10 @@ class AdminController extends Controller
         ));
     }
 
-    public function printResi(string $order_number)
+    public function printResi(string $order_number, DuitkuService $duitkuService)
     {
         $order = Order::with('items.product')->where('order_number', $order_number)->firstOrFail();
+        $duitkuService->syncOrderPaymentMethod($order);
         return view('admin.resi', compact('order'));
     }
 

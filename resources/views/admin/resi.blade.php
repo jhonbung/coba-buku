@@ -223,9 +223,12 @@
       <div>
         <div class="party-title">PENERIMA (RECEIVER):</div>
         <div class="party-name">{{ strtoupper($order->customer_name) }}</div>
+        @php
+          $isDigitalResi = str_contains($order->shipping_address, 'Digital') || $order->courier === 'Digital Delivery (Email Langsung)';
+        @endphp
         <div class="party-desc">
           <strong>Telp/WA:</strong> {{ $order->customer_phone }}<br>
-          @if(str_contains($order->shipping_address, 'Digital') || $order->courier === 'Digital Delivery (Email Langsung)')
+          @if($isDigitalResi)
             <strong>Email Akses:</strong> {{ $order->customer_email }}<br>
             <strong>Status Pengiriman:</strong> Akses Digital Instan (E-Book)
           @else
@@ -233,6 +236,17 @@
             <strong>Kota/Pos:</strong> {{ $order->city }} {{ $order->postal_code }}
           @endif
         </div>
+      </div>
+    </div>
+
+    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.8rem;">
+      <div>
+        <span style="color: #6B7280; font-weight: 700; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.5px; display: block; margin-bottom: 2px;">Metode Pembayaran:</span>
+        <strong style="color: #172B49; font-size: 0.86rem;">{{ $order->payment_method ?: 'Duitku Payment Gateway' }}</strong>
+      </div>
+      <div style="text-align: right;">
+        <span style="color: #6B7280; font-weight: 700; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.5px; display: block; margin-bottom: 2px;">Total Pembayaran:</span>
+        <strong style="color: #172B49; font-size: 0.9rem;">{{ $order->formatted_total }}</strong>
       </div>
     </div>
 
@@ -268,7 +282,11 @@
 
     <div class="resi-footer">
       <div>
-        <span class="fragile-badge">FRAGILE · JANGAN DIBANTING / BUKU ASLI</span>
+        @if($isDigitalResi)
+          <span class="fragile-badge" style="border-color: #1D4ED8; color: #1D4ED8;">AKSES DIGITAL · E-BOOK RESMI</span>
+        @else
+          <span class="fragile-badge">FRAGILE · JANGAN DIBANTING / BUKU ASLI</span>
+        @endif
       </div>
       <div style="text-align: right; font-weight: 600;">
         @if($order->payment_status === 'paid')

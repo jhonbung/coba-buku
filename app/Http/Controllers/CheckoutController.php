@@ -461,7 +461,7 @@ class CheckoutController extends Controller
             $statusCode = (string) ($statusData['statusCode'] ?? '');
 
             if ($statusCode === '00') {
-                $this->markOrderPaid($order);
+                $this->markOrderPaid($order, $statusData['paymentCode'] ?? null);
                 return redirect()->route('checkout.success', ['order_number' => $order->order_number]);
             } elseif ($statusCode === '02') {
                 $order->cancelOrder('expired');
@@ -507,7 +507,7 @@ class CheckoutController extends Controller
         if ($duitkuService->isConfigured()) {
             $statusData = $duitkuService->checkTransactionStatus($order->order_number);
             if (($statusData['statusCode'] ?? '') === '00') {
-                $this->markOrderPaid($order);
+                $this->markOrderPaid($order, $statusData['paymentCode'] ?? null);
                 return redirect()->route('checkout.success', ['order_number' => $order->order_number])
                     ->with('success', 'Pembayaran berhasil dikonfirmasi via Duitku!');
             }
@@ -537,7 +537,7 @@ class CheckoutController extends Controller
         if ($duitkuService->isConfigured()) {
             $statusData = $duitkuService->checkTransactionStatus($order->order_number);
             if (($statusData['statusCode'] ?? '') === '00') {
-                $this->markOrderPaid($order);
+                $this->markOrderPaid($order, $statusData['paymentCode'] ?? $request->input('paymentCode'));
             } else {
                 if ($request->wantsJson() || $request->isJson()) {
                     return response()->json([
@@ -578,6 +578,7 @@ class CheckoutController extends Controller
         $merchantOrderId = (string) ($payload['merchantOrderId'] ?? '');
         $signature = (string) ($payload['signature'] ?? '');
         $resultCode = (string) ($payload['resultCode'] ?? '');
+        $paymentCode = trim((string) ($payload['paymentCode'] ?? '')) ?: null;
 
         if (!$merchantCode || !$amount || !$merchantOrderId || !$signature) {
             return response('Bad Parameter', 400);
@@ -597,6 +598,12 @@ class CheckoutController extends Controller
         }
 
         if ($order->payment_status === 'paid') {
+            if ($paymentCode) {
+                $resolvedMethod = DuitkuService::formatOrderPaymentMethod($paymentCode, $order->payment_method);
+                if ($order->payment_method !== $resolvedMethod) {
+                    $order->update(['payment_method' => $resolvedMethod]);
+                }
+            }
             return response('OK', 200);
         }
 
@@ -608,7 +615,7 @@ class CheckoutController extends Controller
                 ]);
                 return response('Invalid Amount', 400);
             }
-            $this->markOrderPaid($order);
+            $this->markOrderPaid($order, $paymentCode);
         } elseif (in_array($resultCode, ['01', '02'], true)) {
             $order->cancelOrder('expired');
         }
@@ -619,23 +626,29 @@ class CheckoutController extends Controller
     /**
      * Helper to update order status to paid consistently
      */
-    protected function markOrderPaid(Order $order): void
+    protected function markOrderPaid(Order $order, ?string $paymentCode = null): void
     {
         $wasAlreadyPaid = $order->payment_status === 'paid';
         $isDigital = str_contains($order->shipping_address, 'Digital') || $order->courier === 'Digital Delivery (Email Langsung)';
 
-        $order->update([
+        $updatePayload = [
             'payment_status' => 'paid',
             'order_status' => $isDigital ? 'completed' : 'processing',
             'digital_delivered' => true,
-        ]);
+        ];
+
+        if ($paymentCode !== null && trim($paymentCode) !== '') {
+            $updatePayload['payment_method'] = DuitkuService::formatOrderPaymentMethod($paymentCode, $order->payment_method);
+        }
+
+        $order->update($updatePayload);
 
         if (!$wasAlreadyPaid) {
             OrderMailService::sendOrderPaid($order);
         }
     }
 
-    public function success(string $order_number)
+    public function success(string $order_number, DuitkuService $duitkuService)
     {
         $with = \Illuminate\Support\Facades\Schema::hasTable('bundle_items')
             ? ['items.product.bundleItems.product']
@@ -658,10 +671,12 @@ class CheckoutController extends Controller
                 ->with('warning', 'Pesanan ini belum dibayar. Silakan selesaikan pembayaran terlebih dahulu.');
         }
 
+        $duitkuService->syncOrderPaymentMethod($order);
+
         return view('checkout.success', compact('order'));
     }
 
-    public function resi(string $order_number)
+    public function resi(string $order_number, DuitkuService $duitkuService)
     {
         $with = \Illuminate\Support\Facades\Schema::hasTable('bundle_items')
             ? ['items.product.bundleItems.product']
@@ -671,6 +686,8 @@ class CheckoutController extends Controller
         if ($redirect = $this->authorizeOrderAccess($order)) {
             return $redirect;
         }
+
+        $duitkuService->syncOrderPaymentMethod($order);
 
         return view('admin.resi', compact('order'));
     }

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Order;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -280,5 +281,109 @@ class DuitkuService
         }
 
         return '62' . $digits;
+    }
+
+    /**
+     * Map Duitku paymentCode (from callback / transactionStatus) to human-readable Indonesian channel & bank name.
+     */
+    public static function describePaymentCode(?string $code): ?string
+    {
+        $normalized = strtoupper(trim((string) ($code ?? '')));
+        if ($normalized === '') {
+            return null;
+        }
+
+        $map = [
+            'BC' => 'BCA Virtual Account (Bank BCA)',
+            'M2' => 'Mandiri Virtual Account (Bank Mandiri)',
+            'VA' => 'Maybank Virtual Account (Bank Maybank)',
+            'I1' => 'BNI Virtual Account (Bank BNI)',
+            'BR' => 'BRI Virtual Account (Bank BRI)',
+            'B1' => 'CIMB Niaga Virtual Account (Bank CIMB Niaga)',
+            'BT' => 'Permata Virtual Account (Bank Permata)',
+            'A1' => 'ATM Bersama / Virtual Account',
+            'NC' => 'Bank Neo Commerce Virtual Account (BNC)',
+            'AG' => 'Bank Artha Graha Virtual Account',
+            'S1' => 'Bank Sahabat Sampoerna Virtual Account',
+            'DM' => 'Danamon Virtual Account (Bank Danamon)',
+            'BV' => 'BSI Virtual Account (Bank Syariah Indonesia)',
+            'NQ' => 'QRIS (Semua E-Wallet & M-Banking)',
+            'SP' => 'QRIS ShopeePay (Semua E-Wallet & M-Banking)',
+            'GQ' => 'QRIS Gudang Voucher (Semua E-Wallet & M-Banking)',
+            'LQ' => 'QRIS LinkAja (Semua E-Wallet & M-Banking)',
+            'SQ' => 'QRIS (Semua E-Wallet & M-Banking)',
+            'OV' => 'OVO E-Wallet',
+            'OL' => 'OVO Link',
+            'DA' => 'DANA E-Wallet',
+            'SA' => 'ShopeePay E-Wallet',
+            'SL' => 'ShopeePay Jump App',
+            'LA' => 'LinkAja E-Wallet',
+            'JP' => 'Jenius Pay',
+            'VC' => 'Kartu Kredit / Debit (Visa / Mastercard)',
+            'FT' => 'Gerai Ritel (Alfamart / Pegadaian / POS)',
+            'IR' => 'Indomaret',
+            'A2' => 'POS Indonesia',
+            'DN' => 'Indodana PayLater',
+            'AT' => 'Atome PayLater',
+        ];
+
+        return $map[$normalized] ?? ("Channel {$normalized}");
+    }
+
+    public static function formatOrderPaymentMethod(?string $paymentCode, ?string $fallback = null): string
+    {
+        $desc = self::describePaymentCode($paymentCode);
+        if ($desc !== null) {
+            return 'Duitku — ' . $desc;
+        }
+
+        return $fallback ?: 'Duitku Payment Gateway (QRIS / VA / E-Wallet)';
+    }
+
+    /**
+     * Backfill exact Duitku channel/VA bank on historical paid orders that still show generic method text.
+     * Returns true if an external Duitku inquiry was attempted.
+     */
+    public function syncOrderPaymentMethod(Order $order): bool
+    {
+        if ($order->payment_status !== 'paid' || !$this->isConfigured()) {
+            return false;
+        }
+
+        $current = trim((string) $order->payment_method);
+        $isGeneric = $current === ''
+            || strtolower($current) === 'qris'
+            || str_contains($current, '(QRIS / VA / E-Wallet)')
+            || !str_contains($current, '—');
+
+        if (!$isGeneric) {
+            return false;
+        }
+
+        $ref = (string) ($order->snap_token ?? '');
+        if ($ref === '' || str_starts_with($ref, 'demo-')) {
+            return false;
+        }
+
+        $skipCacheKey = 'duitku_pm_sync_skip_' . $order->order_number;
+        if (Cache::has($skipCacheKey)) {
+            return false;
+        }
+
+        try {
+            $statusData = $this->checkTransactionStatus($order->order_number);
+            $code = trim((string) ($statusData['paymentCode'] ?? ''));
+            if ($code !== '' && (($statusData['statusCode'] ?? '') === '00')) {
+                $order->update([
+                    'payment_method' => self::formatOrderPaymentMethod($code, $current),
+                ]);
+            } else {
+                Cache::put($skipCacheKey, true, now()->addHours(24));
+            }
+        } catch (\Throwable $e) {
+            Cache::put($skipCacheKey, true, now()->addHours(1));
+        }
+
+        return true;
     }
 }

@@ -143,6 +143,9 @@
                 @else
                   <span style="color: var(--text-muted);"><i class="fa-solid fa-bolt" style="color: #10B981;"></i> Pengiriman Otomatis Digital via Email</span>
                 @endif
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">
+                  <i class="fa-solid fa-wallet" style="color: var(--champagne-gold);"></i> Pembayaran: <strong style="color: var(--ocean-navy);">{{ $order->payment_method ?: 'Duitku Payment Gateway' }}</strong>
+                </div>
               </div>
 
               <div style="display: flex; align-items: baseline; gap: 8px;">

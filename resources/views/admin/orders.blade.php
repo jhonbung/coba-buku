@@ -362,8 +362,8 @@
                 <div style="font-size: 0.7rem; color: #059669; font-weight: 600; margin-top: 2px; display: flex; align-items: center; gap: 4px;">
                   <i class="fa-solid fa-stopwatch" style="font-size: 0.68rem;"></i> {{ $order->created_at->diffForHumans() }}
                 </div>
-                <div style="font-size: 0.75rem; color: #15803D; font-weight: 600; margin-top: 6px;">
-                  <i class="fa-solid fa-check-double"></i> {{ $order->payment_method }}
+                <div style="font-size: 0.75rem; color: #15803D; font-weight: 600; margin-top: 6px; line-height: 1.4;">
+                  <i class="fa-solid fa-wallet" style="color: #64748B;"></i> {{ $order->payment_method ?: 'Duitku Payment Gateway' }}
                   @if($order->payment_status === 'paid')
                     <span style="background: #DCFCE7; color: #15803D; font-size: 0.68rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-left: 4px;">Lunas</span>
                   @elseif(in_array($order->payment_status, ['expired', 'cancelled', 'failed']))
