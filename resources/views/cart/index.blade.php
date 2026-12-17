@@ -302,9 +302,18 @@
           </div>
         @endif
 
-        <a href="{{ route('checkout.index') }}" class="btn btn-gold" style="width: 100%; text-align: center; padding: 16px;">
-          LANJUT KE CHECKOUT <i class="fa-solid fa-arrow-right"></i>
-        </a>
+        @if(Auth::guard('web')->check())
+          <a href="{{ route('checkout.index') }}" class="btn btn-gold" style="width: 100%; text-align: center; padding: 16px;">
+            LANJUT KE CHECKOUT <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        @else
+          <div style="font-size: 0.78rem; color: #92400E; background: #FFFBEB; padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; line-height: 1.5; border: 1px solid #FDE68A;">
+            <i class="fa-solid fa-user-lock"></i> <strong>Wajib Akun Pembeli:</strong> Anda harus masuk atau daftar akun terlebih dahulu sebelum melakukan checkout.
+          </div>
+          <a href="{{ route('checkout.index') }}" class="btn btn-gold" style="width: 100%; text-align: center; padding: 16px;">
+            <i class="fa-solid fa-right-to-bracket"></i> MASUK / DAFTAR UNTUK CHECKOUT
+          </a>
+        @endif
       </div>
     </div>
   @else

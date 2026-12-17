@@ -12,6 +12,12 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+        $middleware->redirectGuestsTo(function (\Illuminate\Http\Request $request) {
+            if ($request->is('checkout*', 'shipping*')) {
+                session()->flash('warning', 'Untuk melakukan checkout, silakan masuk ke akun Anda atau daftar akun baru terlebih dahulu.');
+            }
+            return route('login');
+        });
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
         ]);

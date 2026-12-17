@@ -139,8 +139,8 @@
               </div>
             </div>
             <div>
-              <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 6px;">Alamat Email (Untuk Konfirmasi Pesanan & Resi) *</label>
-              <input type="email" name="customer_email" value="{{ old('customer_email') }}" required placeholder="email.anda@gmail.com" style="width: 100%; padding: 12px 16px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.9rem;">
+              <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 6px;">Alamat Email (Untuk Konfirmasi Pesanan &amp; Resi) *</label>
+              <input type="email" name="customer_email" value="{{ old('customer_email', auth('web')->user()->email ?? '') }}" required placeholder="email.anda@gmail.com" style="width: 100%; padding: 12px 16px; border: 1px solid var(--soft-beige); border-radius: 4px; font-size: 0.9rem;">
               <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; display: block;">Nomor resi ekspedisi dan nota resmi akan otomatis dikirimkan ke email ini.</span>
             </div>
           </div>

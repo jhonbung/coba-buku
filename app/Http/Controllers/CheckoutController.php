@@ -20,7 +20,12 @@ class CheckoutController extends Controller
 {
     public function index(ShippingService $shippingService)
     {
-        $userId = Auth::guard('web')->check() ? Auth::guard('web')->id() : null;
+        if (!Auth::guard('web')->check()) {
+            return redirect()->guest(route('login'))
+                ->with('warning', 'Untuk melakukan checkout, silakan masuk ke akun Anda atau daftar akun baru terlebih dahulu.');
+        }
+
+        $userId = Auth::guard('web')->id();
         $cart = [];
 
         if ($userId) {
@@ -184,7 +189,12 @@ class CheckoutController extends Controller
 
     public function store(Request $request, DuitkuService $duitkuService, ShippingService $shippingService)
     {
-        $userId = Auth::guard('web')->check() ? Auth::guard('web')->id() : null;
+        if (!Auth::guard('web')->check()) {
+            return redirect()->guest(route('login'))
+                ->with('warning', 'Untuk melakukan checkout, silakan masuk ke akun Anda atau daftar akun baru terlebih dahulu.');
+        }
+
+        $userId = Auth::guard('web')->id();
         $cart = [];
 
         if ($userId) {
@@ -733,11 +743,6 @@ class CheckoutController extends Controller
     protected function authorizeOrderAccess(Order $order, bool $strictAbort = false)
     {
         if (Auth::guard('admin')->check()) {
-            return null;
-        }
-
-        $guestOrders = session()->get('guest_order_numbers', []);
-        if (in_array($order->order_number, is_array($guestOrders) ? $guestOrders : [], true)) {
             return null;
         }
 

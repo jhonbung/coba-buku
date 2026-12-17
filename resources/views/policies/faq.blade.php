@@ -19,7 +19,7 @@
       $faqs = [
         [
           'q' => 'Apakah saya harus membuat akun dulu untuk membeli buku atau e-book?',
-          'a' => 'Tidak wajib! Anda bisa langsung memasukkan buku ke keranjang dan checkout sebagai tamu. Namun jika Anda membuat akun, seluruh riwayat pesanan dan perpustakaan e-book Anda akan tersimpan rapi sehingga mudah dibuka kapan saja dari perangkat mana pun.'
+          'a' => 'Ya, Anda wajib login atau mendaftar akun pembaca terlebih dahulu sebelum melanjutkan checkout. Dengan memiliki akun, seluruh pesanan fisik, nomor resi, dan akses perpustakaan e-book Anda tercatat aman dan dapat dibuka kembali kapan saja.'
         ],
         [
           'q' => 'Metode pembayaran apa saja yang tersedia?',
