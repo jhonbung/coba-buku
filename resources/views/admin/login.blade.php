@@ -188,17 +188,6 @@
       transform: translateY(-1px);
       box-shadow: 0 6px 22px rgba(198, 161, 107, 0.45);
     }
-    .admin-credentials-box {
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid rgba(198, 161, 107, 0.2);
-      border-radius: 8px;
-      padding: 14px 16px;
-      font-size: 0.78rem;
-      color: #CBD5E1;
-      text-align: left;
-      margin-top: 24px;
-      line-height: 1.6;
-    }
     .admin-switch-banner {
       margin-top: 22px;
       padding-top: 18px;
@@ -266,7 +255,7 @@
           <label class="form-label">Username / Email Administrator</label>
           <div class="input-wrap">
             <i class="fa-solid fa-user-shield input-icon"></i>
-            <input type="text" name="login" value="{{ old('login', 'bianca_admin') }}" class="form-input" required placeholder="Masukkan username/email admin" autofocus>
+            <input type="text" name="login" value="{{ old('login') }}" class="form-input" required placeholder="Masukkan username/email admin" autofocus>
           </div>
         </div>
 
@@ -292,15 +281,6 @@
           <i class="fa-solid fa-shield-halved"></i> MASUK KE CONTROL CENTER
         </button>
       </form>
-
-      <!-- Default Credentials Helper Box -->
-      <div class="admin-credentials-box">
-        <div style="font-weight: 700; color: var(--admin-gold); margin-bottom: 4px;">
-          <i class="fa-solid fa-circle-info"></i> Kredensial Akses Administrator:
-        </div>
-        <div><strong>Username:</strong> <code>bianca_admin</code> (atau <code>admin@biancaveana.com</code>)</div>
-        <div><strong>Password:</strong> <code>Notonegoro@2026!Royal</code></div>
-      </div>
 
       <!-- Separation Switch: Ke Portal Customer -->
       <div class="admin-switch-banner">
